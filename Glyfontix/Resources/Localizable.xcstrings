@@ -438,6 +438,23 @@
         }
       }
     },
+    "Aktivní je %lld z %lld řezů sady. Kliknutím aktivujete všechny." : {
+      "comment" : "Tooltip of a smart set's bolt when some of its fonts are active. First number active styles, second all styles",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aktivní je %1$lld z %2$lld řezů sady. Kliknutím aktivujete všechny."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld styles in the set are active. Click to activate all."
+          }
+        }
+      }
+    },
     "Aktivní je jen %lld z %lld řezů. Kliknutím aktivujete všechny." : {
       "comment" : "Tooltip of the activation bolt when only some styles are active. First number active styles, second all styles",
       "localizations" : {
@@ -528,6 +545,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activate in macOS"
+          }
+        }
+      }
+    },
+    "Aktivovat všechna písma (%lld)" : {
+      "comment" : "Context menu of a smart set or tag: activate all its families. Number of families",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate All Fonts (%lld)"
+          }
+        }
+      }
+    },
+    "Aktivovat všechna písma sady" : {
+      "comment" : "Tooltip of a smart set's bolt when none of its fonts is active",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate all fonts in the set"
           }
         }
       }
@@ -759,6 +798,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deactivate"
+          }
+        }
+      }
+    },
+    "Deaktivovat všechna písma" : {
+      "comment" : "Context menu of a smart set or tag: deactivate all its families",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate All Fonts"
+          }
+        }
+      }
+    },
+    "Deaktivovat všechna písma sady" : {
+      "comment" : "VoiceOver label of a smart set's bolt when all its fonts are active",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate all fonts in the set"
           }
         }
       }
@@ -4836,6 +4897,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All"
+          }
+        }
+      }
+    },
+    "Všechna písma sady jsou aktivní. Kliknutím je deaktivujete." : {
+      "comment" : "Tooltip of a smart set's bolt when all its fonts are active",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All fonts in the set are active. Click to deactivate them."
           }
         }
       }

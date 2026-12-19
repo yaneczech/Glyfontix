@@ -499,6 +499,8 @@ struct ActivationBolt: View {
 
     let kind: Kind
     var busy = false
+    /// Switches a whole smart set (a project) rather than one family.
+    var project = false
     var action: (() -> Void)? = nil
     @Environment(\.colorScheme) private var scheme
 
@@ -528,7 +530,11 @@ struct ActivationBolt: View {
 
     /// VoiceOver names the button by what it will do.
     private var actionLabel: String {
-        switch kind {
+        if project {
+            return state == .on ? String(localized: "Deaktivovat všechna písma sady", comment: "VoiceOver label of a smart set's bolt when all its fonts are active")
+                                : String(localized: "Aktivovat všechna písma sady", comment: "Tooltip of a smart set's bolt when none of its fonts is active")
+        }
+        return switch kind {
         case .absent: String(localized: "Přidat do knihovny a aktivovat", comment: "Tooltip of the Discover bolt: download the family and activate it")
         case .library(.on): String(localized: "Deaktivovat", comment: "VoiceOver label of the activation bolt of an active family")
         case .library, .system: String(localized: "Aktivovat v macOS", comment: "VoiceOver label of the activation bolt next to a family name")
@@ -545,6 +551,14 @@ struct ActivationBolt: View {
     }
 
     private var help: String {
+        if project, case .library(let state) = kind {
+            switch state {
+            case .on: return String(localized: "Všechna písma sady jsou aktivní. Kliknutím je deaktivujete.", comment: "Tooltip of a smart set's bolt when all its fonts are active")
+            case .off: return String(localized: "Aktivovat všechna písma sady", comment: "Tooltip of a smart set's bolt when none of its fonts is active")
+            case let .partial(active, total):
+                return String(localized: "Aktivní je \(active) z \(total) řezů sady. Kliknutím aktivujete všechny.", comment: "Tooltip of a smart set's bolt when some of its fonts are active. First number active styles, second all styles")
+            }
+        }
         switch kind {
         case .absent: return String(localized: "Přidat do knihovny a aktivovat", comment: "Tooltip of the Discover bolt: download the family and activate it")
         case .system: return String(localized: "Písmo je aktivní v macOS.", comment: "Tooltip of the Discover bolt for a family macOS already provides")

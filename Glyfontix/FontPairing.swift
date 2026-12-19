@@ -401,6 +401,44 @@ extension PairProfile {
     /// letter construction (serifs, contrast, spacing, slant), then x-height, width and darkness,
     /// and a fixed step across groups so a sans never ranks above a close serif by accident.
     ///
+    /// Whether a family can be offered as a look-alike at all: a Latin face only for a Latin one, a face of
+    /// another script only for one of another script, and emoji only for emoji. Measured distance cannot tell
+    /// these apart, because a family whose letters could not be measured gets a fixed, middling distance.
+    func canStandIn(for other: PairProfile) -> Bool {
+        if category == .emoji || other.category == .emoji {
+            return category == .emoji && other.category == .emoji
+        }
+        guard latin == other.latin else { return false }
+        // Faces without Latin letters stand in only for faces of the same script: Arabic for Arabic, not Hebrew.
+        return latin || (script != nil && script == other.script)
+    }
+
+    /// Letters that show a script is really drawn, not just present in a few symbols. A font covering at
+    /// least 80 % of them writes that script. Kana before Han, so a Japanese face is Japanese, not Chinese.
+    private static let scriptProbes: [(name: String, letters: String)] = [
+        ("Arabic", "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"), ("Hebrew", "אבגדהוזחטיכלמנסעפצקרשת"),
+        ("Devanagari", "अआइउएकखगघचजटडतथदधनपबमयरलवसह"), ("Bengali", "অআইউএকখগঘচজটডতদধনপবমযরলসহ"),
+        ("Gurmukhi", "ਅਆਇਉਏਕਖਗਘਚਜਟਡਤਦਨਪਬਮਯਰਲਵਸਹ"), ("Gujarati", "અઆઇઉએકખગઘચજટડતદનપબમયરલવસહ"),
+        ("Oriya", "ଅଆଇଉଏକଖଗଘଚଜଟଡତଦନପବମଯରଲସହ"), ("Tamil", "அஆஇஉஎகஙசஞடணதநபமயரலவழளறன"),
+        ("Telugu", "అఆఇఉఎకఖగఘచజటడతదనపబమయరలవసహ"), ("Kannada", "ಅಆಇಉಎಕಖಗಘಚಜಟಡತದನಪಬಮಯರಲವಸಹ"),
+        ("Malayalam", "അആഇഉഎകഖഗഘചജടഡതദനപബമയരലവസഹ"), ("Sinhala", "අආඉඋඑකඛගඝචජටඩතදනපබමයරලවසහ"),
+        ("Thai", "กขคงจฉชซญดตถทนบปผพฟมยรลวสหอฮ"), ("Lao", "ກຂຄງຈຊຍດຕຖທນບປຜພຟມຢຣລວສຫອຮ"),
+        ("Khmer", "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវសហឡអ"), ("Myanmar", "ကခဂဃငစဆဇဈညဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟဠအ"),
+        ("Georgian", "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ"), ("Armenian", "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ"),
+        ("Ethiopic", "ሀለሐመሠረሰሸቀበተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ"), ("Hangul", "가나다라마바사아자차카타파하각난닫람"),
+        ("Kana", "あいうえおかきくけこさしすせそアイウエオカキクケコ"), ("Han", "一二三人大中国日本月水火木金土山川上下"),
+        ("Cyrillic", "абвгдежзийклмнопрстуфхцчшщыэюя"), ("Greek", "αβγδεζηθικλμνξοπρστυφχψω"),
+        ("Braille", "⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞"),
+    ]
+
+    /// The first script of the probes this face writes, for faces without Latin letters; nil when none.
+    var script: String? {
+        Self.scriptProbes.first { probe in
+            let scalars = probe.letters.unicodeScalars
+            return Double(scalars.filter(coverage.contains).count) >= 0.8 * Double(scalars.count)
+        }?.name
+    }
+
     /// The weights were checked on 67 known look-alike pairs among 329 families (Helvetica–Arial,
     /// Verdana–Tahoma, Bodoni–Didot, Garamond–Sabon, Charter–PT Serif, Menlo–Monaco…), changing one
     /// at a time and keeping only changes that helped on every half of five random splits of the pairs:

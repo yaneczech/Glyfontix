@@ -278,6 +278,10 @@ struct LibraryView: View {
                                     select(system: false, tag: tag == value && !showsSystem ? nil : value)
                                 }
                                 .modifier(DropTarget(shape: Capsule()) { assignTag(value, $0) })
+                                .contextMenu {
+                                    let project = model.families(matching: "", tag: value)
+                                    if let state = model.activation(of: project) { projectMenu(project, state, key: "tag:\(value)") }
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -331,6 +335,32 @@ struct LibraryView: View {
         }
     }
 
+    /// The library families a smart set holds now, as a project to switch on at once. Sets of fonts active
+    /// in macOS have nothing to switch, and sets searching glyphs are only known after the fonts are read.
+    private func projectFamilies(of set: SmartSet) -> [LibraryFamily]? {
+        guard !set.system, !set.searchesGlyphs else { return nil }
+        return model.families(matching: set.query, tag: set.tag, categories: set.groups, foundry: set.foundry, shape: set.shape)
+    }
+
+    /// Like a family's bolt: anything not fully on is switched on, a fully active project off.
+    private func switchProject(_ families: [LibraryFamily], _ state: ActivationState, key: String) {
+        Task { await model.setActive(families, state != .on, project: key) }
+    }
+
+    @ViewBuilder private func projectMenu(_ families: [LibraryFamily], _ state: ActivationState, key: String) -> some View {
+        if state != .on {
+            Button(String(localized: "Aktivovat všechna písma (\(families.count))", comment: "Context menu of a smart set or tag: activate all its families. Number of families")) {
+                Task { await model.setActive(families, true, project: key) }
+            }
+        }
+        if state != .off {
+            Button(String(localized: "Deaktivovat všechna písma", comment: "Context menu of a smart set or tag: deactivate all its families")) {
+                Task { await model.setActive(families, false, project: key) }
+            }
+        }
+        Divider()
+    }
+
     /// A click shows the one group (or none, when it was the only one shown); ⌘ adds or removes the group,
     /// Shift chooses every group from the last one clicked to this one, in the order the sidebar lists them.
     private func chooseCategory(_ value: FontCategory, shown: [FontCategory]) {
@@ -360,10 +390,20 @@ struct LibraryView: View {
             }
             VStack(spacing: 1) {
                 ForEach(sets.all) { set in
-                    CategoryRow(title: set.name, count: count(of: set), selected: smartSet == set.id) { open(set) }
+                    let project = projectFamilies(of: set)
+                    let state = project.flatMap(model.activation(of:))
+                    CategoryRow(title: set.name, count: count(of: set), selected: smartSet == set.id, leadingInset: state == nil ? 0 : 22) { open(set) }
+                        .overlay(alignment: .leading) {
+                            if let project, let state {
+                                ActivationBolt(kind: .library(state), busy: model.activatingProjects.contains("set:\(set.id)"),
+                                               project: true) { switchProject(project, state, key: "set:\(set.id)") }
+                                    .padding(.leading, 1)
+                            }
+                        }
                         .help(set.system ? String(localized: "Hledá mezi písmy aktivními v macOS", comment: "Tooltip of a smart set that searches fonts active in macOS")
                                          : String(localized: "Hledá v knihovně", comment: "Tooltip of a smart set that searches the library"))
                         .contextMenu {
+                            if let project, let state { projectMenu(project, state, key: "set:\(set.id)") }
                             Button(String(localized: "Přejmenovat…", comment: "Context menu: rename a smart set")) { naming = .rename(set) }
                             Button(String(localized: "Smazat sadu", comment: "Context menu: delete a smart set"), role: .destructive) {
                                 if smartSet == set.id { smartSet = nil }
@@ -1341,6 +1381,8 @@ private struct CategoryRow: View {
     let count: Int?
     let selected: Bool
     var secondary = false
+    /// Room before the title for a control laid over the row, such as a smart set's bolt.
+    var leadingInset: CGFloat = 0
     let action: () -> Void
     @State private var hovering = false
     @Environment(\.colorScheme) private var scheme
@@ -1349,6 +1391,7 @@ private struct CategoryRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
+                if leadingInset > 0 { Color.clear.frame(width: leadingInset - 8, height: 1) }
                 Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular))
                     .lineLimit(1).truncationMode(.tail)
                     .foregroundStyle(secondary && !selected ? LibraryTheme.secondary(scheme) : LibraryTheme.ink(scheme))

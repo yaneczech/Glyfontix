@@ -321,9 +321,19 @@ final class LibraryModel {
         let key = CacheKey(system: system, profiles: pairProfiles.count, revision: system ? systemRevision : libraryRevision,
                            family: family, categories: categoryOverrides.hashValue ^ automaticCategories.hashValue)
         if let cached = similarCache[key] { return Array(cached.prefix(limit)) }
+        let byHand = isCategorySetByHand(family)
         let found = pool.lazy.filter { $0.name != family }
-            .compactMap { candidate in profile(candidate.name).map { (name: candidate.name, distance: anchor.shapeDistance(to: $0)) } }
-            .sorted { $0.distance < $1.distance }
+            .compactMap { candidate in profile(candidate.name).flatMap { other in
+                anchor.canStandIn(for: other) ? (name: candidate.name, distance: anchor.shapeDistance(to: other)) : nil
+            } }
+            // A group the user set by hand is a statement about the face: its own group comes first.
+            .sorted { first, second in
+                if byHand {
+                    let a = category(of: first.name) == anchor.category, b = category(of: second.name) == anchor.category
+                    if a != b { return a }
+                }
+                return first.distance < second.distance
+            }
             .prefix(limit)
             .map { $0 }
         // One list kept: the family on show. Opening another replaces it.
@@ -459,6 +469,31 @@ final class LibraryModel {
             libraryError = error.localizedDescription
             return 0
         }
+    }
+
+    /// The state of several families together, as one project: nil when none has library files.
+    func activation(of families: [LibraryFamily]) -> ActivationState? {
+        let files = Set(families.flatMap { (familiesByName[$0.name] ?? $0).entries.compactMap(\.file) }.map(FontActivation.normalized))
+        guard !files.isEmpty else { return nil }
+        let on = files.intersection(activeFiles).count
+        return on == 0 ? .off : on == files.count ? .on : .partial(active: on, total: files.count)
+    }
+
+    /// Projects (a smart set or a tag) being switched, by the key the caller gives.
+    private(set) var activatingProjects: Set<String> = []
+
+    /// Switches every family of a project on or off in one step: if one file fails, none changes.
+    func setActive(_ families: [LibraryFamily], _ active: Bool, project: String) async {
+        let files = Array(Set(families.flatMap { (familiesByName[$0.name] ?? $0).entries.compactMap(\.file) }))
+        guard !files.isEmpty, !activatingProjects.contains(project) else { return }
+        activatingProjects.insert(project)
+        defer { activatingProjects.remove(project) }
+        do {
+            try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: active) }.value
+        } catch {
+            activationError = error.localizedDescription
+        }
+        refreshActivation()
     }
 
     func setActive(_ family: LibraryFamily, _ active: Bool) async {
