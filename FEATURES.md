@@ -1,0 +1,146 @@
+# Glyfontix features
+
+A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled from the source code in December 2026. Items marked *Partial* work but have a known gap, which is tracked in [PLAN.md](PLAN.md) and [DESIGN-AUDIT.md](DESIGN-AUDIT.md).
+
+## Library and import
+
+- Managed library: Glyfontix keeps its own copy of every imported font.
+- Import OTF and TTF files and whole folders (recursively) with Add Fonts, ⌘O, or by dropping them onto the window.
+- Byte-identical files are skipped on import, and the report shows how many were added and how many were duplicates.
+- Import progress with cancel, and per-file problems listed after the import.
+- Two sources in the sidebar: **Library** and **Active in macOS** (every font macOS currently provides, with its origin: macOS, Adobe Fonts, an app bundle, user or system install).
+- Reveal any font file in Finder from the Info tab.
+- *Partial:* removing a font from the library and importing TTC/OTC collections are not available yet.
+
+## Activation
+
+- **Activation bolt** before every family name: filled sun yellow when the family is active in macOS, half-filled when only some of its styles are, a grey outline when it is not. Click to switch the whole family, even while a search shows only some of its styles.
+- Activation is all or nothing: if one file fails, the files switched on before it are released again.
+- Three activation scopes: while Glyfontix runs, until logout, or permanently.
+- Restore the fonts that were active when Glyfontix last ran (also after a logout or restart).
+- Fonts switched on under the "while Glyfontix runs" scope are released when Glyfontix quits.
+- **Automatic activation:** when another app asks for a missing font that is in the library, Glyfontix activates it. Settings show the latest automatic events.
+- **Menu bar extra:** the number of active library fonts, the automatic-activation toggle, Deactivate All, Open Glyfontix, Settings and Quit.
+
+## Search and organization
+
+- Search by family, style, PostScript name and file name. Case, diacritics and character width are ignored.
+- Advanced filters:
+  - by language coverage (Latin orthographies from Hyperglot and CLDR);
+  - by specific characters or `U+` codes;
+  - by OpenType features, with presets and an optional before/after test text.
+- Active filters appear as removable chips.
+- **Groups:** nine automatic typeface groups (sans, serif, slab, script, handwriting, blackletter, monospace, emoji, other).
+  - Correct a group from the card. The classifier learns from corrections to related families.
+  - Drag families onto a group.
+  - Show several groups at once: ⌘-click adds or removes a group, ⇧-click selects a range. Smart sets keep every chosen group.
+- **Tags:** create, assign and remove tags; filter by tag; drag a family or a selection onto a tag.
+- **Smart sets:** save the current search (source, name, tag, group, foundry, characters, OpenType, language) as a set. Rename it, delete it, and save changed filters back into it. Live counts where they are cheap to compute.
+- **Shape filter:** range sliders for weight, width, x-height and contrast in Filters, measured on each family's regular style. The sliders span the fonts of the current source (3rd to 97th percentile; a thumb at an end leaves that side open); a source of fewer than 24 families uses a reference range of text faces instead. Width is measured per em, not against the x-height. Families without Latin letters are left out only while an axis they cannot be measured on narrows. With any filter on, the header shows how many families passed ("16 of 329 families"). Each narrowed axis shows as a chip and can be saved in a smart set.
+- **Similar fonts:** the scan button on a card (or S) lists the 40 families that look most like it, closest first, from the same source (library or active in macOS). The measure combines letter construction (serifs, contrast, spacing, slant), x-height, width per em, darkness and group; families without Latin letters are compared only by group and script. The weights were tuned on 67 known look-alike pairs (Helvetica–Arial, Verdana–Tahoma, Bodoni–Didot, Garamond–Sabon, Charter–PT Serif…), keeping only changes that helped on every half of five random splits. Profiles also read letter shapes from the outlines (x-height, cap height, ascenders, descenders, roundness of o, aperture of c and e, single- or double-storey a and g); the storeys of a and g and the descender depth take part in the distance, the rest is stored for later use. Each family is measured in its upright, normal-width book style, including families the classifier grouped by name alone. Measured profiles are kept on disk (`shape-profiles-v3.plist` in Application Support) and measured again only when a family's files change. A breadcrumb (⌘[) leads back.
+- **Multiple selection:** ⌘-click and ⇧-click, then drag the selection to tags, groups or comparison.
+
+## Foundries
+
+- Foundries workspace (⌘2): a tile per foundry with an "Aa" specimen, family count and example families.
+- Open a foundry as a folder; breadcrumbs lead back (⌘[).
+- Search foundries and families. Families with no foundry are collected in an unknown-foundry tile; Adobe Fonts is used as a fallback name.
+- Add your own foundry logos by dropping or choosing SVG, PDF or PNG files; they are shown in one colour.
+
+## Font cards and preview
+
+- Every card shows a live specimen in the font itself.
+  - The sample text is chosen automatically in a language the font covers.
+  - Emoji fonts get emoji stories; fonts covering none of the samples show the characters they do support.
+- Custom preview text for all cards, with an automatic or hand-picked typesetting language (localized forms and right-to-left shaping).
+- Preview size by slider, number field, A buttons or ⌘− / ⌘=.
+- **Never a fallback font:** missing glyphs are drawn as crossed boxes, and the card lists the missing characters.
+- Style picker on multi-style families.
+- **Typography menu "Aa"** per card:
+  - alignment and case (including small caps when the font has them);
+  - the discretionary OpenType features the font really has, with human-readable names;
+  - variable axes;
+  - a dot on "Aa" marks a changed card.
+- Negative preview (light on dark) per card.
+- Expanded card (Space or the disclosure button) with three tabs:
+  - **Styles:** every style stacked, ordered by width and weight, italic after its upright. Click a style to show it on the card.
+  - **Glyphs:** every encoded character grouped into letters, digits, punctuation, symbols and other.
+    - Click a glyph to open its detail: a large outline with horizontal metric lines (ascender, cap height, x-height, baseline, descender) and vertical advance lines, advance width and side bearings, Unicode name and code point, category, glyph name and ID, HTML entity and UTF-8 bytes.
+    - Step to the previous or next glyph, copy the character or its code point, or drag the character into another app.
+  - **Info:** maker, vendor, designer, version, PostScript name, glyph and character counts, OpenType features, variable axes, description, licence, copyright, links and file.
+
+## Comparison
+
+- A comparison shelf under every workspace.
+  - Add styles with a button, the P key, drag and drop, or from Pairing.
+  - Reorder by grip or arrows; remove single cards.
+- Shared comparison text; the shelf height can be dragged, double-clicked to reset, or adjusted with VoiceOver.
+- Variable axes per comparison card.
+- **Palette and contrast panel:**
+  - 20 ink/paper presets in five groups:
+    - Paper & Print: Paper, Newsprint, Kraft, Ruby;
+    - Dark Surfaces: Ink, Slate, Charcoal, Terminal;
+    - Color & Brand: Linen, Plum, Moss, Sun;
+    - High Contrast: Soot, Spotlight, Enamel, Lagoon;
+    - Stress Tests: Coral, Dust, Fog, Clay.
+  - Custom hex colours and a swap-colours button.
+  - The WCAG contrast ratio, with AAA body text, AA body text and AA large text results.
+
+## Pairing studio
+
+- Pairing workspace (⌘3): pick an anchor font (the selected card is used on entry) and look for a body-text partner for a heading, or a heading for a body text.
+- Suggestions are ranked by a score with short reasons (contrast between groups, shared superfamily, matching x-height, calm text face, italic and bold available…).
+- Live specimen with heading, lead, paragraph and caption; the four texts can be edited or reset.
+- Choose any partner by hand, swap heading and text, send both faces to comparison.
+- Save pairs (Saved tab) and reopen or remove them.
+- 👍 / 👎 ratings personalise the scoring weights. Ratings can be taken back, and learned weights can be reset.
+
+## Discover (Google Fonts)
+
+- Discover workspace (⌘4), off until you agree; nothing is downloaded beforehand.
+- Browse the public Google Fonts catalog (nearly 2,000 families). The catalog is cached and refreshed when it is older than a day; it can also be refreshed by hand.
+- Live previews in each family, using small font subsets for the text shown. Missing characters are reported (for example Czech letters a font lacks).
+- Search by family or designer. Filter by group, Central European Latin coverage and variable fonts. Sort by popularity, trending, newest or name.
+- The bolt before the name adds and activates a family; Add only downloads it into the library. Families you already have show "In library", and their bolt toggles activation.
+- Context menu: add, add and activate, open on fonts.google.com.
+
+## Settings
+
+- **General:** appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English) with relaunch, default preview text and size, and the Discover switch.
+- **Activation:** scope, restore on launch, automatic activation with recent events, menu bar icon.
+- **Library:** location and counts with Reveal in Finder, move unreadable items to the Trash, duplicate overview.
+- **About:** version and build, licence (GPL), notices for Lucide, Hyperglot and CLDR.
+
+## macOS integration
+
+- Open With and Dock drops import fonts.
+- Finder service **Activate with Glyfontix** imports and activates the selected fonts.
+- The menu bar extra keeps Glyfontix running after its last window closes, when the menu bar icon or automatic activation is on.
+- Fonts handed over from Finder while Glyfontix is starting or importing wait in line.
+
+## Keyboard
+
+- ⌘1–⌘4: Fonts, Foundries, Pairing, Discover.
+- ⌘O: add fonts. ⌘,: Settings. ⌘[: back from a foundry.
+- ⌘− / ⌘=: preview size in 8 pt steps.
+- In the font list:
+  - ↑ / ↓ select a card;
+  - ← / → change its style;
+  - Space expands or collapses the selected cards;
+  - N switches negative;
+  - P adds to comparison;
+  - Esc closes the inspector or clears the selection.
+- In the size field: ↑ / ↓ change the size by 1 pt. Esc closes the glyph detail.
+
+## Localization and accessibility
+
+- Czech and English interface, with plural rules and localized language and group names.
+- Automatic sample texts in 17 languages.
+- VoiceOver:
+  - headings, toggle and selected traits, labels and help on icon buttons;
+  - described specimens;
+  - glyph actions (open, copy);
+  - adjustable sliders.
+- Respects Reduce Motion and Reduce Transparency.
+- Minimum hit targets on small icon buttons.
+- *Partial:* visible keyboard focus in the font list, keyboard navigation in the glyph grid and focus handoff from the inspector.

@@ -1,0 +1,720 @@
+import AppKit
+import CryptoKit
+import CoreText
+import Observation
+import UniformTypeIdentifiers
+
+struct LibraryFamily: Identifiable {
+    struct Entry: Identifiable {
+        let id: String
+        let fileName: String
+        let face: FontFace
+        let file: URL?
+        let systemSource: SystemFont?
+        let nameIndex: String
+
+        var searchEntry: FontSearchEntry { FontSearchEntry(id: id, file: file, face: face) }
+
+        init(record: FontRecord, face: FontFace, file: URL) {
+            self.face = face
+            self.file = file
+            id = "\(record.id)|\(face.postScriptName)|\(face.style)"
+            fileName = record.originalName
+            systemSource = nil
+            nameIndex = "\(face.family) \(face.style) \(face.postScriptName) \(fileName)".searchKey
+        }
+
+        init(system: SystemFont) {
+            face = system.face
+            id = "system|\(face.postScriptName)|\(system.file?.path ?? "")"
+            fileName = system.file?.lastPathComponent ?? face.postScriptName
+            file = nil
+            systemSource = system
+            nameIndex = "\(face.family) \(face.style) \(face.postScriptName) \(fileName) \(system.origin)".searchKey
+        }
+    }
+
+    let name: String
+    let entries: [Entry]
+    var id: String { name }
+}
+
+extension String {
+    var searchKey: String { folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: .current) }
+}
+
+@MainActor @Observable
+final class LibraryModel {
+    private let library: FontLibrary
+    let fontSearch = FontSearch()
+    let languages: [LatinLanguage]
+    private var operation: Task<Void, Never>?
+    private var importID: UUID?
+    private var startedLoading = false
+    private(set) var busy = true
+    private(set) var importing = false
+    private(set) var progress: ImportProgress?
+    private(set) var report: ImportReport?
+    private(set) var families: [LibraryFamily] = []
+    /// The whole family by name, for activation: a search may hand over a family narrowed to some styles.
+    private var familiesByName: [String: LibraryFamily] = [:]
+    private var pendingOpens: [(urls: [URL], activate: Bool)] = []
+    /// Off while launching, until the fonts of the last run are restored.
+    private var remembersActivation = false
+    private(set) var systemFamilies: [LibraryFamily] = []
+    private(set) var systemFontCount = 0
+    private(set) var systemRevision = 0
+    private var systemSnapshot: [SystemFont]?
+    private(set) var fileCount = 0
+    private(set) var unreadableItems = 0
+    private(set) var libraryError: String?
+    private(set) var tagsByFamily: [String: Set<String>] = [:]
+    /// Automatic typeface groups by family name, filled in the background after loading.
+    private(set) var automaticCategories: [String: FontCategory] = [:]
+    /// Families whose automatic group follows a correction the user made to another family.
+    private(set) var learnedFrom: [String: String] = [:]
+    private var analyses: [String: FontClassifier.Analysis] = [:]
+    /// Foundry by family name; families that name none are missing.
+    private(set) var foundries: [String: String] = [:]
+    private(set) var categoryOverrides: [String: FontCategory] = [:]
+    private var classifying: Set<String> = []
+    private(set) var libraryRevision = 0
+    var tagError: String?
+    private(set) var activeFiles: Set<URL> = []
+    /// Fonts other apps asked for and Glyfontix activated, newest first.
+    private(set) var autoActivated: [FontAutoActivation.Event] = []
+    private static let rememberedKey = "ActiveLibraryFiles"
+    static let restoreKey = "RestoreActiveFonts"
+    static let autoActivationKey = "AutoActivation"
+    private(set) var activating: Set<String> = []
+    var activationError: String?
+
+    init(library: FontLibrary = FontLibrary(root: URL.applicationSupportDirectory.appending(path: "Glyfontix", directoryHint: .isDirectory))) {
+        self.library = library
+        if let url = Bundle.main.url(forResource: "LatinLanguages", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let catalog = try? JSONDecoder().decode([LatinLanguage].self, from: data) {
+            languages = catalog.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+        } else {
+            languages = []
+        }
+    }
+
+    func load() async {
+        guard !startedLoading else { return }
+        startedLoading = true
+        // Until the remembered fonts are restored, the list on disk is what the last run left: nothing may overwrite it.
+        remembersActivation = false
+        await refresh()
+        do { tagsByFamily = try await library.tags() }
+        catch { tagError = error.localizedDescription }
+        do { categoryOverrides = try await library.categoryOverrides() }
+        catch { tagError = error.localizedDescription }
+        // Classification may have finished before the corrections arrived; learn from them now.
+        decideCategories()
+        await restoreActiveFonts()
+        remembersActivation = true
+        refreshActivation()
+        FontAutoActivation.answered = { [weak self] events in
+            guard let self else { return }
+            autoActivated = Array((events + autoActivated).prefix(20))
+            refreshActivation()
+        }
+        setAutoActivation(UserDefaults.standard.bool(forKey: Self.autoActivationKey))
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.releaseOnQuit() }
+        }
+        busy = false
+        openPending()
+    }
+
+    /// Finds a dragged style in the library or among the active macOS fonts.
+    func lookup(entryID: String) -> (family: LibraryFamily, entry: LibraryFamily.Entry)? {
+        for family in families + systemFamilies {
+            if let entry = family.entries.first(where: { $0.id == entryID }) { return (family, entry) }
+        }
+        return nil
+    }
+
+    /// The family's typeface group: the user's choice, else the automatic guess (nil until it is ready).
+    func category(of family: String) -> FontCategory? {
+        categoryOverrides[family] ?? automaticCategories[family]
+    }
+
+    func isCategorySetByHand(_ family: String) -> Bool { categoryOverrides[family] != nil }
+
+    func setCategory(_ category: FontCategory?, for family: String) async {
+        do { categoryOverrides = try await library.setCategory(category, for: family) }
+        catch { tagError = error.localizedDescription }
+        decideCategories()
+    }
+
+    /// Re-judges every analysed family with the user's corrections as examples. Cheap: no font is opened.
+    private func decideCategories() {
+        let examples = categoryOverrides.compactMap { family, category in
+            analyses[family]?.measurements.map { FontClassifier.Example(family: family, measurements: $0, category: category) }
+        }
+        var categories: [String: FontCategory] = [:]
+        var sources: [String: String] = [:]
+        for (family, analysis) in analyses {
+            let decision = FontClassifier.decide(analysis, familyName: family, examples: examples)
+            categories[family] = decision.category
+            sources[family] = decision.learnedFrom
+        }
+        automaticCategories = categories
+        learnedFrom = sources
+    }
+
+    /// Classifies families not seen yet, off the main thread. About a millisecond per family.
+    private func classify(_ families: [LibraryFamily]) {
+        let pending = families.compactMap { family -> (String, FontSearchEntry)? in
+            guard analyses[family.name] == nil, !classifying.contains(family.name),
+                  let entry = family.entries.first else { return nil }
+            return (family.name, entry.searchEntry)
+        }
+        // Fonts from Adobe Fonts often carry no maker name; their distributor is the next best folder.
+        let adobeFonts = Set(families.filter { $0.entries.first?.systemSource?.origin == "Adobe Fonts" }.map(\.name))
+        guard !pending.isEmpty else { return }
+        classifying.formUnion(pending.map(\.0))
+        Task {
+            let (result, makers) = await Task.detached(priority: .utility) {
+                var analyses: [String: FontClassifier.Analysis] = [:]
+                var makers: [String: String] = [:]
+                for (name, entry) in pending {
+                    let font = FontSearch.font(for: entry, size: 100)
+                    analyses[name] = font.map { FontClassifier.analyze($0, familyName: name) } ?? FontClassifier.Analysis(settled: .other)
+                    if let maker = font.flatMap(Foundry.name(of:)) ?? (adobeFonts.contains(name) ? "Adobe Fonts" : nil) { makers[name] = maker }
+                }
+                return (analyses, makers)
+            }.value
+            analyses.merge(result) { $1 }
+            foundries.merge(makers) { $1 }
+            classifying.subtract(result.keys)
+            decideCategories()
+        }
+    }
+
+    // MARK: Pairing
+
+    /// Pairing profiles by family name, measured when the pairing workspace first opens.
+    private(set) var pairProfiles: [String: PairProfile] = [:]
+    private(set) var profilingPairs = false
+    private(set) var pairing = PairingEngine.stored()
+
+    /// Library and active macOS families; a family in both keeps its library files.
+    var pairingFamilies: [LibraryFamily] {
+        var seen = Set<String>()
+        return (families + systemFamilies).filter { seen.insert($0.name).inserted }
+    }
+
+    func pairingFamily(named name: String) -> LibraryFamily? {
+        families.first { $0.name == name } ?? systemFamilies.first { $0.name == name }
+    }
+
+    /// Measures every family not profiled yet, off the main thread: about a second for 300 families.
+    func preparePairing() async {
+        if systemRevision == 0 { await refreshSystem() }
+        let pending = pairingFamilies.filter { pairProfiles[$0.name] == nil }
+        guard !pending.isEmpty, !profilingPairs else { return }
+        profilingPairs = true
+        let store = profileStore
+        let keep = Set(pairingFamilies.map(\.name))
+        let jobs = pending.map { family in
+            (family.name, family.entries.map { ($0.id, $0.searchEntry, $0.file ?? $0.systemSource?.file) }, analyses[family.name])
+        }
+        let made = await Task.detached(priority: .userInitiated) {
+            // Profiles measured in an earlier run are read back while the family's files are unchanged.
+            var stored = ProfileStore.load(store)
+            var changed = false
+            let profiles = jobs.compactMap { name, entries, known -> PairProfile? in
+                let fingerprint = ProfileStore.fingerprint(entries.map { ($0.0, $0.2) })
+                if let saved = stored[name], saved.fingerprint == fingerprint { return saved.profile }
+                let fonts = entries.compactMap { id, entry, _ in FontSearch.font(for: entry, size: 100).map { (id, $0) } }
+                guard !fonts.isEmpty else { return nil }
+                let faces = fonts.map { FaceMetrics.read($0.1, id: $0.0) }
+                let regular = FaceMetrics.regular(of: faces)?.id ?? faces[0].id
+                guard let font = fonts.first(where: { $0.0 == regular })?.1 else { return nil }
+                let analysis = known ?? FontClassifier.analyze(font, familyName: name)
+                let category = FontClassifier.decide(analysis, familyName: name, examples: []).category
+                // A family the rules settled by name or declared class was never measured; its shape still is here.
+                let measurements = analysis.measurements ?? FontClassifier.measure(font)
+                let profile = PairProfile.make(family: name, category: category, measurements: measurements, font: font, faces: faces)
+                stored[name] = ProfileStore.Saved(fingerprint: fingerprint, profile: profile)
+                changed = true
+                return profile
+            }
+            // Families gone from the library and from macOS are dropped, so the file does not grow forever.
+            let before = stored.count
+            stored = stored.filter { keep.contains($0.key) }
+            if changed || stored.count != before { ProfileStore.save(stored, to: store) }
+            return profiles
+        }.value
+        for profile in made { pairProfiles[profile.family] = profile }
+        profilingPairs = false
+    }
+
+    /// Where measured profiles are kept between runs.
+    private var profileStore: URL {
+        URL.applicationSupportDirectory.appending(path: "Glyfontix/\(ProfileStore.fileName)", directoryHint: .notDirectory)
+    }
+
+    /// Partners for a family, best first. The user's own groups replace the measured ones.
+    func pairSuggestions(for family: String, role: PairRole, sample: String) -> [PairSuggestion] {
+        guard var anchor = pairProfiles[family] else { return [] }
+        if let category = category(of: family) { anchor.category = category }
+        let pool = pairProfiles.values.map { profile in
+            var profile = profile
+            if let category = category(of: profile.family) { profile.category = category }
+            return profile
+        }
+        return pairing.suggestions(for: anchor, role: role, among: pool, sample: sample)
+    }
+
+    /// The span of each shape axis over a source's families, for the filter's sliders. Nil until every family is measured.
+    func shapeDomains(system: Bool) -> [ShapeFilter.Axis: ClosedRange<Double>]? {
+        let pool = system ? systemFamilies : families
+        let profiles = pool.compactMap { pairProfiles[$0.name] }
+        // Still measuring: the sliders wait rather than jump as profiles arrive.
+        if profilingPairs && profiles.count < pool.count { return nil }
+        let key = CacheKey(system: system, profiles: profiles.count, revision: system ? systemRevision : libraryRevision)
+        if let cached = domainCache[key] { return cached }
+        var domains: [ShapeFilter.Axis: ClosedRange<Double>] = [:]
+        for axis in ShapeFilter.Axis.allCases {
+            let values = profiles.compactMap { axis.value(of: $0) }.filter(\.isFinite).sorted()
+            if values.count >= 24 {
+                // The 3rd to 97th percentile: a few symbol or display faces would otherwise stretch the
+                // slider so far that the whole text range sat in a corner of it.
+                let low = values[Int(Double(values.count - 1) * 0.03)]
+                let high = values[Int(Double(values.count - 1) * 0.97)]
+                domains[axis] = high > low ? low...high : axis.reference
+            } else {
+                // Too few to measure a spread: where text faces usually fall, widened to take in these ones.
+                let reference = axis.reference
+                domains[axis] = min(reference.lowerBound, values.first ?? reference.lowerBound)...max(reference.upperBound, values.last ?? reference.upperBound)
+            }
+        }
+        domainCache = [key: domains]
+        return domains
+    }
+
+    /// What the shape results were computed from; any change measures or sorts again.
+    private struct CacheKey: Hashable {
+        var system: Bool
+        var profiles: Int
+        var revision: Int
+        var family = ""
+        var categories = 0
+    }
+    @ObservationIgnored private var domainCache: [CacheKey: [ShapeFilter.Axis: ClosedRange<Double>]] = [:]
+    @ObservationIgnored private var similarCache: [CacheKey: [(name: String, distance: Double)]] = [:]
+
+    /// Families that look most like `family`, closest first, from the library or from macOS.
+    /// Nil until both are measured: `preparePairing()` fills the profiles.
+    func similarFamilies(to family: String, system: Bool, limit: Int = 40) -> [(name: String, distance: Double)]? {
+        func profile(_ name: String) -> PairProfile? {
+            guard var profile = pairProfiles[name] else { return nil }
+            if let category = category(of: name) { profile.category = category }
+            return profile
+        }
+        guard let anchor = profile(family) else { return nil }
+        let pool = system ? systemFamilies : families
+        let key = CacheKey(system: system, profiles: pairProfiles.count, revision: system ? systemRevision : libraryRevision,
+                           family: family, categories: categoryOverrides.hashValue ^ automaticCategories.hashValue)
+        if let cached = similarCache[key] { return Array(cached.prefix(limit)) }
+        let found = pool.lazy.filter { $0.name != family }
+            .compactMap { candidate in profile(candidate.name).map { (name: candidate.name, distance: anchor.shapeDistance(to: $0)) } }
+            .sorted { $0.distance < $1.distance }
+            .prefix(limit)
+            .map { $0 }
+        // One list kept: the family on show. Opening another replaces it.
+        similarCache = [key: found]
+        return found
+    }
+
+    /// 👍 or 👎 for a pair; nil takes the rating back (the weights keep what they learned).
+    /// A pair the user put together, scored like a suggestion. Out of the engine's limits it still shows,
+    /// with no score (NaN) and no reasons.
+    func pairEvaluation(heading: String, text: String, sample: String) -> PairSuggestion? {
+        func profile(_ name: String) -> PairProfile? {
+            guard var profile = pairProfiles[name] else { return nil }
+            if let category = category(of: name) { profile.category = category }
+            return profile
+        }
+        guard let first = profile(heading), let second = profile(text) else { return nil }
+        return pairing.evaluate(heading: first, text: second, among: Array(pairProfiles.values), sample: sample)
+            ?? PairSuggestion(heading: heading, text: text, score: .nan, features: [], reasons: [])
+    }
+
+    func rate(_ suggestion: PairSuggestion, liked: Bool?) {
+        if let liked { pairing.learn(suggestion, liked: liked) } else { pairing.ratings[suggestion.id] = nil }
+        pairing.store()
+    }
+
+    func forgetPairingRatings() {
+        pairing.reset()
+        pairing.store()
+    }
+
+    var tags: [String] {
+        Set(tagsByFamily.values.flatMap { $0 }).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    func setTag(_ input: String, on family: String, assigned: Bool) async -> Bool {
+        let label = input.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        guard !label.isEmpty else { return false }
+        let tag = tags.first { $0.compare(label, options: .caseInsensitive) == .orderedSame } ?? label
+        do {
+            tagsByFamily = try await library.setTag(tag, on: family, assigned: assigned)
+            return true
+        } catch {
+            tagError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// `nil` when the family has no library files (system fonts). Always measured on the whole family,
+    /// never on the styles a search happens to show.
+    func activation(of family: LibraryFamily) -> ActivationState? {
+        let whole = familiesByName[family.name] ?? family
+        let files = Set(whole.entries.compactMap(\.file).map(FontActivation.normalized))
+        guard !files.isEmpty else { return nil }
+        let on = files.intersection(activeFiles).count
+        return on == 0 ? .off : on == files.count ? .on : .partial(active: on, total: files.count)
+    }
+
+    func refreshActivation() {
+        activeFiles = FontActivation.activeFiles()
+        // Remember which library files are on, to bring them back after a restart or logout.
+        guard remembersActivation else { return }
+        let library = Set(families.flatMap { $0.entries.compactMap(\.file) }.map(FontActivation.normalized))
+        guard !library.isEmpty else { return }
+        UserDefaults.standard.set(activeFiles.intersection(library).map(\.path).sorted(), forKey: Self.rememberedKey)
+    }
+
+    /// Library files that are active in macOS.
+    var activeLibraryFiles: [URL] {
+        let library = Set(families.flatMap { $0.entries.compactMap(\.file) }.map(FontActivation.normalized))
+        return Array(activeFiles.intersection(library))
+    }
+
+    /// Activates again the library fonts that were on when Glyfontix last ran, if the setting asks for it.
+    private func restoreActiveFonts() async {
+        let defaults = UserDefaults.standard
+        // Files of the "while Glyfontix runs" scope that a crash left registered are no longer owed to anyone.
+        defaults.removeObject(forKey: FontActivation.whileRunningKey)
+        guard defaults.object(forKey: Self.restoreKey) as? Bool ?? true,
+              let paths = defaults.stringArray(forKey: Self.rememberedKey), !paths.isEmpty else { return }
+        let library = Set(families.flatMap { $0.entries.compactMap(\.file) }.map(FontActivation.normalized))
+        let files = paths.map { URL(fileURLWithPath: $0) }.filter { library.contains(FontActivation.normalized($0)) }
+        do { try await Task.detached(priority: .utility) { try FontActivation.setActive(files, active: true) }.value }
+        catch { activationError = error.localizedDescription }
+        refreshActivation()
+    }
+
+    /// Fonts switched on with the "while Glyfontix runs" scope are released on quit, by the scope they were
+    /// registered with, not the one set now. The remembered list keeps them, so they can come back next time.
+    private func releaseOnQuit() {
+        let active = activeFiles
+        for file in FontActivation.whileRunningFiles where active.contains(FontActivation.normalized(file)) {
+            try? FontActivation.unregister(file)
+        }
+        UserDefaults.standard.removeObject(forKey: FontActivation.whileRunningKey)
+    }
+
+    func deactivateAll() async {
+        let files = activeLibraryFiles
+        guard !files.isEmpty else { return }
+        do { try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: false) }.value }
+        catch { activationError = error.localizedDescription }
+        refreshActivation()
+    }
+
+    func setAutoActivation(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Self.autoActivationKey)
+        FontAutoActivation.update(families)
+        FontAutoActivation.setEnabled(enabled)
+    }
+
+    // MARK: Library maintenance
+
+    var libraryLocation: URL { library.location }
+
+    /// PostScript names found in more than one library file, with the files' original names.
+    var duplicateFaces: [(name: String, files: [String])] {
+        let entries = families.flatMap(\.entries)
+        return Dictionary(grouping: entries, by: { $0.face.postScriptName })
+            .compactMap { name, entries in
+                let files = Set(entries.compactMap(\.file)).count > 1 ? Array(Set(entries.map(\.fileName))).sorted() : []
+                return files.isEmpty ? nil : (name, files)
+            }
+            .sorted { $0.name < $1.name }
+    }
+
+    func trashUnreadable() async -> Int {
+        do {
+            let moved = try await library.trashUnreadable()
+            await refresh()
+            return moved
+        } catch {
+            libraryError = error.localizedDescription
+            return 0
+        }
+    }
+
+    func setActive(_ family: LibraryFamily, _ active: Bool) async {
+        let whole = familiesByName[family.name] ?? family
+        let files = Array(Set(whole.entries.compactMap(\.file)))
+        guard !files.isEmpty, !activating.contains(family.name) else { return }
+        activating.insert(family.name)
+        defer { activating.remove(family.name) }
+        do {
+            try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: active) }.value
+        } catch {
+            activationError = error.localizedDescription
+        }
+        refreshActivation()
+    }
+
+    func refreshSystem() async {
+        let snapshot = await fontSearch.systemFonts()
+        guard !Task.isCancelled, snapshot != systemSnapshot else { return }
+        systemSnapshot = snapshot
+        systemFamilies = Self.group(snapshot.map(LibraryFamily.Entry.init(system:)))
+        classify(systemFamilies)
+        systemFontCount = snapshot.count
+        systemRevision += 1
+    }
+
+    /// `categories`: a family must be in one of them; empty means any group.
+    func families(matching name: String, tag: String?, categories: Set<FontCategory> = [], foundry: String? = nil,
+                  glyphMatches: Set<String>? = nil, shape: ShapeFilter? = nil, system: Bool = false) -> [LibraryFamily] {
+        let terms = name.searchKey.split(whereSeparator: \.isWhitespace)
+        let families = system ? systemFamilies : self.families
+        let shape = shape?.isEmpty == false ? shape : nil
+        if terms.isEmpty, tag == nil, categories.isEmpty, foundry == nil, glyphMatches == nil, shape == nil { return families }
+        return families.compactMap { family in
+            // A family not measured yet stays out until it is: the list fills in as profiles arrive.
+            if let shape, pairProfiles[family.name].map(shape.matches) != true { return nil }
+            if let tag, tagsByFamily[family.name]?.contains(tag) != true { return nil }
+            if !categories.isEmpty, !(self.category(of: family.name).map(categories.contains) ?? false) { return nil }
+            // "" stands for families that name no foundry.
+            if let foundry, (foundries[family.name] ?? "") != foundry { return nil }
+            let entries = family.entries.filter { entry in
+                (glyphMatches?.contains(entry.id) ?? true) && terms.allSatisfy { entry.nameIndex.contains($0) }
+            }
+            return entries.isEmpty ? nil : LibraryFamily(name: family.name, entries: entries)
+        }
+    }
+
+    func chooseFiles() {
+        guard !busy else { return }
+        let panel = NSOpenPanel()
+        panel.message = String(localized: "Vyberte soubory OTF, TTF nebo složky s písmy.", comment: "Message at the top of the Open panel used to import fonts")
+        panel.prompt = String(localized: "Přidat", comment: "Confirm button of the Open panel used to import fonts")
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.treatsFilePackagesAsDirectories = false
+        panel.allowedContentTypes = [.folder] + ["otf", "ttf"].compactMap { UTType(filenameExtension: $0) }
+        if let window = NSApp.keyWindow {
+            panel.beginSheetModal(for: window) { response in
+                if response == .OK { self.add(panel.urls) }
+            }
+        } else {
+            panel.begin { response in
+                if response == .OK { self.add(panel.urls) }
+            }
+        }
+    }
+
+    func receiveDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard !busy, !providers.isEmpty else { return false }
+        beginImport()
+        // Start loading each Finder item while the drop callback still owns its provider.
+        let items = providers.map(Self.droppedURL)
+        operation = Task {
+            var urls: [URL] = []
+            var failures = 0
+            for item in items where !Task.isCancelled {
+                var iterator = item.makeAsyncIterator()
+                if let url = await iterator.next() {
+                    urls.append(url)
+                } else {
+                    failures += 1
+                }
+            }
+            await finishImport(urls, unreadableDrops: failures)
+            openPending()
+        }
+        return true
+    }
+
+    /// Files handed over by Finder: the Services menu activates them, Open With and the Dock only add them.
+    /// While the library loads or another import runs they wait in line instead of being dropped.
+    func open(_ urls: [URL], activate: Bool) {
+        guard !urls.isEmpty else { return }
+        guard !busy else { pendingOpens.append((urls, activate)); return }
+        beginImport()
+        operation = Task {
+            await importAndActivate(urls, activate: activate)
+            openPending()
+        }
+    }
+
+    private func openPending() {
+        guard !busy, !pendingOpens.isEmpty else { return }
+        let next = pendingOpens.removeFirst()
+        open(next.urls, activate: next.activate)
+    }
+
+    /// Files Discover downloaded: waits for the import, so the caller can remove them afterwards.
+    func importDownloaded(_ urls: [URL], activate: Bool) async {
+        guard !busy, !urls.isEmpty else { return }
+        beginImport()
+        let task = Task { await importAndActivate(urls, activate: activate) }
+        operation = task
+        await task.value
+        openPending()
+    }
+
+    private func importAndActivate(_ urls: [URL], activate: Bool) async {
+        let names = activate ? await Task.detached(priority: .userInitiated) { Self.postScriptNames(in: urls) }.value : []
+        await finishImport(urls, unreadableDrops: 0)
+        guard activate else { return }
+        // Imported or already in the library as a duplicate, the faces are found by PostScript name.
+        let files = Array(Set(families.flatMap(\.entries).filter { names.contains($0.face.postScriptName) }.compactMap(\.file)))
+        guard !files.isEmpty else { return }
+        do {
+            try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: true) }.value
+        } catch {
+            activationError = error.localizedDescription
+        }
+        refreshActivation()
+    }
+
+    nonisolated private static func postScriptNames(in urls: [URL]) -> Set<String> {
+        var files: [URL] = []
+        for url in urls {
+            if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                let walker = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants])
+                while files.count < 20_000, let next = walker?.nextObject() as? URL { files.append(next) }
+            } else {
+                files.append(url)
+            }
+        }
+        var names = Set<String>()
+        for file in files where ["otf", "ttf"].contains(file.pathExtension.lowercased()) {
+            for descriptor in (CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor]) ?? [] {
+                if let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String { names.insert(name) }
+            }
+        }
+        return names
+    }
+
+    func add(_ urls: [URL]) {
+        guard !busy, !urls.isEmpty else { return }
+        beginImport()
+        operation = Task {
+            await finishImport(urls, unreadableDrops: 0)
+            openPending()
+        }
+    }
+
+    func cancelImport() {
+        operation?.cancel()
+    }
+
+    func clearReport() {
+        report = nil
+    }
+
+    private func beginImport() {
+        busy = true
+        importing = true
+        importID = UUID()
+        progress = nil
+        report = nil
+    }
+
+    private func finishImport(_ urls: [URL], unreadableDrops: Int) async {
+        let id = importID
+        defer {
+            importing = false
+            busy = false
+            progress = nil
+            importID = nil
+            operation = nil
+        }
+        do {
+            var result = try await library.importItems(urls) { [weak self] value in
+                Task { @MainActor in
+                    guard let self, self.importID == id, value.completed >= (self.progress?.completed ?? 0) else { return }
+                    self.progress = value
+                }
+            }
+            if unreadableDrops > 0 {
+                result.issues.append(ImportIssue(name: "Finder", reason: String(localized: "Počet položek s nedostupnou cestou: \(unreadableDrops).", comment: "Import issue for items dropped from Finder whose path could not be read. %lld is the number of items")))
+            }
+            await refresh()
+            report = result
+        } catch {
+            var result = ImportReport()
+            result.issues.append(ImportIssue(name: String(localized: "Knihovna", comment: "Name shown for an import problem that concerns the whole font library"), reason: error.localizedDescription))
+            report = result
+        }
+    }
+
+    private func refresh() async {
+        do {
+            let snapshot = try await library.load()
+            let entries = snapshot.records.flatMap { record in
+                let file = library.fileURL(for: record)
+                return record.faces.map { LibraryFamily.Entry(record: record, face: $0, file: file) }
+            }
+            families = Self.group(entries)
+            familiesByName = Dictionary(families.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+            FontAutoActivation.update(families)
+            classify(families)
+            fileCount = snapshot.records.count
+            unreadableItems = snapshot.unreadableItems
+            libraryError = nil
+            libraryRevision += 1
+            refreshActivation()
+        } catch {
+            libraryError = error.localizedDescription
+        }
+    }
+
+    private static func group(_ entries: [LibraryFamily.Entry]) -> [LibraryFamily] {
+        let preferred = ["regular", "roman", "normal", "book"]
+        return Dictionary(grouping: entries, by: { $0.face.family }).map { name, entries in
+                LibraryFamily(name: name, entries: entries.sorted {
+                    let firstRegular = preferred.contains($0.face.style.searchKey)
+                    let secondRegular = preferred.contains($1.face.style.searchKey)
+                    if firstRegular != secondRegular { return firstRegular }
+                    if $0.face.style != $1.face.style { return $0.face.style.localizedStandardCompare($1.face.style) == .orderedAscending }
+                    return $0.id < $1.id
+                })
+        }.sorted {
+            let order = $0.name.localizedStandardCompare($1.name)
+            return order == .orderedSame ? $0.name < $1.name : order == .orderedAscending
+        }
+    }
+
+    private static func droppedURL(from provider: NSItemProvider) -> AsyncStream<URL> {
+        AsyncStream { continuation in
+            if provider.canLoadObject(ofClass: NSURL.self) {
+                provider.loadObject(ofClass: NSURL.self) { item, _ in
+                    if let url = item as? URL, url.isFileURL { continuation.yield(url) }
+                    continuation.finish()
+                }
+            } else {
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, _ in
+                    if let data, let url = URL(dataRepresentation: data, relativeTo: nil), url.isFileURL {
+                        continuation.yield(url)
+                    }
+                    continuation.finish()
+                }
+            }
+        }
+    }
+}

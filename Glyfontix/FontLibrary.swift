@@ -1,0 +1,514 @@
+import CoreText
+import CryptoKit
+import AppKit
+import Foundation
+
+struct FontFace: Codable, Hashable, Sendable {
+    let family: String
+    let style: String
+    let postScriptName: String
+}
+
+enum FontFormat: String, Codable, Sendable {
+    case otf, ttf
+}
+
+struct FontRecord: Codable, Identifiable, Sendable {
+    let id: String
+    let originalName: String
+    let format: FontFormat
+    let faces: [FontFace]
+
+    var storedName: String { "font.\(format.rawValue)" }
+}
+
+struct ImportIssue: Sendable {
+    let name: String
+    let reason: String
+}
+
+struct ImportReport: Sendable {
+    var imported = 0
+    var duplicates = 0
+    var issues: [ImportIssue] = []
+    var cancelled = false
+}
+
+struct ImportProgress: Sendable {
+    let completed: Int
+    let total: Int
+}
+
+struct LibrarySnapshot: Sendable {
+    let records: [FontRecord]
+    let unreadableItems: Int
+}
+
+actor FontLibrary {
+    private enum ImportError: LocalizedError {
+        case unsupported, invalidFont
+
+        var errorDescription: String? {
+            switch self {
+            case .unsupported: String(localized: "Vyberte soubor OTF, TTF nebo složku.", comment: "Import error: the dropped or chosen item is not a font file or folder")
+            case .invalidFont: String(localized: "Soubor neobsahuje čitelné písmo OTF nebo TTF.", comment: "Import error: the file has a font extension but no readable font data")
+            }
+        }
+    }
+
+    private let objects: URL
+    private let tagFile: URL
+    private let categoryFile: URL
+    private let files = FileManager.default
+    private let resourceKeys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .isPackageKey]
+
+    init(root: URL) {
+        objects = root.appending(path: "Fonts", directoryHint: .isDirectory)
+        tagFile = root.appending(path: "tags.json")
+        categoryFile = root.appending(path: "categories.json")
+    }
+
+    /// Typeface groups the user set by hand, by family name. They win over the automatic guess.
+    func categoryOverrides() throws -> [String: FontCategory] {
+        do {
+            return try JSONDecoder().decode([String: FontCategory].self, from: Data(contentsOf: categoryFile))
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return [:]
+        }
+    }
+
+    /// `nil` removes the override, so the family goes back to the automatic group.
+    func setCategory(_ category: FontCategory?, for family: String) throws -> [String: FontCategory] {
+        var current = try categoryOverrides()
+        current[family] = category
+        try JSONEncoder().encode(current).write(to: categoryFile, options: .atomic)
+        return current
+    }
+
+    /// The folder that holds the library's font files.
+    nonisolated var location: URL { objects }
+
+    /// Moves library items that can no longer be read to the Trash. Returns how many were moved.
+    func trashUnreadable() throws -> Int {
+        let directories = try files.contentsOfDirectory(at: objects, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
+        var moved = 0
+        for directory in directories {
+            let id = directory.lastPathComponent
+            guard id.utf8.count == 64, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+                  readRecord(at: directory) == nil else { continue }
+            try files.trashItem(at: directory, resultingItemURL: nil)
+            moved += 1
+        }
+        return moved
+    }
+
+    nonisolated func fileURL(for record: FontRecord) -> URL {
+        objects.appending(path: record.id, directoryHint: .isDirectory).appending(path: record.storedName)
+    }
+
+    func tags() throws -> [String: Set<String>] {
+        do {
+            return try JSONDecoder().decode([String: Set<String>].self, from: Data(contentsOf: tagFile))
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return [:]
+        }
+    }
+
+    func setTag(_ tag: String, on family: String, assigned: Bool) throws -> [String: Set<String>] {
+        var current = try tags()
+        if assigned {
+            current[family, default: []].insert(tag)
+        } else {
+            current[family]?.remove(tag)
+            if current[family]?.isEmpty == true { current.removeValue(forKey: family) }
+        }
+        try JSONEncoder().encode(current).write(to: tagFile, options: .atomic)
+        return current
+    }
+
+    func load() throws -> LibrarySnapshot {
+        try files.createDirectory(at: objects, withIntermediateDirectories: true)
+        let directories = try files.contentsOfDirectory(at: objects, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
+        var records: [FontRecord] = []
+        var unreadableItems = 0
+        for directory in directories {
+            let id = directory.lastPathComponent
+            guard id.utf8.count == 64, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { continue }
+            if let record = readRecord(at: directory) {
+                records.append(record)
+            } else {
+                unreadableItems += 1
+            }
+        }
+        return LibrarySnapshot(records: records, unreadableItems: unreadableItems)
+    }
+
+    func importItems(_ sources: [URL], progress: @Sendable (ImportProgress) -> Void) throws -> ImportReport {
+        try files.createDirectory(at: objects, withIntermediateDirectories: true)
+        var report = ImportReport()
+        let scoped = sources.filter { $0.startAccessingSecurityScopedResource() }
+        defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() } }
+
+        let candidates = discover(in: sources, report: &report)
+        progress(ImportProgress(completed: 0, total: candidates.count))
+        guard !candidates.isEmpty, !Task.isCancelled else {
+            report.cancelled = Task.isCancelled
+            return report
+        }
+        let workspace = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: objects, create: true)
+        defer { try? files.removeItem(at: workspace) }
+        for (index, candidate) in candidates.enumerated() {
+            guard !Task.isCancelled else { break }
+            do {
+                if try store(candidate, workspace: workspace) {
+                    report.imported += 1
+                } else {
+                    report.duplicates += 1
+                }
+            } catch is CancellationError {
+                break
+            } catch {
+                report.issues.append(ImportIssue(name: candidate.lastPathComponent, reason: error.localizedDescription))
+            }
+            let completed = index + 1
+            if completed.isMultiple(of: 10) || completed == candidates.count {
+                progress(ImportProgress(completed: completed, total: candidates.count))
+            }
+        }
+        report.cancelled = Task.isCancelled
+        return report
+    }
+
+    private func discover(in sources: [URL], report: inout ImportReport) -> [URL] {
+        var candidates: [URL] = []
+        var visited = Set<URL>()
+        for source in sources where !Task.isCancelled {
+            let url = source.standardizedFileURL
+            do {
+                let values = try url.resourceValues(forKeys: resourceKeys)
+                if values.isDirectory == true, values.isPackage != true, values.isSymbolicLink != true {
+                    var directoryIssues: [ImportIssue] = []
+                    let children = files.enumerator(at: url, includingPropertiesForKeys: Array(resourceKeys), options: [.skipsHiddenFiles, .skipsPackageDescendants]) { path, error in
+                        directoryIssues.append(ImportIssue(name: path.lastPathComponent, reason: error.localizedDescription))
+                        return true
+                    }
+                    while !Task.isCancelled, let child = children?.nextObject() as? URL {
+                        guard FontFormat(rawValue: child.pathExtension.lowercased()) != nil else { continue }
+                        do {
+                            let properties = try child.resourceValues(forKeys: resourceKeys)
+                            if properties.isRegularFile == true, properties.isSymbolicLink != true, visited.insert(child.standardizedFileURL).inserted {
+                                candidates.append(child)
+                            }
+                        } catch {
+                            directoryIssues.append(ImportIssue(name: child.lastPathComponent, reason: error.localizedDescription))
+                        }
+                    }
+                    report.issues.append(contentsOf: directoryIssues)
+                } else if values.isRegularFile == true, values.isSymbolicLink != true,
+                          FontFormat(rawValue: url.pathExtension.lowercased()) != nil {
+                    if visited.insert(url).inserted { candidates.append(url) }
+                } else {
+                    throw ImportError.unsupported
+                }
+            } catch {
+                report.issues.append(ImportIssue(name: url.lastPathComponent, reason: error.localizedDescription))
+            }
+        }
+        return candidates
+    }
+
+    private func store(_ source: URL, workspace: URL) throws -> Bool {
+        guard let format = FontFormat(rawValue: source.pathExtension.lowercased()) else { throw ImportError.unsupported }
+        let staging = workspace.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try files.createDirectory(at: staging, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: staging) }
+
+        let font = staging.appending(path: "font.\(format.rawValue)")
+        try files.copyItem(at: source, to: font)
+        let id = try fingerprint(of: font)
+        let destination = objects.appending(path: id, directoryHint: .isDirectory)
+        if readRecord(at: destination) != nil { return false }
+
+        let faces = try fontFaces(at: font, format: format)
+        let record = FontRecord(id: id, originalName: source.lastPathComponent, format: format, faces: faces)
+        if let face = faces.first,
+           let sourceFont = FontSearch.font(for: FontSearchEntry(id: id, file: font, face: face), size: 24),
+           let data = try? JSONEncoder().encode(FontCoverage(font: sourceFont)) {
+            try? data.write(to: staging.appending(path: "coverage-v1.json"), options: .atomic)
+        }
+        try JSONEncoder().encode(record).write(to: staging.appending(path: "record.json"), options: .atomic)
+        try Task.checkCancellation()
+        do {
+            try files.moveItem(at: staging, to: destination)
+        } catch {
+            if readRecord(at: destination) != nil { return false }
+            throw error
+        }
+        return true
+    }
+
+    private func readRecord(at directory: URL) -> FontRecord? {
+        guard let data = try? Data(contentsOf: directory.appending(path: "record.json")),
+              let record = try? JSONDecoder().decode(FontRecord.self, from: data),
+              record.id == directory.lastPathComponent, !record.faces.isEmpty,
+              files.isReadableFile(atPath: directory.appending(path: record.storedName).path) else { return nil }
+        return record
+    }
+
+    private func fingerprint(of url: URL) throws -> String {
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        var hash = SHA256()
+        while let chunk = try file.read(upToCount: 256 * 1024), !chunk.isEmpty {
+            try Task.checkCancellation()
+            hash.update(data: chunk)
+        }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func fontFaces(at url: URL, format: FontFormat) throws -> [FontFace] {
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let header = try file.read(upToCount: 4)
+        let trueTypeHeaders = [Data([0, 1, 0, 0]), Data("true".utf8)]
+        guard header == Data("OTTO".utf8) || trueTypeHeaders.contains(header ?? Data()),
+              format == .otf || header != Data("OTTO".utf8),
+              let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor] else {
+            throw ImportError.invalidFont
+        }
+        var seen = Set<FontFace>()
+        let faces = descriptors.compactMap { descriptor -> FontFace? in
+            guard let family = CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute) as? String,
+                  let style = CTFontDescriptorCopyAttribute(descriptor, kCTFontStyleNameAttribute) as? String,
+                  let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String else { return nil }
+            let face = FontFace(family: family, style: style, postScriptName: name)
+            return seen.insert(face).inserted ? face : nil
+        }
+        guard !faces.isEmpty else { throw ImportError.invalidFont }
+        return faces
+    }
+}
+
+/// Session-scoped activation of library files in macOS, so other apps (Illustrator, InDesign…) can use them.
+/// Registrations last until logout. A file whose PostScript name is already served by another file is refused,
+/// because Core Text would accept it but keep drawing the other version.
+enum FontActivation {
+    enum Failure: LocalizedError {
+        case conflict(String)
+        case coreText(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .conflict(let name): String(localized: "Řez \(name) je už aktivní z jiného souboru. Nejprve ho deaktivujte tam, odkud pochází.", comment: "Activation error. %@ is the PostScript name of a font style already active from another file")
+            case .coreText(let message): message
+            }
+        }
+    }
+
+    static func normalized(_ url: URL) -> URL { url.standardizedFileURL.resolvingSymlinksInPath() }
+
+    static func activeFiles() -> Set<URL> {
+        // Library files live in the app's own folder, so any of them visible to macOS was registered by Glyfontix.
+        Set((CTFontManagerCopyAvailableFontURLs() as? [URL] ?? []).map(normalized))
+    }
+
+    static func setActive(_ files: [URL], active: Bool, scope: ActivationScope = .current) throws {
+        let current = activeFiles()
+        if active {
+            let pending = files.filter { !current.contains(normalized($0)) }
+            let available = Set(CTFontManagerCopyAvailablePostScriptNames() as? [String] ?? [])
+            for file in pending {
+                let descriptors = CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor] ?? []
+                for name in descriptors.compactMap({ CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }) where available.contains(name) {
+                    let existing = CTFontCopyAttribute(CTFontCreateWithName(name as CFString, 12, nil), kCTFontURLAttribute) as? URL
+                    if existing.map(normalized) != normalized(file) { throw Failure.conflict(name) }
+                }
+            }
+            // All or nothing: if one file fails, the ones registered before it are released again,
+            // so a family is never left half on after an error.
+            var registered: [URL] = []
+            do {
+                for file in pending {
+                    try register(file, scope: scope.coreText)
+                    registered.append(file)
+                }
+            } catch {
+                for file in registered { try? unregister(file) }
+                throw error
+            }
+            markWhileRunning(registered, scope == .whileRunning)
+        } else {
+            let released = files.filter { current.contains(normalized($0)) }
+            for file in released { try unregister(file) }
+            markWhileRunning(released, false)
+        }
+    }
+
+    /// Files registered with the "while Glyfontix runs" scope. Quitting releases exactly these,
+    /// whatever the scope setting says by then.
+    static let whileRunningKey = "WhileRunningFiles"
+
+    static var whileRunningFiles: [URL] {
+        (UserDefaults.standard.stringArray(forKey: whileRunningKey) ?? []).map { URL(fileURLWithPath: $0) }
+    }
+
+    static func markWhileRunning(_ files: [URL], _ on: Bool) {
+        guard !files.isEmpty else { return }
+        let defaults = UserDefaults.standard
+        var paths = Set(defaults.stringArray(forKey: whileRunningKey) ?? [])
+        let changed = Set(files.map { normalized($0).path })
+        if on { paths.formUnion(changed) } else { paths.subtract(changed) }
+        defaults.set(paths.sorted(), forKey: whileRunningKey)
+    }
+
+    static func register(_ file: URL, scope: CTFontManagerScope) throws {
+        var error: Unmanaged<CFError>?
+        guard CTFontManagerRegisterFontsForURL(file as CFURL, scope, &error) else { throw failure(error) }
+    }
+
+    /// A file is only released in the scope it was registered in, which may be an earlier setting's: try both.
+    static func unregister(_ file: URL) throws {
+        var error: Unmanaged<CFError>?
+        if CTFontManagerUnregisterFontsForURL(file as CFURL, .session, &error) { return }
+        error?.release()
+        error = nil
+        guard CTFontManagerUnregisterFontsForURL(file as CFURL, .persistent, &error) else { throw failure(error) }
+    }
+
+    private static func failure(_ error: Unmanaged<CFError>?) -> Failure {
+        let message = error.map { CFErrorCopyDescription($0.takeRetainedValue()) as String } ?? String(localized: "Core Text změnu odmítl.", comment: "Activation error when macOS gives no reason. Core Text is the macOS font system; keep the name")
+        return Failure.coreText(message)
+    }
+}
+
+/// Whether a library family is active in macOS: all of its files, some of them, or none.
+enum ActivationState: Equatable, Sendable {
+    case off
+    case partial(active: Int, total: Int)
+    case on
+
+    /// What a click does: anything short of fully on switches the whole family on.
+    var turnsOn: Bool { self != .on }
+}
+
+/// How long a font activated in Glyfontix stays active.
+enum ActivationScope: String, CaseIterable, Identifiable, Sendable {
+    /// Until Glyfontix quits: registered for the session and released on quit.
+    case whileRunning
+    /// Until the user logs out or restarts.
+    case session
+    /// Across restarts, until deactivated.
+    case persistent
+
+    var id: String { rawValue }
+    static let storageKey = "ActivationScope"
+
+    static var current: ActivationScope {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(ActivationScope.init) ?? .session
+    }
+
+    var coreText: CTFontManagerScope { self == .persistent ? .persistent : .session }
+
+    /// Tooltip of an inactive family's bolt: what a click does, for how long.
+    var activateHelp: String {
+        switch self {
+        case .whileRunning: String(localized: "Aktivovat pro ostatní aplikace, dokud běží Glyfontix.", comment: "Tooltip of the activation bolt when off, with the while-running scope")
+        case .session: String(localized: "Aktivovat pro ostatní aplikace do odhlášení nebo restartu.", comment: "Tooltip of the activation bolt when off, with the session scope")
+        case .persistent: String(localized: "Aktivovat pro ostatní aplikace trvale, i po restartu.", comment: "Tooltip of the activation bolt when off, with the persistent scope")
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .whileRunning: String(localized: "Dokud běží Glyfontix", comment: "Activation scope option: fonts are deactivated when the app quits")
+        case .session: String(localized: "Do odhlášení nebo restartu", comment: "Activation scope option: fonts stay active until logout or restart")
+        case .persistent: String(localized: "Trvale", comment: "Activation scope option: fonts stay active across restarts until deactivated")
+        }
+    }
+}
+
+/// Answers other apps' requests for fonts they cannot find: when the PostScript or family name is in the
+/// library, the files are activated until logout and handed back. Works while Glyfontix runs, for apps that
+/// ask Core Text (sandboxed apps do not). The API is deprecated since macOS 11 but still served; it is looked up
+/// at run time so the build stays free of deprecation warnings.
+@MainActor
+enum FontAutoActivation {
+    struct Event: Identifiable {
+        let id = UUID()
+        let font: String
+        let app: String?
+        let date: Date
+    }
+
+    /// Library files by PostScript name and by family name, kept current by the model.
+    private static var byName: [String: URL] = [:]
+    private static var byFamily: [String: [URL]] = [:]
+    private static var source: CFRunLoopSource?
+    /// Called on the main thread after a request was answered with library fonts.
+    static var answered: ([Event]) -> Void = { _ in }
+
+    static var isRunning: Bool { source != nil }
+
+    static func update(_ families: [LibraryFamily]) {
+        var names: [String: URL] = [:]
+        var groups: [String: [URL]] = [:]
+        for family in families {
+            for entry in family.entries {
+                guard let file = entry.file else { continue }
+                names[entry.face.postScriptName] = file
+                groups[family.name, default: []].append(file)
+            }
+        }
+        byName = names
+        byFamily = groups.mapValues { Array(Set($0)) }
+    }
+
+    private typealias Callback = @convention(block) (CFDictionary, pid_t) -> Unmanaged<CFArray>
+    private typealias Create = @convention(c) (CFIndex, Callback) -> Unmanaged<CFRunLoopSource>?
+
+    static func setEnabled(_ enabled: Bool) {
+        if !enabled {
+            if let source { CFRunLoopSourceInvalidate(source) }
+            source = nil
+            return
+        }
+        guard source == nil,
+              let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CTFontManagerCreateFontRequestRunLoopSource") else { return }
+        let create = unsafeBitCast(symbol, to: Create.self)
+        let callback: Callback = { request, pid in
+            // Core Text calls on the run loop the source was added to: the main one.
+            let files = MainActor.assumeIsolated { answer(request as NSDictionary, pid: pid) }
+            return Unmanaged.passRetained(files as CFArray)
+        }
+        guard let created = create(0, callback)?.takeRetainedValue() else { return }
+        CFRunLoopAddSource(CFRunLoopGetMain(), created, .commonModes)
+        source = created
+    }
+
+    private static func answer(_ request: NSDictionary, pid: pid_t) -> [URL] {
+        var wanted: [(String, [URL])] = []
+        if let name = request[kCTFontNameAttribute as String] as? String, let file = byName[name] { wanted.append((name, [file])) }
+        if let family = request[kCTFontFamilyNameAttribute as String] as? String, let files = byFamily[family] { wanted.append((family, files)) }
+        guard !wanted.isEmpty else { return [] }
+        let active = FontActivation.activeFiles()
+        var answered: [URL] = []
+        var events: [Event] = []
+        let app = NSRunningApplication(processIdentifier: pid)?.localizedName
+        for (name, files) in wanted {
+            var any = false
+            for file in files {
+                if !active.contains(FontActivation.normalized(file)) {
+                    // Same lifetime as a font switched on by hand, so quitting releases it under the "while running" scope.
+                    let scope = ActivationScope.current
+                    guard (try? FontActivation.register(file, scope: scope.coreText)) != nil else { continue }
+                    FontActivation.markWhileRunning([file], scope == .whileRunning)
+                }
+                answered.append(file)
+                any = true
+            }
+            if any { events.append(Event(font: name, app: app, date: .now)) }
+        }
+        if !events.isEmpty { self.answered(events) }
+        return Array(Set(answered))
+    }
+}

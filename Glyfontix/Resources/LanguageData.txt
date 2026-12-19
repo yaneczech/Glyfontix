@@ -1,0 +1,13 @@
+Glyfontix Latin language catalog
+
+Based on Hyperglot by Rosetta Type and contributors, revision
+12d0c093c800a3966e0fd84f60b492cb670696d3, Apache License 2.0.
+https://github.com/rosettatype/hyperglot
+
+Supplemental locale profiles derived from Unicode CLDR 48.1.0,
+Copyright Unicode, Inc., under the Unicode License v3.
+https://cldr.unicode.org/
+
+Glyfontix's derived catalog includes only Latin orthographies and uses
+base letters and required marks. The full source databases are available
+upstream. The supplied license files reproduce the source notices.

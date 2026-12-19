@@ -1,0 +1,135 @@
+import CoreText
+import Foundation
+import NaturalLanguage
+
+/// Preview sentences per language. When the user has not typed a preview text, every card picks the first
+/// sentence its font covers completely, so a sample never needs a fallback font or a missing-glyph box.
+/// Order: the languages the user prefers in macOS, then the rest of this list.
+/// These are sample content, not interface text: they are not translated, only added to.
+enum SampleText {
+    struct Sample: Sendable {
+        let language: String
+        let text: String
+    }
+
+    static let samples: [Sample] = [
+        // A full pangram: every letter of the Czech alphabet, all diacritics, and q, w, x.
+        Sample(language: "cs", text: "Fňukající úhoř z pěkné loďky ťuká gólmanovi na xylofon; squash, whisky a šedivý tón přebíjí žár bůhvíčeho."),
+        Sample(language: "en", text: "The quick brown fox jumps over the lazy dog"),
+        Sample(language: "sk", text: "Kŕdeľ ďatľov učí koňa žrať kôru"),
+        Sample(language: "pl", text: "Pchnąć w tę łódź jeża lub ośm skrzyń fig"),
+        Sample(language: "de", text: "Zwölf Boxkämpfer jagen Viktor quer über den Sylter Deich"),
+        Sample(language: "fr", text: "Portez ce vieux whisky au juge blond qui fume"),
+        Sample(language: "es", text: "El veloz murciélago hindú comía feliz cardillo y kiwi"),
+        Sample(language: "hu", text: "Árvíztűrő tükörfúrógép"),
+        Sample(language: "el", text: "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία"),
+        Sample(language: "ru", text: "Съешь же ещё этих мягких французских булок"),
+        Sample(language: "ja", text: "いろはにほへと ちりぬるを"),
+        Sample(language: "zh", text: "天地玄黄 宇宙洪荒"),
+        Sample(language: "ko", text: "다람쥐 헌 쳇바퀴에 타고파"),
+        Sample(language: "ar", text: "نص حكيم له سر قاطع وذو شأن عظيم"),
+        Sample(language: "he", text: "דג סקרן שט בים מאוכזב ולפתע מצא חברה"),
+        Sample(language: "th", text: "เป็นมนุษย์สุดประเสริฐเลิศคุณค่า"),
+        Sample(language: "hi", text: "नमस्ते दुनिया"),
+        Sample(language: "en", text: "Hamburgefonstiv"),
+        Sample(language: "en", text: "ABCDEFGHIJKLM abcdefghijklm 0123456789")
+    ]
+
+    /// Languages with a sample sentence, once each, in list order.
+    static var languages: [String] {
+        var seen = Set<String>()
+        return samples.map(\.language).filter { seen.insert($0).inserted }
+    }
+
+    static func sample(for language: String) -> Sample? { samples.first { $0.language == language } }
+
+    /// Samples in preference order: the macOS preferred languages first.
+    static var ordered: [Sample] {
+        let preferred = Locale.preferredLanguages.compactMap { Locale(identifier: $0).language.languageCode?.identifier }
+        let first = preferred.flatMap { code in samples.filter { $0.language == code } }
+        return first + samples.filter { sample in !first.contains { $0.text == sample.text } }
+    }
+
+    /// The sample for the language the interface is shown in (used by the language shortcut button).
+    static var forInterfaceLanguage: Sample {
+        let code = Bundle.main.preferredLocalizations.first.map { Locale(identifier: $0).language.languageCode?.identifier ?? $0 }
+        return samples.first { $0.language == code } ?? samples[0]
+    }
+
+    /// Little stories told in emoji, for emoji fonts. Only characters that show as emoji on their own
+    /// (Emoji_Presentation) and no joined (ZWJ) sequences, so simpler emoji fonts can cover them too.
+    static let emojiStories: [String] = [
+        "🌅⏰😴☕😃🚲🌳🐶🎾🍦🌙",   // a day out
+        "🚀🌍🌕👽👋🛸🍕🌌✨",      // first contact
+        "⛵🌊🦈😱🏊🦀💎🎉",        // treasure dive
+        "🥚🧈🍳🔥😵🚒🍕😋",        // cooking goes wrong
+        "😊💌🌹🍝💃🎶💖",          // a date
+        "🐛🍃🍎🥱💤🦋🌸🌞",        // the caterpillar
+        "🎂🎈🎁😮🐶🎉🥳"           // surprise party
+    ]
+
+    /// An emoji font: colour glyphs, or emoji pictographs without Latin letters.
+    static func isEmojiFont(_ font: CTFont) -> Bool {
+        let covered = CTFontCopyCharacterSet(font) as CharacterSet
+        let pictographs = [0x1F600, 0x1F355, 0x1F308].compactMap(Unicode.Scalar.init)
+        guard pictographs.filter({ covered.contains($0) }).count >= 2 else { return false }
+        return CTFontGetSymbolicTraits(font).contains(.traitColorGlyphs) || !covered.contains("a")
+    }
+
+    /// First sample `font` covers in full; failing that, a run of characters the font actually contains
+    /// (with no language, as it is not text in any language). Emoji fonts tell a story instead; which one
+    /// depends on the font, so different emoji fonts side by side show different stories.
+    static func best(for font: CTFont) -> (text: String, language: String?) {
+        if isEmojiFont(font) {
+            let name = CTFontCopyPostScriptName(font) as String
+            let start = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % emojiStories.count
+            let rotated = emojiStories[start...] + emojiStories[..<start]
+            if let story = rotated.first(where: { FontSearch.missingCharacters(in: $0, using: font).isEmpty }) {
+                return (story, nil)
+            }
+        }
+        if let sample = ordered.first(where: { FontSearch.missingCharacters(in: $0.text, using: font).isEmpty }) {
+            return (sample.text, sample.language)
+        }
+        let covered = CTFontCopyCharacterSet(font) as CharacterSet
+        var characters = ""
+        var count = 0
+        for value in UInt32(0x21)...UInt32(0x2FFFF) {
+            guard let scalar = Unicode.Scalar(value), covered.contains(scalar),
+                  !scalar.properties.isWhitespace, scalar.properties.generalCategory != .control else { continue }
+            characters.unicodeScalars.append(scalar)
+            count += 1
+            if count == 24 { break }
+        }
+        return (characters, nil)
+    }
+}
+
+/// The language a preview text is set in. Core Text shapes every script on its own (Arabic joining,
+/// Indic conjuncts, Thai marks, bidi), but language-specific forms – the OpenType `locl` feature, such as
+/// Serbian and Bulgarian Cyrillic, Romanian comma accents, Turkish dotted i, Dutch IJ, Catalan l·l,
+/// or Japanese versus Chinese Han forms – only appear when the text carries its language.
+enum TextLanguage {
+    /// BCP 47 code of the language `text` is most likely written in, or nil when the guess is unsure
+    /// (then no language-specific forms are applied, which is the safe default).
+    /// No preference for the user's languages is given: even a slight one turns Polish, German or
+    /// Romanian into Czech, and the wrong language is worse than none.
+    static func detect(_ text: String) -> String? {
+        let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }.count
+        guard letters >= 3 else { return nil }
+        // Letters only Macedonian or Serbian Cyrillic use; the recognizer takes Serbian for Kazakh.
+        if text.contains(where: { "ѓќѕЃЌЅ".contains($0) }) { return "mk" }
+        if text.contains(where: { "ђћџЂЋЏ".contains($0) }) { return "sr" }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let (language, confidence) = recognizer.languageHypotheses(withMaximum: 1).first,
+              language != .undetermined, confidence >= 0.5 else { return nil }
+        return language.rawValue
+    }
+
+    /// Whether lines in `language` run right to left.
+    static func isRightToLeft(_ language: String?) -> Bool? {
+        guard let language else { return nil }
+        return Locale.Language(identifier: language).characterDirection == .rightToLeft
+    }
+}

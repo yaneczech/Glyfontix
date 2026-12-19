@@ -1,0 +1,129 @@
+import SwiftUI
+
+/// A saved search: where to look and every filter that narrows it. Opening one puts the filters back,
+/// so the set always shows what matches now, new fonts included.
+struct SmartSet: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    var system = false
+    var query = ""
+    var tag: String?
+    /// The one group of sets saved before several could be chosen; read into `categories` by `groups`.
+    var category: FontCategory?
+    /// Typeface groups, any of which a family may be in. Absent in older sets.
+    var categories: Set<FontCategory>?
+    var foundry: String?
+    var characters = ""
+    var feature = ""
+    var featureSample = ""
+    var language: String?
+    /// Absent in sets saved before the shape filter existed; decoded as nil.
+    var shape: ShapeFilter?
+
+    /// Whether the search narrows anything; an empty one would only repeat the source.
+    var isEmpty: Bool {
+        query.trimmingCharacters(in: .whitespaces).isEmpty && tag == nil && groups.isEmpty && foundry == nil
+            && characters.isEmpty && feature.isEmpty && language == nil && (shape?.isEmpty ?? true)
+    }
+
+    /// Whether it needs the glyph search, whose count is only known after the fonts are read.
+    var searchesGlyphs: Bool { !characters.isEmpty || !feature.isEmpty || language != nil }
+
+    /// The chosen groups, from either form a set was saved in.
+    var groups: Set<FontCategory> { categories ?? category.map { [$0] } ?? [] }
+
+    /// The same set with its groups in the current form.
+    private var normalized: SmartSet {
+        var copy = self
+        copy.categories = groups.isEmpty ? nil : groups
+        copy.category = nil
+        return copy
+    }
+
+    /// Same rules, whatever the name and identity.
+    func sameRules(as other: SmartSet) -> Bool {
+        var copy = other.normalized
+        copy.id = id
+        copy.name = name
+        return copy == normalized
+    }
+
+    /// A first name from the rules, for the user to change.
+    @MainActor func suggestedName(languageName: (String) -> String) -> String {
+        var parts: [String] = []
+        parts += FontCategory.allCases.filter(groups.contains).map(\.title)
+        if let foundry { parts.append(FoundryBrowser.title(foundry)) }
+        if let tag { parts.append(tag) }
+        if let language { parts.append(languageName(language)) }
+        if let shape { parts += shape.activeAxes.map { shape.summary($0, domain: nil) } }
+        if !feature.isEmpty { parts.append(feature) }
+        if !characters.isEmpty { parts.append(characters) }
+        let query = query.trimmingCharacters(in: .whitespaces)
+        if !query.isEmpty { parts.append("„\(query)“") }
+        return parts.isEmpty ? String(localized: "Nová sada", comment: "Default name of a new smart set") : parts.joined(separator: " · ")
+    }
+}
+
+/// The saved sets, kept in the user defaults in the order the user made them.
+@MainActor @Observable final class SmartSets {
+    static let shared = SmartSets()
+    private static let key = "SmartSets"
+    private(set) var all: [SmartSet]
+
+    private init() {
+        all = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([SmartSet].self, from: $0) } ?? []
+    }
+
+    func add(_ set: SmartSet) { all.append(set); store() }
+
+    func update(_ set: SmartSet) {
+        guard let index = all.firstIndex(where: { $0.id == set.id }) else { return }
+        all[index] = set
+        store()
+    }
+
+    func remove(_ id: SmartSet.ID) { all.removeAll { $0.id == id }; store() }
+
+    private func store() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: Self.key)
+    }
+}
+
+/// Asks for a set's name, when saving it and when renaming it.
+struct SmartSetNameSheet: View {
+    let title: String
+    let confirm: String
+    @State var name: String
+    let done: (String?) -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).font(LibraryTheme.heading(size: 17))
+            TextField(String(localized: "Název sady", comment: "Placeholder of the smart set name field"), text: $name)
+                .textFieldStyle(.roundedBorder)
+                .focused($focused)
+                .onSubmit(submit)
+            Text(String(localized: "Sada si pamatuje hledání a filtry, ne seznam písem. Nově přidaná písma, která pravidlům vyhoví, se v ní objeví sama.", comment: "Explanation in the smart set name sheet"))
+                .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button(String(localized: "Zrušit", comment: "Cancel button")) { done(nil) }
+                    .keyboardShortcut(.cancelAction)
+                Button(confirm, action: submit)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 360)
+        .onAppear { focused = true }
+    }
+
+    private func submit() {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        done(trimmed)
+    }
+}
