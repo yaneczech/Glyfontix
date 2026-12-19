@@ -11,6 +11,12 @@ struct LibraryView: View {
         let system: Bool
     }
 
+    private struct SpecimenSelection {
+        let family: LibraryFamily
+        let entryID: String
+        let axes: AxisValues
+    }
+
     private enum Panel {
         case filters, tags(String), issues([ImportIssue]), palette, axes(UUID)
 
@@ -39,6 +45,7 @@ struct LibraryView: View {
     @State private var targeted = false
     @State private var showsSystem = false
     @State private var panel: Panel?
+    @State private var specimen: SpecimenSelection?
     @State private var selectedFaces: [String: String] = [:]
     @State private var negativeFamilies: Set<String> = []
     @State private var expandedFamilies: Set<String> = []
@@ -112,6 +119,7 @@ struct LibraryView: View {
     private var shownSet: SmartSet? { activeSet.flatMap { $0.sameRules(as: currentRules) ? $0 : nil } }
 
     private func open(_ set: SmartSet) {
+        specimen = nil
         if set.system != showsSystem { selection = []; selectionAnchor = nil }
         showsSystem = set.system
         nameQuery = set.query
@@ -171,7 +179,9 @@ struct LibraryView: View {
         .ignoresSafeArea(edges: .top)
         .onDrop(of: [.fileURL], isTargeted: $targeted, perform: model.receiveDrop)
         .onExitCommand {
-            if panel != nil { panel = nil } else { selection = []; selectionAnchor = nil }
+            if panel != nil { panel = nil }
+            else if specimen != nil { specimen = nil }
+            else { selection = []; selectionAnchor = nil }
         }
         .task { await model.load() }
         .task(id: showsSystem) { if showsSystem { await model.refreshSystem() } }
@@ -427,6 +437,7 @@ struct LibraryView: View {
     }
 
     private func select(system: Bool, tag: String?) {
+        specimen = nil
         if system != showsSystem { selection = []; selectionAnchor = nil; categories = []; categoryAnchor = nil; foundry = nil }
         smartSet = nil
         showsSystem = system
@@ -463,6 +474,7 @@ struct LibraryView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onChange(of: workspace) { _, now in
                 similarTo = nil
+                specimen = nil
                 // The pairing starts from the selected card, if there is one.
                 if now == .pairing, let first = currentFamilies.first(where: { selection.contains($0.name) }) { pairingAnchorName = first.name }
             }
@@ -774,7 +786,15 @@ struct LibraryView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if showsSystem && model.systemRevision == 0 {
+        if let specimen {
+            FamilySpecimen(family: specimen.family, selectedID: specimen.entryID, axes: specimen.axes,
+                           text: previewText.isEmpty ? SampleText.forInterfaceLanguage.text : String(previewText.prefix(300)),
+                           onBack: { self.specimen = nil }, onPin: { entry, axes in
+                               board.add(entry, axes: axes)
+                               showsComparison = true
+                           })
+                .id(specimen.entryID)
+        } else if showsSystem && model.systemRevision == 0 {
             ProgressView(String(localized: "Načítám aktivní písma…", comment: "Progress while reading fonts active in macOS")).controlSize(.small)
         } else if showsSystem && model.systemFamilies.isEmpty {
             notice(String(localized: "Žádná dostupná písma", comment: "Empty state when macOS reports no fonts"), icon: "type")
@@ -855,6 +875,7 @@ struct LibraryView: View {
                                              selected: selection.contains(family.name),
                                              compare: { compare([family]) },
                                              findSimilar: { findSimilar(family.name) },
+                                             openSpecimen: { openSpecimen(for: family) },
                                              expanded: Binding(get: { expandedFamilies.contains(key) },
                                                                set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }),
                                              settings: Binding(get: { typeSettings[key] ?? TypeSettings() },
@@ -878,6 +899,11 @@ struct LibraryView: View {
                 .onKeyPress(.downArrow) { moveSelection(by: 1, in: families, proxy: proxy) }
                 .onKeyPress(.leftArrow) { changeStyle(by: -1, in: families) }
                 .onKeyPress(.rightArrow) { changeStyle(by: 1, in: families) }
+                .onKeyPress(.return) {
+                    guard let family = families.first(where: { $0.name == selectionAnchor }) else { return .ignored }
+                    openSpecimen(for: family)
+                    return .handled
+                }
                 .onKeyPress(.space) {
                     // Space opens or closes every selected family's styles, like Quick Look.
                     let keys = families.filter { selection.contains($0.name) }.map { selectionKey(for: $0.name) }
@@ -919,6 +945,14 @@ struct LibraryView: View {
     private func currentEntry(of family: LibraryFamily) -> LibraryFamily.Entry? {
         let id = selectedFaces[selectionKey(for: family.name)]
         return family.entries.first { $0.id == id } ?? family.entries.first
+    }
+
+    private func openSpecimen(for family: LibraryFamily) {
+        guard let entry = currentEntry(of: family) else { return }
+        let wholeFamily = currentFamilies.first { $0.name == family.name } ?? family
+        specimen = SpecimenSelection(family: wholeFamily, entryID: entry.id,
+                                     axes: typeSettings[selectionKey(for: family.name)]?.axes ?? [:])
+        panel = nil
     }
 
     // MARK: Selection
@@ -965,9 +999,14 @@ struct LibraryView: View {
     /// Dragging a selected card carries the whole selection; any other card goes alone.
     private func dragPayload(for family: LibraryFamily, in families: [LibraryFamily]) -> ComparisonDrag {
         let entry = currentEntry(of: family)?.id ?? ""
-        guard selection.contains(family.name), selection.count > 1 else { return ComparisonDrag(entryID: entry) }
-        let others = families.filter { selection.contains($0.name) && $0.name != family.name }.compactMap { currentEntry(of: $0)?.id }
-        return ComparisonDrag(entryID: entry, others: others)
+        let axes = typeSettings[selectionKey(for: family.name)]?.axes ?? [:]
+        guard selection.contains(family.name), selection.count > 1 else { return ComparisonDrag(entryID: entry, axes: axes) }
+        let others = families.filter { selection.contains($0.name) && $0.name != family.name }
+        let entries = others.compactMap { currentEntry(of: $0) }
+        let settings = entries.reduce(into: [String: AxisValues]()) { result, item in
+            result[item.id] = typeSettings[selectionKey(for: item.face.family)]?.axes
+        }
+        return ComparisonDrag(entryID: entry, axes: axes, others: entries.map(\.id), otherAxes: settings)
     }
 
     private func dragPreview(for family: LibraryFamily) -> some View {
@@ -1064,8 +1103,9 @@ struct LibraryView: View {
 
     private func compare(_ families: [LibraryFamily]) {
         for family in families {
-            guard let entry = currentEntry(of: family), !board.candidates.contains(where: { $0.entry.id == entry.id && $0.axes.isEmpty }) else { continue }
-            board.add(entry)
+            let axes = typeSettings[selectionKey(for: family.name)]?.axes ?? [:]
+            guard let entry = currentEntry(of: family), !board.candidates.contains(where: { $0.entry.id == entry.id && $0.axes == axes }) else { continue }
+            board.add(entry, axes: axes)
         }
         showsComparison = true
     }
@@ -1074,10 +1114,14 @@ struct LibraryView: View {
     private func addToComparison(_ items: [ComparisonDrag], before target: UUID?) -> Bool {
         var changed = false
         for item in items {
-            if let id = item.candidateID, board.move(id, before: target) { changed = true; continue }
+            if let id = item.candidateID {
+                if board.move(id, onto: target) { changed = true }
+                continue
+            }
             for entryID in item.entryIDs {
                 guard let found = model.lookup(entryID: entryID) else { continue }
-                board.add(found.entry, axes: item.axes, before: target)
+                let axes = entryID == item.entryID ? item.axes : item.otherAxes?[entryID] ?? [:]
+                board.add(found.entry, axes: axes, before: target)
                 changed = true
             }
         }

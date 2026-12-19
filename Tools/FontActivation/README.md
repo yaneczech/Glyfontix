@@ -35,3 +35,15 @@ Na Apple Silicon (Mac14,5, macOS 27.3, Illustrator 31.0.1) se po návratu do ji�
 Při kolizi Core Text přijal dva soubory se stejným PostScript názvem. Kresbu nejprve poskytoval původní soubor a po jeho deaktivaci druhý. Úspěch volání registrace tedy sám o sobě nepotvrzuje, že systém vybral požadovanou verzi. Produkční aktivace má při zjištěné kolizi ověřit zdroj vybraného řezu a existující registrace automaticky neměnit.
 
 Ověřeno je i sestavení univerzálního programu pro `arm64` a `x86_64` s minimální verzí macOS 14. Zbývá zopakovat průchod na fyzickém Intelu, ověřit macOS 14 a potvrdit zmizení aktivovaných písem po odhlášení a opětovném přihlášení.
+
+## Regrese hromadné deaktivace
+
+Test vkládá chybu na třetím souboru a kontroluje obnovení předchozích registrací v jejich původních rozsazích. Používá zkušební registr v paměti. Spouští se z kořene projektu v Zsh.
+
+```zsh
+test_dir=$(mktemp -d)
+sources=(Glyfontix/*.swift)
+sources=("${(@)sources:#Glyfontix/GlyfontixApp.swift}")
+xcrun swiftc -swift-version 6 "${sources[@]}" Tools/FontActivation/deactivation-rollback.swift -o "$test_dir/check-deactivation"
+"$test_dir/check-deactivation"
+```

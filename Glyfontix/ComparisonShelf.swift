@@ -191,7 +191,7 @@ struct ComparisonPaletteEditor: View {
                 criterion(String(localized: "AA velký text", comment: "WCAG AA contrast criterion for large text; keep AA"), threshold: 3, ratio: ratio)
             }
         }
-        .onAppear { inkDraft = ink; paperDraft = paper }
+        .onAppear { inkDraft = palette.ink.hex; paperDraft = palette.paper.hex }
     }
 
     /// The preset that matches the current colours, if any.
@@ -240,7 +240,7 @@ struct ComparisonPaletteEditor: View {
                     .onChange(of: draft.wrappedValue) { _, value in
                         if let color = PaletteColor(hex: value) { saved.wrappedValue = color.hex }
                     }
-                    .onSubmit { draft.wrappedValue = saved.wrappedValue }
+                    .onSubmit { draft.wrappedValue = effective.hex }
             }
             if PaletteColor(hex: draft.wrappedValue) == nil {
                 Text(String(localized: "Zadejte šest hexadecimálních číslic, například #34384D.", comment: "Validation hint of a hex colour field"))

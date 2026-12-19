@@ -11,13 +11,14 @@ struct FamilySpecimen: View {
     @State private var pointSize: Double = 76
     @Environment(\.colorScheme) private var colorScheme
 
-    init(family: LibraryFamily, selectedID: String, text: String, onBack: @escaping () -> Void,
+    init(family: LibraryFamily, selectedID: String, axes: AxisValues = [:], text: String, onBack: @escaping () -> Void,
          onPin: @escaping (LibraryFamily.Entry, AxisValues) -> Void) {
         self.family = family
         self.text = text
         self.onBack = onBack
         self.onPin = onPin
         _selectedID = State(initialValue: selectedID)
+        _settings = State(initialValue: [selectedID: axes])
     }
 
     var body: some View {

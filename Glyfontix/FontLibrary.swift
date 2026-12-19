@@ -293,14 +293,20 @@ actor FontLibrary {
 /// Registrations last until logout. A file whose PostScript name is already served by another file is refused,
 /// because Core Text would accept it but keep drawing the other version.
 enum FontActivation {
+    private static let batchLock = NSLock()
+
     enum Failure: LocalizedError {
         case conflict(String)
         case coreText(String)
+        case rollback(deactivation: String, restoration: [String])
 
         var errorDescription: String? {
             switch self {
             case .conflict(let name): String(localized: "Řez \(name) je už aktivní z jiného souboru. Nejprve ho deaktivujte tam, odkud pochází.", comment: "Activation error. %@ is the PostScript name of a font style already active from another file")
             case .coreText(let message): message
+            case .rollback(let deactivation, let restoration):
+                String(localized: "Deaktivace se nezdařila a nepodařilo se obnovit všechna písma.", comment: "Error when macOS rejects restoring fonts after a batch deactivation fails")
+                    + "\n" + deactivation + "\n" + restoration.joined(separator: "\n")
             }
         }
     }
@@ -313,6 +319,9 @@ enum FontActivation {
     }
 
     static func setActive(_ files: [URL], active: Bool, scope: ActivationScope = .current) throws {
+        // Different projects can contain the same font. Finish one batch before taking the next snapshot.
+        batchLock.lock()
+        defer { batchLock.unlock() }
         let current = activeFiles()
         if active {
             let pending = files.filter { !current.contains(normalized($0)) }
@@ -338,9 +347,31 @@ enum FontActivation {
             }
             markWhileRunning(registered, scope == .whileRunning)
         } else {
-            let released = files.filter { current.contains(normalized($0)) }
-            for file in released { try unregister(file) }
+            var remaining = current
+            let released = files.filter { remaining.remove(normalized($0)) != nil }
+            try deactivate(released, unregister: unregisterRecordingScope, restore: register)
             markWhileRunning(released, false)
+        }
+    }
+
+    /// Only successful removals need restoring. The actual registration scope can differ for each font.
+    static func deactivate(_ files: [URL], unregister: (URL) throws -> CTFontManagerScope,
+                           restore: (URL, CTFontManagerScope) throws -> Void) throws {
+        var removed: [(file: URL, scope: CTFontManagerScope)] = []
+        do {
+            for file in files {
+                removed.append((file, try unregister(file)))
+            }
+        } catch {
+            var restorationErrors: [String] = []
+            for item in removed.reversed() {
+                do { try restore(item.file, item.scope) }
+                catch { restorationErrors.append(error.localizedDescription) }
+            }
+            if !restorationErrors.isEmpty {
+                throw Failure.rollback(deactivation: error.localizedDescription, restoration: restorationErrors)
+            }
+            throw error
         }
     }
 
@@ -368,11 +399,16 @@ enum FontActivation {
 
     /// A file is only released in the scope it was registered in, which may be an earlier setting's: try both.
     static func unregister(_ file: URL) throws {
+        _ = try unregisterRecordingScope(file)
+    }
+
+    private static func unregisterRecordingScope(_ file: URL) throws -> CTFontManagerScope {
         var error: Unmanaged<CFError>?
-        if CTFontManagerUnregisterFontsForURL(file as CFURL, .session, &error) { return }
+        if CTFontManagerUnregisterFontsForURL(file as CFURL, .session, &error) { return .session }
         error?.release()
         error = nil
         guard CTFontManagerUnregisterFontsForURL(file as CFURL, .persistent, &error) else { throw failure(error) }
+        return .persistent
     }
 
     private static func failure(_ error: Unmanaged<CFError>?) -> Failure {

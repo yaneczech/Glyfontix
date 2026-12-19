@@ -152,6 +152,7 @@ struct LibraryFamilyRow: View {
     var selected = false
     var compare: () -> Void = {}
     var findSimilar: () -> Void = {}
+    let openSpecimen: () -> Void
     @Binding var expanded: Bool
     @Binding var settings: TypeSettings
     @State private var showsTypography = false
@@ -253,15 +254,19 @@ struct LibraryFamilyRow: View {
 
     private func metadataRow(_ entry: LibraryFamily.Entry, compact: Bool) -> some View {
         let secondary = ink.opacity(secondaryOpacity)
-        return HStack(spacing: 14) {
+        return HStack(spacing: compact ? 8 : 14) {
             // The bolt's 28 pt target overhangs its 18 pt mark by 5 pt; the mark itself lines up with the card text.
             HStack(spacing: 1) {
                 if let active { activationBolt(active).padding(.leading, -5) }
-                Text(family.name)
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-                    .frame(minWidth: 70, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
+                Button(action: openSpecimen) {
+                    Text(family.name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .frame(minWidth: 70, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
+                .accessibilityHint(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
             }
             // In a narrow window the name keeps its room longest; the source or tags give way first.
             .layoutPriority(1)
@@ -279,24 +284,24 @@ struct LibraryFamilyRow: View {
             } else {
                 Text(entry.face.style).font(.system(size: 12)).foregroundStyle(secondary).lineLimit(1).fixedSize()
             }
-            Button { expanded.toggle() } label: {
-                // Compact keeps only the chevron.
-                HStack(spacing: 5) {
-                    if !compact {
-                        Text(family.entries.count > 1 ? Plural.styles(family.entries.count)
-                                                      : String(localized: "Detail", comment: "Button on a single-style font card that opens its glyphs and info"))
-                            .font(.system(size: 11.5))
-                            .lineLimit(1)
-                            .fixedSize()
+            HStack(spacing: 7) {
+                Button { expanded.toggle() } label: {
+                    HStack(spacing: 5) {
+                        Text(String(localized: "Detail", comment: "Button that expands a font card to show styles, glyphs and info"))
+                        LibraryIcon(name: "chevron-down", size: 11).rotationEffect(.degrees(expanded ? 180 : 0))
                     }
-                    LibraryIcon(name: "chevron-down", size: 11).rotationEffect(.degrees(expanded ? 180 : 0))
+                    .fixedSize()
                 }
-                .foregroundStyle(secondary)
+                .buttonStyle(WorkspaceButtonStyle(compact: true))
+                .background(ink.opacity(expanded ? 0.1 : 0.06), in: RoundedRectangle(cornerRadius: LibraryTheme.radius))
+                .help(expanded ? String(localized: "Sbalit kartu (mezerník)", comment: "Tooltip of the button that collapses a font card's styles, glyphs and info")
+                               : String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card"))
+                .accessibilityAddTraits(expanded ? .isSelected : [])
+                Text(Plural.styles(family.entries.count))
+                    .font(.system(size: 11.5)).monospacedDigit()
+                    .foregroundStyle(secondary)
+                    .fixedSize()
             }
-            .buttonStyle(WorkspaceButtonStyle(compact: true))
-            .help(expanded ? String(localized: "Sbalit kartu (mezerník)", comment: "Tooltip of the button that collapses a font card's styles, glyphs and info")
-                           : String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card"))
-            .accessibilityLabel(expanded ? String(localized: "Sbalit kartu", comment: "VoiceOver label: collapse a font card") : String(localized: "Rozbalit kartu", comment: "VoiceOver label: expand a font card to show styles, glyphs and info"))
             categoryMenu(secondary)
             if compact {
                 // Source and tags give way in a narrow card; the inspector and the tag panel still show them.

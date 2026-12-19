@@ -791,6 +791,17 @@
         }
       }
     },
+    "Deaktivace se nezdařila a nepodařilo se obnovit všechna písma." : {
+      "comment" : "Error when macOS rejects restoring fonts after a batch deactivation fails",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivation failed and some fonts could not be restored."
+          }
+        }
+      }
+    },
     "Deaktivovat" : {
       "comment" : "VoiceOver label of the activation bolt of an active family",
       "localizations" : {
@@ -847,7 +858,7 @@
       }
     },
     "Detail" : {
-      "comment" : "Button on a single-style font card that opens its glyphs and info",
+      "comment" : "Button that expands a font card to show styles, glyphs and info",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2578,6 +2589,17 @@
         }
       }
     },
+    "Otevřít vzorník rodiny" : {
+      "comment" : "Tooltip: the family name opens its full type specimen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open family specimen"
+          }
+        }
+      }
+    },
     "Ozdobné tvary" : {
       "comment" : "OpenType feature swsh (swashes)",
       "localizations" : {
@@ -3599,6 +3621,7 @@
     },
     "Rozbalit kartu" : {
       "comment" : "VoiceOver label: expand a font card to show styles, glyphs and info",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3720,6 +3743,7 @@
     },
     "Sbalit kartu" : {
       "comment" : "VoiceOver label: collapse a font card",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -162,6 +162,7 @@ struct ComparisonDrag: Codable, Transferable {
     var candidateID: UUID? = nil
     var axes: AxisValues = [:]
     var others: [String]? = nil
+    var otherAxes: [String: AxisValues]? = nil
 
     var entryIDs: [String] { [entryID] + (others ?? []) }
 
@@ -185,11 +186,12 @@ struct ComparisonBoard {
     }
 
     @discardableResult
-    mutating func move(_ id: UUID, before target: UUID?) -> Bool {
+    mutating func move(_ id: UUID, onto target: UUID?) -> Bool {
         guard let index = candidates.firstIndex(where: { $0.id == id }) else { return false }
         if target == id { return true }
+        let destination = candidates.firstIndex { $0.id == target } ?? candidates.count - 1
         let candidate = candidates.remove(at: index)
-        candidates.insert(candidate, at: candidates.firstIndex(where: { $0.id == target }) ?? candidates.endIndex)
+        candidates.insert(candidate, at: destination)
         return true
     }
 

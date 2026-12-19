@@ -57,6 +57,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - Preview size by slider, number field, A buttons or ⌘− / ⌘=.
 - **Never a fallback font:** missing glyphs are drawn as crossed boxes, and the card lists the missing characters.
 - Style picker on multi-style families.
+- Click a family name or press Return on a selected card to open its type specimen, with a headline, running text, Czech diacritics, figures and adjustable variable axes.
 - **Typography menu "Aa"** per card:
   - alignment and case (including small caps when the font has them);
   - the discretionary OpenType features the font really has, with human-readable names;
