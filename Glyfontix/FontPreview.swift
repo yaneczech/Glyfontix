@@ -31,9 +31,12 @@ struct FontPreview: View {
                              font: settings.apply(to: CTFontCreateCopyWithAttributes(font, size, nil, nil)), height: height, color: color,
                              alignment: settings.alignment)
                     if let feature, !featureText.isEmpty {
+                        // Several requested features are shown switched off and on together.
+                        let tags = FeatureTags.parse(feature)
+                        let label = tags.joined(separator: " + ")
                         HStack(alignment: .top, spacing: 24) {
-                            example(String(localized: "Bez \(feature)", comment: "Label above the sample WITHOUT an OpenType feature. %@ is a four-letter feature tag such as liga"), font: FontSearch.setting(feature, enabled: false, on: font))
-                            example(String(localized: "S \(feature)", comment: "Label above the sample WITH an OpenType feature. %@ is a four-letter feature tag such as liga"), font: FontSearch.setting(feature, enabled: true, on: font))
+                            example(String(localized: "Bez \(label)", comment: "Label above the sample WITHOUT an OpenType feature. %@ is a four-letter feature tag such as liga"), font: FontSearch.setting(tags, enabled: false, on: font))
+                            example(String(localized: "S \(label)", comment: "Label above the sample WITH an OpenType feature. %@ is a four-letter feature tag such as liga"), font: FontSearch.setting(tags, enabled: true, on: font))
                         }
                     }
                 }

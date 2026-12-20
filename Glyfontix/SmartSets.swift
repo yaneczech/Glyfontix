@@ -14,7 +14,10 @@ struct SmartSet: Codable, Hashable, Identifiable {
     var categories: Set<FontCategory>?
     var foundry: String?
     var characters = ""
+    /// OpenType feature tags separated by spaces; older sets hold a single tag here.
     var feature = ""
+    /// Any one of several features will do; absent in older sets, which meant all.
+    var featureAny = false
     var featureSample = ""
     var language: String?
     /// Absent in sets saved before the shape filter existed; decoded as nil.
@@ -37,6 +40,9 @@ struct SmartSet: Codable, Hashable, Identifiable {
         var copy = self
         copy.categories = groups.isEmpty ? nil : groups
         copy.category = nil
+        let tags = FeatureTags.words(in: feature)
+        copy.feature = FeatureTags.join(tags)
+        copy.featureAny = featureAny && tags.count > 1
         return copy
     }
 
@@ -56,7 +62,7 @@ struct SmartSet: Codable, Hashable, Identifiable {
         if let tag { parts.append(tag) }
         if let language { parts.append(languageName(language)) }
         if let shape { parts += shape.activeAxes.map { shape.summary($0, domain: nil) } }
-        if !feature.isEmpty { parts.append(feature) }
+        if !feature.isEmpty { parts.append(FeatureTags.summary(FeatureTags.words(in: feature), any: featureAny)) }
         if !characters.isEmpty { parts.append(characters) }
         let query = query.trimmingCharacters(in: .whitespaces)
         if !query.isEmpty { parts.append("„\(query)“") }
@@ -81,6 +87,7 @@ extension SmartSet {
         foundry = try value(.foundry)
         characters = try value(.characters) ?? ""
         feature = try value(.feature) ?? ""
+        featureAny = try value(.featureAny) ?? false
         featureSample = try value(.featureSample) ?? ""
         language = try value(.language)
         shape = try value(.shape)

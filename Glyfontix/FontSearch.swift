@@ -45,13 +45,41 @@ struct LatinLanguage: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+/// OpenType feature tags as the filter keeps them: one string, tags separated by spaces.
+enum FeatureTags {
+    /// A tag as OpenType writes it: four letters or digits.
+    static func isValid(_ tag: String) -> Bool {
+        tag.utf8.count == 4 && tag.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) }
+    }
+
+    /// Every word of `text`, split at spaces, commas and plus signs, once each and in order.
+    static func words(in text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == "+" || $0 == ";" })
+            .map(String.init).filter { seen.insert($0).inserted }
+    }
+
+    /// The valid tags of `text`.
+    static func parse(_ text: String) -> [String] { words(in: text).filter(isValid) }
+
+    static func join(_ tags: [String]) -> String { tags.joined(separator: " ") }
+
+    /// "ss01 + onum" when every tag is required, "ss01 / onum" when any will do.
+    static func summary(_ tags: [String], any: Bool) -> String { tags.joined(separator: any ? " / " : " + ") }
+}
+
 struct GlyphQuery: Equatable, Sendable {
     let characters: [String]
-    let feature: String?
+    /// Requested OpenType features; `anyFeature` asks for at least one of them instead of all.
+    let features: [String]
+    let anyFeature: Bool
     let sample: String
     let language: LatinLanguage?
 
-    init?(characters: String, feature: String, sample: String, language: LatinLanguage?) {
+    /// The requested features as one string for display, nil when there are none.
+    var feature: String? { features.isEmpty ? nil : FeatureTags.join(features) }
+
+    init?(characters: String, feature: String, anyFeature: Bool = false, sample: String, language: LatinLanguage?) {
         var requested = Set<String>()
         for token in characters.split(whereSeparator: \.isWhitespace) {
             if token.uppercased().hasPrefix("U+") {
@@ -61,15 +89,16 @@ struct GlyphQuery: Equatable, Sendable {
                 token.forEach { requested.insert(String($0)) }
             }
         }
-        let tag = feature.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard tag.isEmpty || (tag.utf8.count == 4 && tag.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) })) else { return nil }
+        let words = FeatureTags.words(in: feature)
+        guard words.allSatisfy(FeatureTags.isValid) else { return nil }
         self.characters = requested.sorted()
-        self.feature = tag.isEmpty ? nil : tag
-        self.sample = self.feature == nil ? "" : sample.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.features = words
+        self.anyFeature = anyFeature && words.count > 1
+        self.sample = words.isEmpty ? "" : sample.trimmingCharacters(in: .whitespacesAndNewlines)
         self.language = language
     }
 
-    var isEmpty: Bool { characters.isEmpty && feature == nil && language == nil }
+    var isEmpty: Bool { characters.isEmpty && features.isEmpty && language == nil }
 }
 
 struct FontSearchEntry: Sendable {
@@ -117,7 +146,9 @@ actor FontSearch {
     }
 
     private static func matches(_ query: GlyphQuery, entry: FontSearchEntry, coverage: FontCoverage) -> Bool {
-        if let feature = query.feature, !coverage.features.contains(feature) { return false }
+        // The features the style has; all of them must be there, or one when any will do.
+        let present = query.features.filter(coverage.features.contains)
+        if !query.features.isEmpty && (query.anyFeature ? present.isEmpty : present.count < query.features.count) { return false }
 
         var font: CTFont?
         func supports(_ text: String) -> Bool {
@@ -133,12 +164,13 @@ actor FontSearch {
         guard query.characters.allSatisfy(supports) else { return false }
         if let language = query.language,
            !language.orthographies.contains(where: { $0.allSatisfy(supports) }) { return false }
-        if let feature = query.feature, !query.sample.isEmpty {
+        if !present.isEmpty, !query.sample.isEmpty {
+            // With a check text a feature counts only when it changes how the text is set: other glyphs,
+            // or the same glyphs moved (kern, mark, cpsp change positions only).
             if font == nil { font = Self.font(for: entry, size: 24) }
-            guard let font,
-                  let inactive = Self.glyphs(in: query.sample, using: Self.setting(feature, enabled: false, on: font)),
-                  let active = Self.glyphs(in: query.sample, using: Self.setting(feature, enabled: true, on: font)),
-                  inactive != active else { return false }
+            guard let font else { return false }
+            let working = present.filter { Self.changesLayout($0, of: query.sample, in: font) }
+            if query.anyFeature ? working.isEmpty : working.count < query.features.count { return false }
         }
         return true
     }
@@ -195,14 +227,57 @@ actor FontSearch {
     }
 
     static func setting(_ tag: String, enabled: Bool, on font: CTFont) -> CTFont {
-        let feature: [String: Any] = [
-            kCTFontOpenTypeFeatureTag as String: tag,
-            kCTFontOpenTypeFeatureValue as String: enabled ? 1 : 0
-        ]
+        setting([tag], enabled: enabled, on: font)
+    }
+
+    static func setting(_ tags: [String], enabled: Bool, on font: CTFont) -> CTFont {
+        let features: [[String: Any]] = tags.map {
+            [kCTFontOpenTypeFeatureTag as String: $0, kCTFontOpenTypeFeatureValue as String: enabled ? 1 : 0]
+        }
         let descriptor = CTFontDescriptorCreateWithAttributes([
-            kCTFontFeatureSettingsAttribute as String: [feature]
+            kCTFontFeatureSettingsAttribute as String: features
         ] as CFDictionary)
         return CTFontCreateCopyWithAttributes(font, 0, nil, descriptor)
+    }
+
+    /// Whether switching `tag` on sets `text` differently: other glyphs, or glyphs at other positions.
+    static func changesLayout(_ tag: String, of text: String, in font: CTFont) -> Bool {
+        // Core Text ignores kern in the feature settings: kerning goes off with a zero kern attribute instead.
+        if tag == "kern" {
+            guard let off = layout(of: text, using: font, kerning: false), let on = layout(of: text, using: font) else { return false }
+            return off != on
+        }
+        guard let off = layout(of: text, using: setting(tag, enabled: false, on: font)),
+              let on = layout(of: text, using: setting(tag, enabled: true, on: font)) else { return false }
+        return off != on
+    }
+
+    /// Glyphs and their positions in hundredths of a point, or nil when the font cannot set the text on its own.
+    private static func layout(of text: String, using font: CTFont, kerning: Bool = true) -> [Int]? {
+        var attributes: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font]
+        if !kerning { attributes[NSAttributedString.Key(kCTKernAttributeName as String)] = 0 }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        let source = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL
+        let fontName = CTFontCopyPostScriptName(font) as String
+        var result: [Int] = []
+        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+            guard let value = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] else { return nil }
+            let runFont = value as! CTFont
+            guard CTFontCopyAttribute(runFont, kCTFontURLAttribute) as? URL == source,
+                  CTFontCopyPostScriptName(runFont) as String == fontName else { return nil }
+            let count = CTRunGetGlyphCount(run)
+            var glyphs = [CGGlyph](repeating: 0, count: count)
+            var positions = [CGPoint](repeating: .zero, count: count)
+            CTRunGetGlyphs(run, CFRange(), &glyphs)
+            CTRunGetPositions(run, CFRange(), &positions)
+            guard !glyphs.contains(0) else { return nil }
+            for (glyph, position) in zip(glyphs, positions) {
+                result += [Int(glyph), Int((position.x * 100).rounded()), Int((position.y * 100).rounded())]
+            }
+        }
+        // The line's width too: a feature may change only the last glyph's advance.
+        result.append(Int((CTLineGetTypographicBounds(line, nil, nil, nil) * 100).rounded()))
+        return result.count > 1 ? result : nil
     }
 
     static func canRender(_ text: String, using font: CTFont) -> Bool {

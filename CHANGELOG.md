@@ -12,6 +12,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Fonts and folders dropped on the Dock icon are imported and, by a setting, activated.
 - Sample groups for choosing type (headlines, paragraph, numbers, punctuation, accents); editable sentences per language.
 - Author in Settings → About.
+- OpenType filter with several features at once, all or any, suggestions by tag or name; saved in smart sets.
 
 ### Changed
 - Discover keeps its own preview text and sends Google only sorted characters.
@@ -25,6 +26,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Safe batch deactivation with rollback; serialized font registration.
 - Unreadable smart sets and saved pairs are kept aside instead of being widened or lost.
 - Stale results of cancelled loaders no longer replace newer ones.
+- The OpenType test text also detects features that only move glyphs, such as kerning.
 
 ## 0.1.0 (build 1)
 

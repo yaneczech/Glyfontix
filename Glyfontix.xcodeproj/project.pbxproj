@@ -1,43 +1,46 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
+	classes = {
+	};
 	objectVersion = 56;
 	objects = {
+
 /* Begin PBXBuildFile section */
-		A10000000000000000000001 /* GlyfontixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
-		A10000000000000000000002 /* FontLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002; };
-		A10000000000000000000003 /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003; };
-		A10000000000000000000004 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004; };
-		A10000000000000000000006 /* FontSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006; };
-		A10000000000000000000007 /* FontPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007; };
-		A10000000000000000000008 /* LibraryFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008; };
-		A10000000000000000000010 /* LatinLanguages.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010; };
-		A10000000000000000000011 /* Hyperglot-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011; };
-		A10000000000000000000012 /* CLDR-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012; };
-		A10000000000000000000013 /* LanguageData.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013; };
-		A10000000000000000000009 /* LibraryTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009; };
-		A10000000000000000000016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016; };
-		A10000000000000000000017 /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017; };
-		A10000000000000000000018 /* ComparisonShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018; };
-		A10000000000000000000019 /* SpecimenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019; };
-		A10000000000000000000020 /* TypeSpecimen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020; };
-		A10000000000000000000022 /* SampleText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022; };
-		A10000000000000000000024 /* FontClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024; };
-		A10000000000000000000028 /* CardDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028; };
-		A10000000000000000000029 /* FoundryBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029; };
-		A10000000000000000000031 /* SmartSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031; };
-		A10000000000000000000032 /* GoogleFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032; };
-		A10000000000000000000033 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033; };
-		A10000000000000000000034 /* ShapeFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034; };
-		A10000000000000000000035 /* OutlineShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035; };
-		A10000000000000000000036 /* TestStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036; };
-		A10000000000000000000027 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027; };
-		A10000000000000000000026 /* PairingStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026; };
-		A10000000000000000000025 /* FontPairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025; };
-		A10000000000000000000023 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023; };
-		A10000000000000000000030 /* ServicesMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000030; };
+		A10000000000000000000001 /* GlyfontixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GlyfontixApp.swift */; };
+		A10000000000000000000002 /* FontLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* FontLibrary.swift */; };
+		A10000000000000000000003 /* LibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* LibraryModel.swift */; };
+		A10000000000000000000004 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* LibraryView.swift */; };
+		A10000000000000000000006 /* FontSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* FontSearch.swift */; };
+		A10000000000000000000007 /* FontPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* FontPreview.swift */; };
+		A10000000000000000000008 /* LibraryFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* LibraryFilters.swift */; };
+		A10000000000000000000009 /* LibraryTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* LibraryTheme.swift */; };
+		A10000000000000000000010 /* LatinLanguages.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* LatinLanguages.json */; };
+		A10000000000000000000011 /* Hyperglot-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Hyperglot-LICENSE.txt */; };
+		A10000000000000000000012 /* CLDR-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* CLDR-LICENSE.txt */; };
+		A10000000000000000000013 /* LanguageData.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* LanguageData.txt */; };
+		A10000000000000000000016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* Assets.xcassets */; };
+		A10000000000000000000017 /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* Lucide-LICENSE.txt */; };
+		A10000000000000000000018 /* ComparisonShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* ComparisonShelf.swift */; };
+		A10000000000000000000019 /* SpecimenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* SpecimenModels.swift */; };
+		A10000000000000000000020 /* TypeSpecimen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* TypeSpecimen.swift */; };
+		A10000000000000000000022 /* SampleText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* SampleText.swift */; };
+		A10000000000000000000023 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* Localizable.xcstrings */; };
+		A10000000000000000000024 /* FontClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* FontClassifier.swift */; };
+		A10000000000000000000025 /* FontPairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* FontPairing.swift */; };
+		A10000000000000000000026 /* PairingStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* PairingStudio.swift */; };
+		A10000000000000000000027 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* SettingsView.swift */; };
+		A10000000000000000000028 /* CardDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* CardDetails.swift */; };
+		A10000000000000000000029 /* FoundryBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* FoundryBrowser.swift */; };
+		A10000000000000000000030 /* ServicesMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000030 /* ServicesMenu.xcstrings */; };
+		A10000000000000000000031 /* SmartSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* SmartSets.swift */; };
+		A10000000000000000000032 /* GoogleFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* GoogleFonts.swift */; };
+		A10000000000000000000033 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* DiscoverView.swift */; };
+		A10000000000000000000034 /* ShapeFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* ShapeFilter.swift */; };
+		A10000000000000000000035 /* OutlineShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* OutlineShape.swift */; };
+		A10000000000000000000036 /* TestStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* TestStrings.swift */; };
 /* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* GlyfontixApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlyfontixApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* FontLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontLibrary.swift; sourceTree = "<group>"; };
@@ -47,94 +50,241 @@
 		A20000000000000000000006 /* FontSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontSearch.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* FontPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontPreview.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* LibraryFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFilters.swift; sourceTree = "<group>"; };
-		A20000000000000000000010 /* LatinLanguages.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = LatinLanguages.json; sourceTree = "<group>"; };
-		A20000000000000000000011 /* Hyperglot-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Hyperglot-LICENSE.txt; sourceTree = "<group>"; };
-		A20000000000000000000012 /* CLDR-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CLDR-LICENSE.txt; sourceTree = "<group>"; };
-		A20000000000000000000013 /* LanguageData.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LanguageData.txt; sourceTree = "<group>"; };
 		A20000000000000000000009 /* LibraryTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTheme.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* LatinLanguages.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = LatinLanguages.json; sourceTree = "<group>"; };
+		A20000000000000000000011 /* Hyperglot-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Hyperglot-LICENSE.txt"; sourceTree = "<group>"; };
+		A20000000000000000000012 /* CLDR-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "CLDR-LICENSE.txt"; sourceTree = "<group>"; };
+		A20000000000000000000013 /* LanguageData.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LanguageData.txt; sourceTree = "<group>"; };
 		A20000000000000000000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A20000000000000000000017 /* Lucide-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Lucide-LICENSE.txt; sourceTree = "<group>"; };
+		A20000000000000000000017 /* Lucide-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Lucide-LICENSE.txt"; sourceTree = "<group>"; };
 		A20000000000000000000018 /* ComparisonShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonShelf.swift; sourceTree = "<group>"; };
 		A20000000000000000000019 /* SpecimenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecimenModels.swift; sourceTree = "<group>"; };
 		A20000000000000000000020 /* TypeSpecimen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeSpecimen.swift; sourceTree = "<group>"; };
 		A20000000000000000000021 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000022 /* SampleText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleText.swift; sourceTree = "<group>"; };
+		A20000000000000000000023 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A20000000000000000000024 /* FontClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontClassifier.swift; sourceTree = "<group>"; };
+		A20000000000000000000025 /* FontPairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontPairing.swift; sourceTree = "<group>"; };
+		A20000000000000000000026 /* PairingStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingStudio.swift; sourceTree = "<group>"; };
+		A20000000000000000000027 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000028 /* CardDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetails.swift; sourceTree = "<group>"; };
 		A20000000000000000000029 /* FoundryBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundryBrowser.swift; sourceTree = "<group>"; };
+		A20000000000000000000030 /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 		A20000000000000000000031 /* SmartSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartSets.swift; sourceTree = "<group>"; };
 		A20000000000000000000032 /* GoogleFonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleFonts.swift; sourceTree = "<group>"; };
 		A20000000000000000000033 /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		A20000000000000000000034 /* ShapeFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeFilter.swift; sourceTree = "<group>"; };
 		A20000000000000000000035 /* OutlineShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineShape.swift; sourceTree = "<group>"; };
 		A20000000000000000000036 /* TestStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestStrings.swift; sourceTree = "<group>"; };
-		A20000000000000000000027 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		A20000000000000000000026 /* PairingStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingStudio.swift; sourceTree = "<group>"; };
-		A20000000000000000000025 /* FontPairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontPairing.swift; sourceTree = "<group>"; };
-		A20000000000000000000023 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		A20000000000000000000030 /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
 /* Begin PBXGroup section */
-		A30000000000000000000001 = {isa = PBXGroup; children = (A30000000000000000000002, A30000000000000000000003); sourceTree = "<group>"; };
+		A30000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000002 /* Glyfontix */,
+				A30000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
 		A30000000000000000000002 /* Glyfontix */ = {
 			isa = PBXGroup;
-			children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000003, A20000000000000000000004, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A20000000000000000000009, A20000000000000000000018, A20000000000000000000019, A20000000000000000000020, A20000000000000000000021, A20000000000000000000022, A20000000000000000000024, A20000000000000000000025, A20000000000000000000026, A20000000000000000000027, A20000000000000000000028, A20000000000000000000029, A20000000000000000000031, A20000000000000000000032, A20000000000000000000033, A20000000000000000000034, A20000000000000000000035, A20000000000000000000036, A30000000000000000000004);
+			children = (
+				A20000000000000000000001 /* GlyfontixApp.swift */,
+				A20000000000000000000002 /* FontLibrary.swift */,
+				A20000000000000000000003 /* LibraryModel.swift */,
+				A20000000000000000000004 /* LibraryView.swift */,
+				A20000000000000000000006 /* FontSearch.swift */,
+				A20000000000000000000007 /* FontPreview.swift */,
+				A20000000000000000000008 /* LibraryFilters.swift */,
+				A20000000000000000000009 /* LibraryTheme.swift */,
+				A20000000000000000000018 /* ComparisonShelf.swift */,
+				A20000000000000000000019 /* SpecimenModels.swift */,
+				A20000000000000000000020 /* TypeSpecimen.swift */,
+				A20000000000000000000021 /* Info.plist */,
+				A20000000000000000000022 /* SampleText.swift */,
+				A20000000000000000000024 /* FontClassifier.swift */,
+				A20000000000000000000025 /* FontPairing.swift */,
+				A20000000000000000000026 /* PairingStudio.swift */,
+				A20000000000000000000027 /* SettingsView.swift */,
+				A20000000000000000000028 /* CardDetails.swift */,
+				A20000000000000000000029 /* FoundryBrowser.swift */,
+				A20000000000000000000031 /* SmartSets.swift */,
+				A20000000000000000000032 /* GoogleFonts.swift */,
+				A20000000000000000000033 /* DiscoverView.swift */,
+				A20000000000000000000034 /* ShapeFilter.swift */,
+				A20000000000000000000035 /* OutlineShape.swift */,
+				A20000000000000000000036 /* TestStrings.swift */,
+				A30000000000000000000004 /* Resources */,
+			);
 			path = Glyfontix;
 			sourceTree = "<group>";
 		};
-		A30000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000005); name = Products; sourceTree = "<group>"; };
-		A30000000000000000000004 /* Resources */ = {isa = PBXGroup; children = (A20000000000000000000010, A20000000000000000000011, A20000000000000000000012, A20000000000000000000013, A20000000000000000000016, A20000000000000000000017, A20000000000000000000023, A20000000000000000000030); path = Resources; sourceTree = "<group>"; };
+		A30000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000005 /* Glyfontix.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000004 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000010 /* LatinLanguages.json */,
+				A20000000000000000000011 /* Hyperglot-LICENSE.txt */,
+				A20000000000000000000012 /* CLDR-LICENSE.txt */,
+				A20000000000000000000013 /* LanguageData.txt */,
+				A20000000000000000000016 /* Assets.xcassets */,
+				A20000000000000000000017 /* Lucide-LICENSE.txt */,
+				A20000000000000000000023 /* Localizable.xcstrings */,
+				A20000000000000000000030 /* ServicesMenu.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000000000000000000001 /* Glyfontix */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000000000000000000002 /* Build configuration list for PBXNativeTarget "Glyfontix" */;
+			buildPhases = (
+				A40000000000000000000001 /* Sources */,
+				A40000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Glyfontix;
+			productName = Glyfontix;
+			productReference = A20000000000000000000005 /* Glyfontix.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A60000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = A70000000000000000000001 /* Build configuration list for PBXProject "Glyfontix" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = cs;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				cs,
+				en,
+				Base,
+			);
+			mainGroup = A30000000000000000000001;
+			productRefGroup = A30000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000000000000000000001 /* Glyfontix */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A40000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000010 /* LatinLanguages.json in Resources */,
+				A10000000000000000000011 /* Hyperglot-LICENSE.txt in Resources */,
+				A10000000000000000000012 /* CLDR-LICENSE.txt in Resources */,
+				A10000000000000000000013 /* LanguageData.txt in Resources */,
+				A10000000000000000000016 /* Assets.xcassets in Resources */,
+				A10000000000000000000017 /* Lucide-LICENSE.txt in Resources */,
+				A10000000000000000000023 /* Localizable.xcstrings in Resources */,
+				A10000000000000000000030 /* ServicesMenu.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		A40000000000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000006, A10000000000000000000007, A10000000000000000000008, A10000000000000000000009, A10000000000000000000018, A10000000000000000000019, A10000000000000000000020, A10000000000000000000022, A10000000000000000000024, A10000000000000000000025, A10000000000000000000026, A10000000000000000000027, A10000000000000000000028, A10000000000000000000029, A10000000000000000000031, A10000000000000000000032, A10000000000000000000033, A10000000000000000000034, A10000000000000000000035, A10000000000000000000036);
+			files = (
+				A10000000000000000000001 /* GlyfontixApp.swift in Sources */,
+				A10000000000000000000002 /* FontLibrary.swift in Sources */,
+				A10000000000000000000003 /* LibraryModel.swift in Sources */,
+				A10000000000000000000004 /* LibraryView.swift in Sources */,
+				A10000000000000000000006 /* FontSearch.swift in Sources */,
+				A10000000000000000000007 /* FontPreview.swift in Sources */,
+				A10000000000000000000008 /* LibraryFilters.swift in Sources */,
+				A10000000000000000000009 /* LibraryTheme.swift in Sources */,
+				A10000000000000000000018 /* ComparisonShelf.swift in Sources */,
+				A10000000000000000000019 /* SpecimenModels.swift in Sources */,
+				A10000000000000000000020 /* TypeSpecimen.swift in Sources */,
+				A10000000000000000000022 /* SampleText.swift in Sources */,
+				A10000000000000000000024 /* FontClassifier.swift in Sources */,
+				A10000000000000000000025 /* FontPairing.swift in Sources */,
+				A10000000000000000000026 /* PairingStudio.swift in Sources */,
+				A10000000000000000000027 /* SettingsView.swift in Sources */,
+				A10000000000000000000028 /* CardDetails.swift in Sources */,
+				A10000000000000000000029 /* FoundryBrowser.swift in Sources */,
+				A10000000000000000000031 /* SmartSets.swift in Sources */,
+				A10000000000000000000032 /* GoogleFonts.swift in Sources */,
+				A10000000000000000000033 /* DiscoverView.swift in Sources */,
+				A10000000000000000000034 /* ShapeFilter.swift in Sources */,
+				A10000000000000000000035 /* OutlineShape.swift in Sources */,
+				A10000000000000000000036 /* TestStrings.swift in Sources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-/* Begin PBXResourcesBuildPhase section */
-		A40000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012, A10000000000000000000013, A10000000000000000000016, A10000000000000000000017, A10000000000000000000023, A10000000000000000000030); runOnlyForDeploymentPostprocessing = 0; };
-/* End PBXResourcesBuildPhase section */
-/* Begin PBXNativeTarget section */
-		A50000000000000000000001 /* Glyfontix */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A70000000000000000000002;
-			buildPhases = (A40000000000000000000001, A40000000000000000000002);
-			buildRules = ();
-			dependencies = ();
-			name = Glyfontix;
-			productName = Glyfontix;
-			productReference = A20000000000000000000005;
-			productType = "com.apple.product-type.application";
-		};
-/* End PBXNativeTarget section */
-/* Begin PBXProject section */
-		A60000000000000000000001 /* Project object */ = {
-			isa = PBXProject;
-			attributes = {LastSwiftUpdateCheck = 1640; LastUpgradeCheck = 1640; };
-			buildConfigurationList = A70000000000000000000001;
-			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = cs;
-			hasScannedForEncodings = 0;
-			knownRegions = (cs, en, Base);
-			mainGroup = A30000000000000000000001;
-			productRefGroup = A30000000000000000000003;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (A50000000000000000000001);
-		};
-/* End PBXProject section */
+
 /* Begin XCBuildConfiguration section */
 		A80000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
 			};
@@ -143,13 +293,44 @@
 		A80000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
@@ -157,14 +338,16 @@
 		A80000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				MARKETING_VERSION = 0.2.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -173,24 +356,43 @@
 		A80000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				MARKETING_VERSION = 0.2.0;
-				CURRENT_PROJECT_VERSION = 2;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
+
 /* Begin XCConfigurationList section */
-		A70000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000001, A80000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		A70000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000003, A80000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A70000000000000000000001 /* Build configuration list for PBXProject "Glyfontix" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000001 /* Debug */,
+				A80000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A70000000000000000000002 /* Build configuration list for PBXNativeTarget "Glyfontix" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000003 /* Debug */,
+				A80000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 	};
-	rootObject = A60000000000000000000001;
+	rootObject = A60000000000000000000001 /* Project object */;
 }

@@ -70,12 +70,12 @@ enum SampleShelf {
     }
 }
 
-/// Settings (⌘,): General, Activation, Library, Samples, About.
+/// Settings (⌘,): General, Activation, Library, Samples.
 /// The tabs are the app's own: Lucide icons, the current one on a Tuscan Sun label with dark text,
 /// like the selected source in the sidebar.
 struct SettingsView: View {
     enum Tab: String, CaseIterable, Identifiable {
-        case general, activation, library, samples, about
+        case general, activation, library, samples
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -83,7 +83,6 @@ struct SettingsView: View {
             case .activation: String(localized: "Aktivace", comment: "Settings tab: font activation")
             case .library: String(localized: "Knihovna", comment: "Settings tab: the font library")
             case .samples: String(localized: "Ukázky", comment: "Settings tab: groups of proof strings shown in the Samples menu")
-            case .about: String(localized: "O aplikaci", comment: "Settings tab: version and licences")
             }
         }
         var icon: String {
@@ -92,7 +91,6 @@ struct SettingsView: View {
             case .activation: "zap"
             case .library: "library"
             case .samples: "type"
-            case .about: "info"
             }
         }
     }
@@ -114,7 +112,6 @@ struct SettingsView: View {
                 case .activation: ActivationSettings(model: model)
                 case .library: LibrarySettings(model: model)
                 case .samples: SampleSettings()
-                case .about: AboutSettings()
                 }
             }
         }
@@ -156,7 +153,7 @@ private struct SettingsTabButton: View {
 }
 
 /// Version, the app's own licence and the licences of what it ships with.
-private struct AboutSettings: View {
+struct AboutView: View {
     private struct Notice: Identifiable {
         let id: String
         let name: String
