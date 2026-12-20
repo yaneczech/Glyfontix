@@ -7,7 +7,8 @@ struct DiscoverView: View {
     let model: LibraryModel
     @Binding var workspace: Workspace
     @AppStorage(GoogleFontsCatalog.enabledKey) private var enabled = false
-    @AppStorage("PreviewText") private var previewText = ""
+    /// Its own text, never the library's: whatever is typed here is sent to Google as a character set.
+    @AppStorage("DiscoverPreviewText") private var previewText = ""
     @AppStorage("PreviewSize") private var previewSize = 72.0
     @AppStorage("DiscoverSort") private var sort = GoogleSort.popular
     @AppStorage("DiscoverLatinExtended") private var latinExtendedOnly = true
@@ -234,7 +235,7 @@ struct DiscoverView: View {
             Text(String(localized: "Přes 1 900 rodin pod licencemi OFL a Apache, s náhledem ve vašem textu. Přidané písmo se stáhne do knihovny Glyfontixu.", comment: "Discover consent card: what Discover offers"))
                 .font(.system(size: 13))
                 .multilineTextAlignment(.center)
-            Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Vypnout to jde kdykoli v Nastavení.", comment: "Discover consent card: privacy note before anything is requested from Google"))
+            Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu dostane Google jeho znaky, seřazené a bez opakování. Text z knihovny Objevit nepoužívá. Vypnout to jde kdykoli v Nastavení.", comment: "Discover consent card: privacy note before anything is requested from Google"))
                 .font(.system(size: 12))
                 .foregroundStyle(secondary)
                 .multilineTextAlignment(.center)
@@ -310,10 +311,13 @@ private struct DiscoverCard: View {
             }
         }
         .task(id: "\(family.cssFamily)|\(text)") {
+            // The preview font is a subset for one text: the old one would show the new text's letters as missing.
             failed = false
-            guard let data = await GooglePreviews.shared.data(for: family, text: text),
-                  let value = CTFontManagerCreateFontDescriptorFromData(data as CFData) else {
-                failed = !Task.isCancelled
+            descriptor = nil
+            let data = await GooglePreviews.shared.data(for: family, text: text)
+            guard !Task.isCancelled else { return }
+            guard let data, let value = CTFontManagerCreateFontDescriptorFromData(data as CFData) else {
+                failed = true
                 return
             }
             descriptor = DescriptorBox(value: value)

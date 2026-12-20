@@ -65,24 +65,25 @@ struct SmartSet: Codable, Hashable, Identifiable {
 }
 
 extension SmartSet {
-    /// Tolerant on purpose: a field missing from an older set, or one this build cannot read, falls back
-    /// to its default instead of failing the set, so stored sets survive changes to the format.
+    /// A field missing from an older set falls back to its default, so sets survive new fields.
+    /// A field that is there but unreadable fails the whole set instead: a set that silently lost a filter
+    /// would match far more fonts, and its bolt would activate them. The store keeps such sets aside.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        func value<T: Decodable>(_ key: CodingKeys) -> T? { (try? container.decodeIfPresent(T.self, forKey: key)) ?? nil }
-        id = value(.id) ?? UUID()
+        func value<T: Decodable>(_ key: CodingKeys) throws -> T? { try container.decodeIfPresent(T.self, forKey: key) }
+        id = try value(.id) ?? UUID()
         name = try container.decode(String.self, forKey: .name)
-        system = value(.system) ?? false
-        query = value(.query) ?? ""
-        tag = value(.tag)
-        category = value(.category)
-        categories = value(.categories)
-        foundry = value(.foundry)
-        characters = value(.characters) ?? ""
-        feature = value(.feature) ?? ""
-        featureSample = value(.featureSample) ?? ""
-        language = value(.language)
-        shape = value(.shape)
+        system = try value(.system) ?? false
+        query = try value(.query) ?? ""
+        tag = try value(.tag)
+        category = try value(.category)
+        categories = try value(.categories)
+        foundry = try value(.foundry)
+        characters = try value(.characters) ?? ""
+        feature = try value(.feature) ?? ""
+        featureSample = try value(.featureSample) ?? ""
+        language = try value(.language)
+        shape = try value(.shape)
     }
 }
 

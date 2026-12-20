@@ -1568,28 +1568,6 @@
         }
       }
     },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
-      "comment" : "Settings footer under the Discover toggle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The catalogue and previews load from Google servers, which therefore see your IP address. Google Fonts are licensed under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font card."
-          }
-        }
-      }
-    },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Vypnout to jde kdykoli v Nastavení." : {
-      "comment" : "Discover consent card: privacy note before anything is requested from Google",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The catalogue and previews load from Google servers, which therefore see your IP address. You can turn this off any time in Settings."
-          }
-        }
-      }
-    },
     "Katalog se nepodařilo načíst" : {
       "comment" : "Discover: the Google Fonts catalogue could not be loaded",
       "localizations" : {
@@ -1608,17 +1586,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When an app opens a document with a font that macOS lacks but your library has, Glyfontix activates it until logout. Works only while Glyfontix is running. Apps from the App Store do not ask for fonts."
-          }
-        }
-      }
-    },
-    "Kerning" : {
-      "comment" : "Samples menu: strings with letter pairs that need kerning",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kerning"
           }
         }
       }
@@ -1889,17 +1856,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS didn’t provide the file path."
-          }
-        }
-      }
-    },
-    "Manažer písem" : {
-      "comment" : "Short descriptor next to the app name in the sidebar: the app is a font manager",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Font manager"
           }
         }
       }
@@ -3671,17 +3627,6 @@
         }
       }
     },
-    "Proklad" : {
-      "comment" : "Samples menu: strings for judging letter spacing, such as HHOHOOHH",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spacing"
-          }
-        }
-      }
-    },
     "Proporcionální číslice" : {
       "comment" : "OpenType feature pnum",
       "localizations" : {
@@ -5041,17 +4986,6 @@
         }
       }
     },
-    "Velká a malá písmena" : {
-      "comment" : "Samples menu: full alphabets in capitals and lowercase",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capitals and Lowercase"
-          }
-        }
-      }
-    },
     "Verzálkové číslice" : {
       "comment" : "OpenType feature lnum (lining figures)",
       "localizations" : {
@@ -5989,6 +5923,303 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a font above or drag a card here from the font list. Glyfontix finds good partners for it among your library and active fonts."
+          }
+        }
+      }
+    },
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu dostane Google jeho znaky, seřazené a bez opakování. Text z knihovny Objevit nepoužívá. Vypnout to jde kdykoli v Nastavení." : {
+      "comment" : "Discover consent card: privacy note before anything is requested from Google",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text, Google receives its characters, sorted and without repeats. Discover never uses the library's text. You can turn this off at any time in Settings."
+          }
+        }
+      }
+    },
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v Objevit dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
+      "comment" : "Settings footer under the Discover toggle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text in Discover, Google receives its characters, sorted and without repeats; the library's preview text is never sent. Google Fonts families are licensed under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font card."
+          }
+        }
+      }
+    },
+    "Po spuštění se nepodařilo znovu aktivovat: %@." : {
+      "comment" : "Error after launch when some remembered fonts could not be activated again. %@ is a counted number of families",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not activate again after launch: %@."
+          }
+        }
+      }
+    },
+    "Deaktivovat všechna písma z knihovny?" : {
+      "comment" : "Confirmation title before deactivating every library font",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate all library fonts?"
+          }
+        }
+      }
+    },
+    "Ostatní aplikace přijdou o %@. Otevřené dokumenty je začnou nahrazovat jiným písmem." : {
+      "comment" : "Confirmation message before deactivating every library font. %@ is a counted number of styles",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other apps will lose %@. Open documents will replace them with another font."
+          }
+        }
+      }
+    },
+    "Smazat sadu %@?" : {
+      "comment" : "Confirmation title before deleting a smart set. %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the set %@?"
+          }
+        }
+      }
+    },
+    "Písma v knihovně zůstanou, smaže se jen uložené hledání." : {
+      "comment" : "Confirmation message before deleting a smart set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fonts stay in the library; only the saved search is deleted."
+          }
+        }
+      }
+    },
+    "Smazat" : {
+      "comment" : "Confirms deleting a smart set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Hledat písmo" : {
+      "comment" : "Edit menu command that moves the focus to the font search field (⌘F)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Font"
+          }
+        }
+      }
+    },
+    "Zapomenout všechna hodnocení?" : {
+      "comment" : "Confirmation title before forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget all ratings?"
+          }
+        }
+      }
+    },
+    "Smaže všechna 👍 a 👎 i to, co se z nich párování naučilo. Návrhy se vrátí k výchozímu pořadí." : {
+      "comment" : "Confirmation message before forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes every 👍 and 👎 and what pairing learned from them. Suggestions return to their default order."
+          }
+        }
+      }
+    },
+    "Zapomenout" : {
+      "comment" : "Confirms forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget"
+          }
+        }
+      }
+    },
+    "Vyberte dvojici v seznamu vpravo." : {
+      "comment" : "Pairing Studio: no pair chosen yet, the list on the right has saved pairs",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a pair in the list on the right."
+          }
+        }
+      }
+    },
+    "Tuto dvojici nejde vysázet: některé písmo nemá řez, který ukázka potřebuje." : {
+      "comment" : "Pairing Studio: the pair cannot be set, e.g. a family with italics only",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This pair cannot be set: one of the families lacks a style the sample needs."
+          }
+        }
+      }
+    },
+    "Vybrat vlastní dvojici…" : {
+      "comment" : "Pairing Studio: button in the empty state to choose any family as the partner",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Your Own Pair…"
+          }
+        }
+      }
+    },
+    "Písma přetažená na ikonu v Docku aktivovat" : {
+      "comment" : "Settings toggle: fonts and folders dropped on the Dock icon are activated as well as added",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate fonts dropped on the Dock icon"
+          }
+        }
+      }
+    },
+    "Písma i složky přetažené na ikonu se přidají do knihovny. „Otevřít v aplikaci“ z Finderu je jen přidá, služba „Aktivovat pomocí Glyfontix“ je vždy i aktivuje." : {
+      "comment" : "Settings footer under the Dock drop toggle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts and folders dropped on the icon are added to the library. Finder’s Open With only adds them; the “Activate with Glyfontix” service always activates them too."
+          }
+        }
+      }
+    },
+    "Titulky" : {
+      "comment" : "Samples menu: short headlines for judging a display face",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Headlines"
+          }
+        }
+      }
+    },
+    "Čísla a ceny" : {
+      "comment" : "Samples menu: prices, dates, times and phone numbers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numbers and Prices"
+          }
+        }
+      }
+    },
+    "Diakritika" : {
+      "comment" : "Samples menu: accented letters of Central European languages",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accents"
+          }
+        }
+      }
+    },
+    "Jazyky" : {
+      "comment" : "Settings → Samples: heading of the per-language sample sentences",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages"
+          }
+        }
+      }
+    },
+    "Upraveno" : {
+      "comment" : "VoiceOver: a language whose sample sentences the user changed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited"
+          }
+        }
+      }
+    },
+    "Obnovit původní věty pro jazyk %@?" : {
+      "comment" : "Title of the dialog before a language's sample sentences are reset. %@ is the language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the original sentences for %@?"
+          }
+        }
+      }
+    },
+    "Vaše úpravy vět pro tento jazyk se nahradí vestavěnými." : {
+      "comment" : "Message of the dialog before a language's sample sentences are reset",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes to this language's sentences will be replaced with the built-in ones."
+          }
+        }
+      }
+    },
+    "Obnovit původní" : {
+      "comment" : "Settings → Samples: reset one language's sentences to the built-in ones",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Original"
+          }
+        }
+      }
+    },
+    "Věty pro jazyk %@" : {
+      "comment" : "VoiceOver label of a language's sample sentences. %@ is the language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentences for %@"
+          }
+        }
+      }
+    },
+    "Jedna věta na řádek. První se ukáže na kartách písem, která jazyk pokrývají, ostatní jsou v nabídce Ukázky → Pangramy." : {
+      "comment" : "Settings hint under a language's sample sentences",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One sentence per line. The first one shows on the cards of fonts that cover the language; the others are in Samples → Pangrams."
           }
         }
       }

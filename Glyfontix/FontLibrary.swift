@@ -32,6 +32,8 @@ struct ImportReport: Sendable {
     var duplicates = 0
     var issues: [ImportIssue] = []
     var cancelled = false
+    /// Library objects this import ended in, new ones and duplicates alike: what "import and activate" switches on.
+    var objectIDs: Set<String> = []
 }
 
 struct ImportProgress: Sendable {
@@ -160,7 +162,9 @@ actor FontLibrary {
         for (index, candidate) in candidates.enumerated() {
             guard !Task.isCancelled else { break }
             do {
-                if try store(candidate, workspace: workspace) {
+                let stored = try store(candidate, workspace: workspace)
+                report.objectIDs.insert(stored.id)
+                if stored.new {
                     report.imported += 1
                 } else {
                     report.duplicates += 1
@@ -217,7 +221,7 @@ actor FontLibrary {
         return candidates
     }
 
-    private func store(_ source: URL, workspace: URL) throws -> Bool {
+    private func store(_ source: URL, workspace: URL) throws -> (id: String, new: Bool) {
         guard let format = FontFormat(rawValue: source.pathExtension.lowercased()) else { throw ImportError.unsupported }
         let staging = workspace.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try files.createDirectory(at: staging, withIntermediateDirectories: false)
@@ -227,7 +231,7 @@ actor FontLibrary {
         try files.copyItem(at: source, to: font)
         let id = try fingerprint(of: font)
         let destination = objects.appending(path: id, directoryHint: .isDirectory)
-        if readRecord(at: destination) != nil { return false }
+        if readRecord(at: destination) != nil { return (id, false) }
 
         let faces = try fontFaces(at: font, format: format)
         let record = FontRecord(id: id, originalName: source.lastPathComponent, format: format, faces: faces)
@@ -241,10 +245,10 @@ actor FontLibrary {
         do {
             try files.moveItem(at: staging, to: destination)
         } catch {
-            if readRecord(at: destination) != nil { return false }
+            if readRecord(at: destination) != nil { return (id, false) }
             throw error
         }
-        return true
+        return (id, true)
     }
 
     private func readRecord(at directory: URL) -> FontRecord? {

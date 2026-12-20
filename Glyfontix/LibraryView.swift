@@ -81,6 +81,7 @@ struct LibraryView: View {
     /// Language the preview text is set in; empty means detected from the text.
     @AppStorage("PreviewLanguage") private var previewLanguage = ""
     @AppStorage(TestStrings.key) private var sampleGroups = ""
+    @AppStorage(SampleText.overridesKey) private var languageSamples = ""
     @AppStorage("SettingsTab") private var settingsTab = SettingsView.Tab.general
     @Environment(\.openSettings) private var openSettings
     @AppStorage("ComparisonText") private var comparisonText = ""
@@ -105,6 +106,9 @@ struct LibraryView: View {
         Binding(get: { pairingAnchorName.isEmpty ? nil : pairingAnchorName }, set: { pairingAnchorName = $0 ?? "" })
     }
     @FocusState private var listFocused: Bool
+    @FocusState private var searchFocused: Bool
+    /// Where a ⇧↑ / ⇧↓ run began; a plain move or click starts afresh.
+    @State private var extendOrigin: String?
 
     private var request: SearchRequest {
         SearchRequest(name: nameQuery, tag: showsSystem ? nil : tag,
@@ -173,6 +177,22 @@ struct LibraryView: View {
             Hairline(vertical: true)
             main
         }
+        .focusedSceneValue(\.libraryCommands, LibraryCommands(
+            workspace: $workspace,
+            previewSize: $previewSize,
+            negative: allNegative,
+            comparison: $showsComparison,
+            toggleNegative: {
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
+                    allNegative.toggle()
+                    negativeFamilies.removeAll()
+                }
+            },
+            find: {
+                workspace = .fonts
+                // The field exists once the fonts workspace is on screen.
+                DispatchQueue.main.async { searchFocused = true }
+            }))
         .foregroundStyle(ink)
         .tint(accent)
         .overlay(alignment: .trailing) {
@@ -426,6 +446,9 @@ struct LibraryView: View {
                             if let project, let state { projectMenu(project, state, key: "set:\(set.id)") }
                             Button(String(localized: "Přejmenovat…", comment: "Context menu: rename a smart set")) { naming = .rename(set) }
                             Button(String(localized: "Smazat sadu", comment: "Context menu: delete a smart set"), role: .destructive) {
+                                guard Confirm.destructive(String(localized: "Smazat sadu \(set.name)?", comment: "Confirmation title before deleting a smart set. %@ is its name"),
+                                                          message: String(localized: "Písma v knihovně zůstanou, smaže se jen uložené hledání.", comment: "Confirmation message before deleting a smart set"),
+                                                          action: String(localized: "Smazat", comment: "Confirms deleting a smart set")) else { return }
                                 if smartSet == set.id { smartSet = nil }
                                 sets.remove(set.id)
                             }
@@ -440,7 +463,7 @@ struct LibraryView: View {
     }
 
     private var descriptor: some View {
-        Text(String(localized: "Manažer písem", comment: "Short descriptor next to the app name in the sidebar: the app is a font manager"))
+        Text(verbatim: "Font manager") // The same in every language, like the app name beside it.
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(secondary)
             .fixedSize()
@@ -633,6 +656,7 @@ struct LibraryView: View {
             HStack(spacing: 8) {
                 LibraryIcon(name: "search", size: 14).foregroundStyle(secondary)
                 TextField(String(localized: "Hledat rodinu nebo řez", comment: "Placeholder and VoiceOver label of the main search field"), text: $nameQuery)
+                    .focused($searchFocused)
                     .accessibilityLabel(String(localized: "Hledat rodinu nebo řez", comment: "Placeholder and VoiceOver label of the main search field"))
                 if !nameQuery.isEmpty {
                     Button { nameQuery = "" } label: { LibraryIcon(name: "x", size: 12).modifier(MinimumTarget()) }
@@ -676,6 +700,7 @@ struct LibraryView: View {
     /// Samples by purpose: the user's own, pangrams (their macOS languages first, the rest one level down),
     /// then proof strings for spacing, kerning, figures and case. It stays short however many languages are added.
     private var previewSamplesMenu: some View {
+        _ = languageSamples // the pangram submenus follow edits in Settings
         let groups = TestStrings.decode(sampleGroups).filter { !$0.strings.isEmpty }
         let preferred = SampleShelf.preferredLanguages
         let others = SampleText.languages.filter { !preferred.contains($0) }
@@ -823,7 +848,6 @@ struct LibraryView: View {
                 Text(verbatim: "A").font(.system(size: 10, weight: .semibold)).modifier(MinimumTarget())
             }
             .buttonStyle(.plain)
-            .keyboardShortcut("-", modifiers: .command)
             .accessibilityLabel(String(localized: "Zmenšit náhled", comment: "Button and shortcut that makes the preview text smaller"))
             RoundSlider(value: $previewSize, range: 24...160)
                 .frame(width: 132)
@@ -833,7 +857,6 @@ struct LibraryView: View {
                 Text(verbatim: "A").font(.system(size: 15, weight: .semibold)).modifier(MinimumTarget())
             }
             .buttonStyle(.plain)
-            .keyboardShortcut("=", modifiers: .command)
             .accessibilityLabel(String(localized: "Zvětšit náhled", comment: "Button and shortcut that makes the preview text larger"))
             SizeField(value: $previewSize, range: 24...160)
         }
@@ -976,6 +999,15 @@ struct LibraryView: View {
                                              settings: Binding(get: { typeSettings[key] ?? TypeSettings() },
                                                                set: { typeSettings[key] = $0.isDefault ? nil : $0 }))
                                 .id(family.name)
+                                // The keyboard's place, apart from the coral selection: a system focus ring just outside the card.
+                                .overlay {
+                                    if listFocused && selectionAnchor == family.name {
+                                        RoundedRectangle(cornerRadius: LibraryTheme.cardRadius + 4, style: .continuous)
+                                            .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 3)
+                                            .padding(-5)
+                                            .allowsHitTesting(false)
+                                    }
+                                }
                                 .contentShape(Rectangle())
                                 .onTapGesture { click(family, in: families) }
                                 .draggable(dragPayload(for: family, in: families)) { dragPreview(for: family) }
@@ -985,13 +1017,18 @@ struct LibraryView: View {
                     .padding(.vertical, 16)
                 }
                 // Keyboard: ↑ ↓ move between cards, ← → change the style, N negative, P compare, Esc clears.
+                // Keyboard: ⇧↑ ⇧↓ extend the selection, ⌘A selects every card shown.
                 .focusable()
                 .focusEffectDisabled()
                 .focused($listFocused)
+                .onCommand(#selector(NSText.selectAll(_:))) {
+                    selection = Set(families.map(\.name))
+                    if selectionAnchor == nil { selectionAnchor = families.first?.name }
+                }
                 // A new list of look-alikes starts at its top, with the chosen family.
                 .id(similarTo ?? "")
-                .onKeyPress(.upArrow) { moveSelection(by: -1, in: families, proxy: proxy) }
-                .onKeyPress(.downArrow) { moveSelection(by: 1, in: families, proxy: proxy) }
+                .onKeyPress(keys: [.upArrow]) { press in moveSelection(by: -1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
+                .onKeyPress(keys: [.downArrow]) { press in moveSelection(by: 1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
                 .onKeyPress(.leftArrow) { changeStyle(by: -1, in: families) }
                 .onKeyPress(.rightArrow) { changeStyle(by: 1, in: families) }
                 .onKeyPress(.return) {
@@ -1055,6 +1092,7 @@ struct LibraryView: View {
     /// Click selects one card, ⌘-click adds or removes one, ⇧-click selects a range from the anchor.
     private func click(_ family: LibraryFamily, in families: [LibraryFamily]) {
         let flags = NSEvent.modifierFlags
+        extendOrigin = nil
         if flags.contains(.command) {
             if selection.contains(family.name) { selection.remove(family.name) } else { selection.insert(family.name) }
             selectionAnchor = family.name
@@ -1069,12 +1107,20 @@ struct LibraryView: View {
         listFocused = true
     }
 
-    private func moveSelection(by offset: Int, in families: [LibraryFamily], proxy: ScrollViewProxy) -> KeyPress.Result {
+    private func moveSelection(by offset: Int, extend: Bool = false, in families: [LibraryFamily], proxy: ScrollViewProxy) -> KeyPress.Result {
         guard !families.isEmpty else { return .ignored }
         let current = selectionAnchor.flatMap { anchor in families.firstIndex { $0.name == anchor } }
         let next = current.map { min(families.count - 1, max(0, $0 + offset)) } ?? 0
         let name = families[next].name
-        selection = [name]
+        if extend, let current {
+            // Like a Finder list: the run from where the shift-selection started to the new card.
+            let origin = extendOrigin.flatMap { origin in families.firstIndex { $0.name == origin } } ?? current
+            if extendOrigin == nil { extendOrigin = families[origin].name }
+            selection = Set(families[min(origin, next)...max(origin, next)].map(\.name))
+        } else {
+            extendOrigin = nil
+            selection = [name]
+        }
         selectionAnchor = name
         withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(name) }
         return .handled
@@ -1686,4 +1732,23 @@ private struct SizeField: View {
     }
 
     private static func format(_ value: Double) -> String { value.isFinite ? String(Int(value.rounded())) : "72" }
+}
+
+/// What the main window offers its menus: the menu bar finds it through the focused scene.
+struct LibraryCommands {
+    var workspace: Binding<Workspace>
+    var previewSize: Binding<Double>
+    var negative: Bool
+    var comparison: Binding<Bool>
+    var toggleNegative: () -> Void
+    var find: () -> Void
+}
+
+struct LibraryCommandsKey: FocusedValueKey { typealias Value = LibraryCommands }
+
+extension FocusedValues {
+    var libraryCommands: LibraryCommands? {
+        get { self[LibraryCommandsKey.self] }
+        set { self[LibraryCommandsKey.self] = newValue }
+    }
 }

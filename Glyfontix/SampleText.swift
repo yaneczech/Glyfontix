@@ -12,7 +12,8 @@ enum SampleText {
         let text: String
     }
 
-    static let samples: [Sample] = [
+    /// The built-in sentences; `samples` adds what the user changed in Settings → Samples.
+    private static let builtIn: [Sample] = [
         // A full pangram: every letter of the Czech alphabet, all diacritics, and q, w, x.
         Sample(language: "cs", text: "Fňukající úhoř z pěkné loďky ťuká gólmanovi na xylofon; squash, whisky a šedivý tón přebíjí žár bůhvíčeho."),
         Sample(language: "en", text: "How vexingly quick daft zebras jump!"),
@@ -31,9 +32,46 @@ enum SampleText {
         Sample(language: "he", text: "דג סקרן שט בים מאוכזב ולפתע מצא חברה"),
         Sample(language: "th", text: "เป็นมนุษย์สุดประเสริฐเลิศคุณค่า"),
         Sample(language: "hi", text: "नमस्ते दुनिया"),
+    ]
+
+    /// Last resorts for fonts that cover no sentence above. Not shown in Settings: they are not a language's text.
+    private static let fallbacks: [Sample] = [
         Sample(language: "en", text: "Hamburgefonstiv"),
         Sample(language: "en", text: "ABCDEFGHIJKLM abcdefghijklm 0123456789")
     ]
+
+    /// The user's own sentences per language, one per line; the first is the one cards use. JSON in the defaults.
+    static let overridesKey = "LanguageSamples"
+
+    static var overrides: [String: String] {
+        guard let stored = UserDefaults.standard.string(forKey: overridesKey),
+              let value = try? JSONDecoder().decode([String: String].self, from: Data(stored.utf8)) else { return [:] }
+        return value
+    }
+
+    static func setOverride(_ text: String?, for language: String) {
+        var all = overrides
+        all[language] = text
+        let data = (try? JSONEncoder().encode(all)).map { String(decoding: $0, as: UTF8.self) }
+        UserDefaults.standard.set(data, forKey: overridesKey)
+    }
+
+    /// The built-in sentences of a language as editable text: one per line, the card sentence first.
+    static func builtInText(for language: String) -> String {
+        (builtIn + alternativePreviews).filter { $0.language == language }.map(\.text).joined(separator: "\n")
+    }
+
+    /// A language's sentences, the user's if they changed them: the card sentence first, then the alternatives.
+    static func sentences(for language: String) -> [String] {
+        let text = overrides[language] ?? builtInText(for: language)
+        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return lines.isEmpty ? builtInText(for: language).split(separator: "\n").map(String.init) : lines
+    }
+
+    /// One sentence per language (each language's first), then the last resorts.
+    static var samples: [Sample] {
+        languages.compactMap { code in sentences(for: code).first.map { Sample(language: code, text: $0) } } + fallbacks
+    }
 
     private static let alternativePreviews: [Sample] = [
         Sample(language: "cs", text: "Vlaďka s taťkou míří z Kóbe domů"),
@@ -42,17 +80,19 @@ enum SampleText {
     ]
 
     static func previewChoices(for language: String) -> [Sample] {
-        [sample(for: language)].compactMap { $0 } + alternativePreviews.filter { $0.language == language }
+        sentences(for: language).map { Sample(language: language, text: $0) }
     }
 
+    /// A sentence this app offers, built in or the user's, which a language switch may replace.
     static func isBuiltInPreview(_ text: String) -> Bool {
-        samples.contains { $0.text == text } || alternativePreviews.contains { $0.text == text }
+        (builtIn + alternativePreviews + fallbacks).contains { $0.text == text }
+            || languages.contains { sentences(for: $0).contains(text) }
     }
 
     /// Languages with a sample sentence, once each, in list order.
     static var languages: [String] {
         var seen = Set<String>()
-        return samples.map(\.language).filter { seen.insert($0).inserted }
+        return builtIn.map(\.language).filter { seen.insert($0).inserted }
     }
 
     static func sample(for language: String) -> Sample? { samples.first { $0.language == language } }

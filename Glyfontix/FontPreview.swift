@@ -2,6 +2,7 @@ import CoreText
 import SwiftUI
 
 struct FontPreview: View {
+    @AppStorage(SampleText.overridesKey) private var languageSamples = ""
     let entry: LibraryFamily.Entry
     let text: String
     /// Language of `text`; the automatic sample brings its own.
@@ -45,7 +46,8 @@ struct FontPreview: View {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
             }
         }
-        .task(id: entry.id) {
+        // Edited language sentences (Settings → Samples) pick the card's sample anew.
+        .task(id: "\(entry.id)|\(languageSamples)") {
             let item = entry.searchEntry
             // With no custom text, each font gets a sample in a language it fully covers.
             let result = await Task.detached(priority: .userInitiated) {

@@ -7,7 +7,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - Managed library: Glyfontix keeps its own copy of every imported font.
 - Import OTF and TTF files and whole folders (recursively) with Add Fonts, ⌘O, or by dropping them onto the window.
 - Byte-identical files are skipped on import, and the report shows how many were added and how many were duplicates.
-- Import progress with cancel, and per-file problems listed after the import.
+- Import progress with cancel, and per-file problems listed after the import. A cancelled import activates nothing, and "import and activate" switches on only the files that import brought in.
 - Two sources in the sidebar: **Library** and **Active in macOS** (every font macOS currently provides, with its origin: macOS, Adobe Fonts, an app bundle, user or system install).
 - Reveal any font file in Finder from the Info tab.
 - *Partial:* removing a font from the library and importing TTC/OTC collections are not available yet.
@@ -17,10 +17,10 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - **Activation bolt** before every family name: filled sun yellow when the family is active in macOS, half-filled when only some of its styles are, a grey outline when it is not. Click to switch the whole family, even while a search shows only some of its styles.
 - Activation is all or nothing: if one file fails, the files switched on before it are released again.
 - Three activation scopes: while Glyfontix runs, until logout, or permanently.
-- Restore the fonts that were active when Glyfontix last ran (also after a logout or restart).
-- Fonts switched on under the "while Glyfontix runs" scope are released when Glyfontix quits.
+- Restore the fonts that were active when Glyfontix last ran (also after a logout or restart). The restore goes family by family: a family that fails stays remembered for the next launch and does not keep the others off.
+- Fonts switched on under the "while Glyfontix runs" scope are released when Glyfontix quits, and after a crash at the next launch.
 - **Automatic activation:** when another app asks for a missing font that is in the library, Glyfontix activates it. Settings show the latest automatic events.
-- **Menu bar extra:** the number of active library fonts, the automatic-activation toggle, Deactivate All, Open Glyfontix, Settings and Quit.
+- **Menu bar extra:** the number of active library fonts, the automatic-activation toggle, Deactivate All (asks first, with the number of styles), Open Glyfontix, Settings and Quit.
 
 ## Search and organization
 
@@ -36,6 +36,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
   - Show several groups at once: ⌘-click adds or removes a group, ⇧-click selects a range. Smart sets keep every chosen group.
 - **Tags:** create, assign and remove tags; filter by tag; drag a family or a selection onto a tag.
 - **Smart sets:** save the current search (source, name, tag, group, foundry, characters, OpenType, language) as a set. Rename it, delete it, and save changed filters back into it. Live counts where they are cheap to compute.
+  - Deleting a set asks first. A stored set that cannot be read is kept aside instead of being widened or lost.
   - **Project activation:** the bolt before a library set switches all its families on or off at once (half-filled when only some styles are on); the context menu of a set or a tag offers Activate All Fonts and Deactivate All Fonts. If one file fails, nothing changes.
 - **Shape filter:** range sliders for weight, width, x-height and contrast in Filters, measured on each family's regular style. The sliders span the fonts of the current source (3rd to 97th percentile; a thumb at an end leaves that side open); a source of fewer than 24 families uses a reference range of text faces instead. Width is measured per em, not against the x-height. Families without Latin letters are left out only while an axis they cannot be measured on narrows. With any filter on, the header shows how many families passed ("16 of 329 families"). Each narrowed axis shows as a chip and can be saved in a smart set.
 - **Similar fonts:** the scan button on a card (or S) lists the 40 families that look most like it, closest first, from the same source (library or active in macOS). The measure combines letter construction (serifs, contrast, spacing, slant), x-height, width per em, darkness and group; families without Latin letters are compared only by group and script. The weights were tuned on 67 known look-alike pairs (Helvetica–Arial, Verdana–Tahoma, Bodoni–Didot, Garamond–Sabon, Charter–PT Serif…), keeping only changes that helped on every half of five random splits. Profiles also read letter shapes from the outlines (x-height, cap height, ascenders, descenders, roundness of o, aperture of c and e, single- or double-storey a and g); the storeys of a and g and the descender depth take part in the distance, the rest is stored for later use. Each family is measured in its upright, normal-width book style, including families the classifier grouped by name alone. Measured profiles are kept on disk (`shape-profiles-v3.plist` in Application Support) and measured again only when a family's files change. Only faces of the same script are offered: Latin for Latin, Arabic for Arabic, emoji for emoji; symbol fonts are never offered. When the user set a family's group by hand, families of that group come first. A breadcrumb (⌘[) leads back.
@@ -54,6 +55,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
   - The sample text is chosen automatically in a language the font covers.
   - Emoji fonts get emoji stories; fonts covering none of the samples show the characters they do support.
 - Custom preview text for all cards, with an automatic or hand-picked typesetting language (localized forms and right-to-left shaping).
+- **Samples menu** beside the preview text: pangrams in the languages you use (others under More Languages) and your own sample groups.
 - Preview size by slider, number field, A buttons or ⌘− / ⌘=.
 - **Never a fallback font:** missing glyphs are drawn as crossed boxes, and the card lists the missing characters.
 - Style picker on multi-style families.
@@ -94,14 +96,16 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - Suggestions are ranked by a score with short reasons (contrast between groups, shared superfamily, matching x-height, calm text face, italic and bold available…).
 - Live specimen with heading, lead, paragraph and caption; the four texts can be edited or reset.
 - Choose any partner by hand, swap heading and text, send both faces to comparison.
-- Save pairs (Saved tab) and reopen or remove them.
-- 👍 / 👎 ratings personalise the scoring weights. Ratings can be taken back, and learned weights can be reset.
+- When nothing fits, the empty state offers **Choose Your Own Pair…**; while fonts are measured a progress note shows instead of a blank area.
+- Save pairs (Saved tab) and reopen or remove them. A saved pair that cannot be read does not empty the list.
+- 👍 / 👎 ratings personalise the scoring weights. Ratings can be taken back, and learned weights can be reset (asks first).
 
 ## Discover (Google Fonts)
 
 - Discover workspace (⌘4), off until you agree; nothing is downloaded beforehand.
 - Browse the public Google Fonts catalog (nearly 2,000 families). The catalog is cached and refreshed when it is older than a day; it can also be refreshed by hand.
 - Live previews in each family, using small font subsets for the text shown. Missing characters are reported (for example Czech letters a font lacks).
+- Discover has its own preview text, separate from the library's. For a custom text Google receives only its characters, sorted and without repeats, never the text itself.
 - Search by family or designer. Filter by group, Central European Latin coverage and variable fonts. Sort by popularity, trending, newest or name.
 - The bolt before the name adds and activates a family; Add only downloads it into the library. Families you already have show "In library", and their bolt toggles activation.
 - Context menu: add, add and activate, open on fonts.google.com.
@@ -109,24 +113,29 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 ## Settings
 
 - **General:** appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English) with relaunch, default preview text and size, and the Discover switch.
-- **Activation:** scope, restore on launch, automatic activation with recent events, menu bar icon.
+- **Samples:** your own groups of sample strings for the Samples menu, editable and reorderable. Removing a group asks first.
+- **Activation:** scope, restore on launch, activation of fonts dropped on the Dock icon, automatic activation with recent events, menu bar icon.
 - **Library:** location and counts with Reveal in Finder, move unreadable items to the Trash, duplicate overview.
 - **About:** version and build, licence (GPL), notices for Lucide, Hyperglot and CLDR.
 
 ## macOS integration
 
-- Open With and Dock drops import fonts.
-- Finder service **Activate with Glyfontix** imports and activates the selected fonts.
+- Fonts and folders dropped on the **Dock icon** are imported and, by default, activated (a setting in Activation).
+- **Open With** from Finder imports fonts without activating them.
+- Finder service **Activate with Glyfontix** always imports and activates the selected fonts and folders.
 - The menu bar extra keeps Glyfontix running after its last window closes, when the menu bar icon or automatic activation is on.
 - Fonts handed over from Finder while Glyfontix is starting or importing wait in line.
 
 ## Keyboard
 
+- The **View** menu lists the workspaces, preview size, Negative and Comparison with their shortcuts.
 - ⌘1–⌘4: Fonts, Foundries, Pairing, Discover.
-- ⌘O: add fonts. ⌘,: Settings. ⌘[: back from a foundry.
+- ⌘O: add fonts. ⌘F: find a font (jumps to the search field). ⌘,: Settings. ⌘[: back from a foundry.
 - ⌘− / ⌘=: preview size in 8 pt steps.
+- ⇧⌘N: negative for all cards. ⇧⌘P: show or hide the comparison shelf.
 - In the font list:
-  - ↑ / ↓ select a card;
+  - a system focus ring marks the card the keyboard is on, apart from the coral selection;
+  - ↑ / ↓ select a card; ⇧↑ / ⇧↓ extend the selection; ⌘A selects every card shown;
   - ← / → change its style;
   - Space expands or collapses the selected cards;
   - N switches negative;
@@ -145,4 +154,4 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
   - adjustable sliders.
 - Respects Reduce Motion and Reduce Transparency.
 - Minimum hit targets on small icon buttons.
-- *Partial:* visible keyboard focus in the font list, keyboard navigation in the glyph grid and focus handoff from the inspector.
+- *Partial:* keyboard navigation in the glyph grid and focus handoff from the inspector.

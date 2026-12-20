@@ -61,6 +61,9 @@ final class LibraryModel {
     private var pendingOpens: [(urls: [URL], activate: Bool)] = []
     /// Downloads waiting for the library to be free; woken whenever an import or the launch finishes.
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
+    /// Remembered files that could not be activated again at launch (a conflict, a moved file). They stay in the
+    /// remembered list, so one bad file does not make Glyfontix forget the rest, until their family is switched by hand.
+    private var unrestored: Set<URL> = []
     /// Off while launching, until the fonts of the last run are restored.
     private var remembersActivation = false
     private(set) var systemFamilies: [LibraryFamily] = []
@@ -401,7 +404,8 @@ final class LibraryModel {
         guard remembersActivation else { return }
         let library = Set(families.flatMap { $0.entries.compactMap(\.file) }.map(FontActivation.normalized))
         guard !library.isEmpty else { return }
-        UserDefaults.standard.set(activeFiles.intersection(library).map(\.path).sorted(), forKey: Self.rememberedKey)
+        let wanted = activeFiles.intersection(library).union(unrestored.intersection(library))
+        UserDefaults.standard.set(wanted.map(\.path).sorted(), forKey: Self.rememberedKey)
     }
 
     /// Library files that are active in macOS.
@@ -413,15 +417,44 @@ final class LibraryModel {
     /// Activates again the library fonts that were on when Glyfontix last ran, if the setting asks for it.
     private func restoreActiveFonts() async {
         let defaults = UserDefaults.standard
-        // Files of the "while Glyfontix runs" scope that a crash left registered are no longer owed to anyone.
-        defaults.removeObject(forKey: FontActivation.whileRunningKey)
+        // A crash skips the release on quit, so fonts promised "only while Glyfontix runs" may still be on.
+        // Release them now, then forget the list: the restore below brings back what should be on, in today's scope.
+        await Task.detached(priority: .utility) {
+            FontActivation.serialized {
+                let leftovers = FontActivation.whileRunningFiles
+                guard !leftovers.isEmpty else { return }
+                let active = FontActivation.activeFiles()
+                for file in leftovers where active.contains(FontActivation.normalized(file)) { try? FontActivation.unregister(file) }
+                UserDefaults.standard.removeObject(forKey: FontActivation.whileRunningKey)
+            }
+        }.value
         guard defaults.object(forKey: Self.restoreKey) as? Bool ?? true,
               let paths = defaults.stringArray(forKey: Self.rememberedKey), !paths.isEmpty else { return }
         let library = Set(families.flatMap { $0.entries.compactMap(\.file) }.map(FontActivation.normalized))
         let files = paths.map { URL(fileURLWithPath: $0) }.filter { library.contains(FontActivation.normalized($0)) }
-        do { try await Task.detached(priority: .utility) { try FontActivation.setActive(files, active: true) }.value }
-        catch { activationError = error.localizedDescription }
+        // Family by family: a conflict in one family must not keep all the others off.
+        var familyOf: [URL: String] = [:]
+        for family in families { for file in family.entries.compactMap(\.file) { familyOf[FontActivation.normalized(file)] = family.name } }
+        let groups = Dictionary(grouping: files) { familyOf[FontActivation.normalized($0)] ?? "" }.values.map(Array.init)
+        let failures = await Task.detached(priority: .utility) { () -> [RestoreFailure] in
+            var failures: [RestoreFailure] = []
+            for group in groups {
+                do { try FontActivation.setActive(group, active: true) }
+                catch { failures.append(RestoreFailure(files: group, message: error.localizedDescription)) }
+            }
+            return failures
+        }.value
+        unrestored = Set(failures.flatMap(\.files).map(FontActivation.normalized))
+        if let first = failures.first {
+            activationError = String(localized: "Po spuštění se nepodařilo znovu aktivovat: \(Plural.families(failures.count)).", comment: "Error after launch when some remembered fonts could not be activated again. %@ is a counted number of families")
+                + "\n" + first.message
+        }
         refreshActivation()
+    }
+
+    private struct RestoreFailure: Sendable {
+        let files: [URL]
+        let message: String
     }
 
     /// Fonts switched on with the "while Glyfontix runs" scope are released on quit, by the scope they were
@@ -439,6 +472,7 @@ final class LibraryModel {
 
     func deactivateAll() async {
         let files = activeLibraryFiles
+        unrestored = []
         guard !files.isEmpty else { return }
         do { try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: false) }.value }
         catch { activationError = error.localizedDescription }
@@ -492,6 +526,7 @@ final class LibraryModel {
     func setActive(_ families: [LibraryFamily], _ active: Bool, project: String) async {
         let files = Array(Set(families.flatMap { (familiesByName[$0.name] ?? $0).entries.compactMap(\.file) }))
         guard !files.isEmpty, !activatingProjects.contains(project) else { return }
+        unrestored.subtract(files.map(FontActivation.normalized))
         activatingProjects.insert(project)
         defer { activatingProjects.remove(project) }
         do {
@@ -506,6 +541,7 @@ final class LibraryModel {
         let whole = familiesByName[family.name] ?? family
         let files = Array(Set(whole.entries.compactMap(\.file)))
         guard !files.isEmpty, !activating.contains(family.name) else { return }
+        unrestored.subtract(files.map(FontActivation.normalized))
         activating.insert(family.name)
         defer { activating.remove(family.name) }
         do {
@@ -620,11 +656,12 @@ final class LibraryModel {
     }
 
     private func importAndActivate(_ urls: [URL], activate: Bool) async {
-        let names = activate ? await Task.detached(priority: .userInitiated) { Self.postScriptNames(in: urls) }.value : []
-        await finishImport(urls, unreadableDrops: 0)
-        guard activate else { return }
-        // Imported or already in the library as a duplicate, the faces are found by PostScript name.
-        let files = Array(Set(families.flatMap(\.entries).filter { names.contains($0.face.postScriptName) }.compactMap(\.file)))
+        let result = await finishImport(urls, unreadableDrops: 0)
+        // A stopped import switches nothing on, and only the files this import ended in are activated:
+        // new ones and their duplicates already in the library, never an older version found by name.
+        guard activate, let result, !result.cancelled, !Task.isCancelled, !result.objectIDs.isEmpty else { return }
+        let files = Array(Set(families.flatMap(\.entries).compactMap(\.file)
+            .filter { result.objectIDs.contains($0.deletingLastPathComponent().lastPathComponent) }))
         guard !files.isEmpty else { return }
         do {
             try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: true) }.value
@@ -632,25 +669,6 @@ final class LibraryModel {
             activationError = error.localizedDescription
         }
         refreshActivation()
-    }
-
-    nonisolated private static func postScriptNames(in urls: [URL]) -> Set<String> {
-        var files: [URL] = []
-        for url in urls {
-            if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
-                let walker = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants])
-                while files.count < 20_000, let next = walker?.nextObject() as? URL { files.append(next) }
-            } else {
-                files.append(url)
-            }
-        }
-        var names = Set<String>()
-        for file in files where ["otf", "ttf"].contains(file.pathExtension.lowercased()) {
-            for descriptor in (CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor]) ?? [] {
-                if let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String { names.insert(name) }
-            }
-        }
-        return names
     }
 
     func add(_ urls: [URL]) {
@@ -685,7 +703,7 @@ final class LibraryModel {
         report = nil
     }
 
-    private func finishImport(_ urls: [URL], unreadableDrops: Int) async {
+    @discardableResult private func finishImport(_ urls: [URL], unreadableDrops: Int) async -> ImportReport? {
         let id = importID
         defer {
             importing = false
@@ -707,10 +725,12 @@ final class LibraryModel {
             }
             await refresh()
             report = result
+            return result
         } catch {
             var result = ImportReport()
             result.issues.append(ImportIssue(name: String(localized: "Knihovna", comment: "Name shown for an import problem that concerns the whole font library"), reason: error.localizedDescription))
             report = result
+            return nil
         }
     }
 

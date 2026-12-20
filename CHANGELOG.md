@@ -1,0 +1,31 @@
+# Changelog
+
+Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
+
+## 0.2.0 (build 2), 20 December 2026
+
+### Added
+- Project sets: activate or deactivate every family of a smart set or tag at once.
+- Family specimen, card rail, axis tester and sample groups with a Samples menu.
+- View menu with workspaces, preview size, Negative and Comparison; Find (⌘F).
+- Keyboard focus ring in the font list, ⇧↑/⇧↓ and ⌘A.
+- Fonts and folders dropped on the Dock icon are imported and, by a setting, activated.
+- Sample groups for choosing type (headlines, paragraph, numbers, punctuation, accents); editable sentences per language.
+- Author in Settings → About.
+
+### Changed
+- Discover keeps its own preview text and sends Google only sorted characters.
+- Destructive actions ask first: Deactivate All, deleting a set, forgetting ratings, removing a sample group.
+- Stricter similar-font candidates; Pairing shows loading and offers your own pair when nothing fits.
+
+### Fixed
+- A cancelled import no longer activates fonts.
+- Launch restore goes family by family and keeps failed families remembered.
+- Fonts left on "while Glyfontix runs" after a crash are released at launch.
+- Safe batch deactivation with rollback; serialized font registration.
+- Unreadable smart sets and saved pairs are kept aside instead of being widened or lost.
+- Stale results of cancelled loaders no longer replace newer ones.
+
+## 0.1.0 (build 1)
+
+First version of the font manager.
