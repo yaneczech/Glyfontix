@@ -43,12 +43,16 @@ struct GlyfontixApp: App {
             LibraryView(model: model)
                 .frame(minWidth: 920, minHeight: 560)
                 .preferredColorScheme(appearance.colorScheme)
+                .task { await UpdateChecker.shared.checkAutomatically() }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1200, height: 760)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(aboutTitle) { openWindow(id: "about") }
+                Button(String(localized: "Zkontrolovat aktualizace…", comment: "Application menu command: asks GitHub whether a newer version of Glyfontix exists")) {
+                    Task { await UpdateChecker.shared.checkAndAnswer() }
+                }
             }
             CommandGroup(after: .newItem) {
                 Button(String(localized: "Přidat písma…", comment: "File menu command that opens a dialog to import font files (⌘O)"), action: model.chooseFiles)

@@ -116,15 +116,24 @@ actor FontLibrary {
         return moved
     }
 
-    func trashInactiveCopy(_ record: FontRecord) throws {
+    func trashCopy(_ record: FontRecord, deactivating: Bool) throws {
         let file = fileURL(for: record)
         let directory = file.deletingLastPathComponent()
         try FontActivation.serialized {
-            guard !FontActivation.activeFiles().contains(FontActivation.normalized(file)) else {
+            let folder = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            let font = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard folder.isDirectory == true, folder.isSymbolicLink != true,
+                  font.isRegularFile == true, font.isSymbolicLink != true,
+                  readRecord(at: directory)?.id == record.id else { throw CocoaError(.fileNoSuchFile) }
+            let active = FontActivation.activeFiles().contains(FontActivation.normalized(file))
+            if active && !deactivating {
                 throw FontActivation.Failure.coreText(String(localized: "Před přesunem do koše kopii deaktivujte.", comment: "Error when trying to trash a font copy that is still active"))
             }
-            guard readRecord(at: directory)?.id == record.id else { throw CocoaError(.fileNoSuchFile) }
-            try files.trashItem(at: directory, resultingItemURL: nil)
+            try FontActivation.replacing(active ? [file] : [], unregister: FontActivation.unregisterRecordingScope,
+                                         restore: FontActivation.register) {
+                try files.trashItem(at: directory, resultingItemURL: nil)
+            }
+            if active { FontActivation.markWhileRunning([file], false) }
         }
     }
 
@@ -635,7 +644,7 @@ enum FontActivation {
         _ = try unregisterRecordingScope(file)
     }
 
-    private static func unregisterRecordingScope(_ file: URL) throws -> CTFontManagerScope {
+    fileprivate static func unregisterRecordingScope(_ file: URL) throws -> CTFontManagerScope {
         var error: Unmanaged<CFError>?
         if CTFontManagerUnregisterFontsForURL(file as CFURL, .session, &error) { return .session }
         error?.release()

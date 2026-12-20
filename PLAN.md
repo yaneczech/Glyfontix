@@ -121,7 +121,7 @@ Revised 19 Dec 2026. The original points 1–6 are done (icon and logo, family e
    - Files from Finder wait in a queue while the app is starting or importing.
    - The bolt has a 28 pt hit area, VoiceOver reads it by action (Activate, Deactivate, Add and activate, In progress…) and the tooltip states the chosen scope.
 2. **The whole life of a font in the library.**
-   - General font removal, including deactivation and cleanup in Compare. Inactive duplicates can already be moved to the Trash.
+   - Library cards offer removal of the displayed style’s file, including deactivation and cleanup in Compare.
    - Import into an occupied but unreadable place; a clear "nothing to import" message.
 3. **Consistent browsing.**
    - Type scale, radii and spacing as tokens in `LibraryTheme`.

@@ -615,12 +615,25 @@ final class LibraryModel {
         await refreshSystem()
     }
 
-    func trashCopy(_ record: FontRecord) async throws {
-        guard !busy else { return }
+    func managedRecord(for entry: LibraryFamily.Entry) -> FontRecord? {
+        guard let file = entry.file else { return nil }
+        return recordsByFace[entry.face.postScriptName]?.first { library.fileURL(for: $0) == file }
+    }
+
+    func trashCopy(_ record: FontRecord, deactivating: Bool = false) async throws {
+        guard !busy else {
+            throw FontActivation.Failure.coreText(String(localized: "Knihovna je právě zaneprázdněná. Zkuste to za chvíli.", comment: "Error when a removal is started while the library is busy importing or changing fonts"))
+        }
         busy = true
         defer { busy = false; wakeIdleWaiters(); openPending() }
-        try await library.trashInactiveCopy(record)
-        unrestored.remove(FontActivation.normalized(library.fileURL(for: record)))
+        let file = normalizedManagedPath(library.fileURL(for: record))
+        do { try await library.trashCopy(record, deactivating: deactivating) }
+        catch {
+            refreshActivation()
+            await refreshSystem()
+            throw error
+        }
+        unrestored.remove(file)
         preferredCopies = preferredCopies.filter { $0.value != record.id }
         UserDefaults.standard.set(preferredCopies, forKey: "PreferredFontCopies")
         await refresh()

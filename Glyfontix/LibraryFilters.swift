@@ -169,6 +169,7 @@ struct LibraryFamilyRow: View {
     /// Set when filters show only some styles of the family: switches on just those, as an explicit choice.
     var activateShown: (() -> Void)? = nil
     var projectMenu: ((LibraryFamily.Entry) -> ProjectFontMenu)? = nil
+    var removeFromLibrary: ((LibraryFamily.Entry) -> Void)? = nil
     let openSpecimen: () -> Void
     let dragItem: () -> ComparisonDrag
     let dragTitle: () -> String
@@ -316,6 +317,12 @@ struct LibraryFamilyRow: View {
         .contextMenu {
             projectMenu?(entry)
             activateShownItem
+            if entry.file != nil, let removeFromLibrary {
+                Divider()
+                Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
+                    removeFromLibrary(entry)
+                }
+            }
         }
     }
 
@@ -463,6 +470,12 @@ struct LibraryFamilyRow: View {
                 Button(String(localized: "Tagy", comment: "Button on a font card that opens tag editing"), action: showTags)
             }
             activateShownItem
+            if entry.file != nil, let removeFromLibrary {
+                Divider()
+                Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
+                    removeFromLibrary(entry)
+                }
+            }
         }
     }
 

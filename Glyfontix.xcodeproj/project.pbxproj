@@ -34,6 +34,7 @@
 		A10000000000000000000029 /* FoundryBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* FoundryBrowser.swift */; };
 		A10000000000000000000030 /* ServicesMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000030 /* ServicesMenu.xcstrings */; };
 		A10000000000000000000031 /* SmartSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* SmartSets.swift */; };
+		A10000000000000000000099 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000099 /* UpdateChecker.swift */; };
 		A10000000000000000000032 /* GoogleFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* GoogleFonts.swift */; };
 		A10000000000000000000033 /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* DiscoverView.swift */; };
 		A10000000000000000000034 /* ShapeFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* ShapeFilter.swift */; };
@@ -73,6 +74,7 @@
 		A20000000000000000000029 /* FoundryBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundryBrowser.swift; sourceTree = "<group>"; };
 		A20000000000000000000030 /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 		A20000000000000000000031 /* SmartSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartSets.swift; sourceTree = "<group>"; };
+		A20000000000000000000099 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 		A20000000000000000000032 /* GoogleFonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleFonts.swift; sourceTree = "<group>"; };
 		A20000000000000000000033 /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
 		A20000000000000000000034 /* ShapeFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeFilter.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 				A20000000000000000000029 /* FoundryBrowser.swift */,
 				A20000000000000000000031 /* SmartSets.swift */,
 				A20000000000000000000032 /* GoogleFonts.swift */,
+				A20000000000000000000099 /* UpdateChecker.swift */,
 				A20000000000000000000033 /* DiscoverView.swift */,
 				A20000000000000000000034 /* ShapeFilter.swift */,
 				A20000000000000000000035 /* OutlineShape.swift */,
@@ -240,6 +243,7 @@
 				A10000000000000000000029 /* FoundryBrowser.swift in Sources */,
 				A10000000000000000000031 /* SmartSets.swift in Sources */,
 				A10000000000000000000032 /* GoogleFonts.swift in Sources */,
+				A10000000000000000000099 /* UpdateChecker.swift in Sources */,
 				A10000000000000000000033 /* DiscoverView.swift in Sources */,
 				A10000000000000000000034 /* ShapeFilter.swift in Sources */,
 				A10000000000000000000035 /* OutlineShape.swift in Sources */,
@@ -350,12 +354,12 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -368,13 +372,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

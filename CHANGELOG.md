@@ -2,7 +2,12 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
-## Unreleased
+## 0.3.0 (build 3), 20 December 2026
+
+### Added
+
+- Check for updates: Glyfontix menu → Check for Updates…, and Settings → About. It asks GitHub for the latest release and opens its page; nothing is downloaded or installed. An optional once-a-day check at launch is off by default.
+- Remove from library: a card's context menu deactivates the style if it is active, moves Glyfontix's managed copy to the Trash and leaves your original file where it is. It asks first and lists the styles in the file.
 
 ### Performance
 

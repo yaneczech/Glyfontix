@@ -169,6 +169,8 @@ struct AboutView: View {
         Notice(id: "cldr", name: "Unicode CLDR", licence: "Unicode License V3", file: "CLDR-LICENSE")
     ]
     @State private var shown: Notice?
+    @State private var updates = UpdateChecker.shared
+    @AppStorage(UpdateChecker.automaticKey) private var checksUpdates = false
     @Environment(\.colorScheme) private var scheme
 
     private var version: String {
@@ -176,6 +178,18 @@ struct AboutView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "–"
         let build = info?["CFBundleVersion"] as? String ?? "–"
         return String(localized: "Verze \(short) (\(build))", comment: "Settings About: app version. First %@ the version, second %@ the build")
+    }
+
+    @ViewBuilder private var updateStatus: some View {
+        switch updates.state {
+        case .idle: EmptyView()
+        case .checking: ProgressView().controlSize(.small)
+        case .upToDate: Text("Máte nejnovější verzi", comment: "Update check result title: the installed version is the latest").foregroundStyle(.secondary)
+        case .available(let release):
+            Link(destination: release.page) { Text("Verze \(release.version) ke stažení", comment: "Settings About: link to a newer release. %@ is its version") }
+                .foregroundStyle(LibraryTheme.accent(scheme))
+        case .failed(let message): Text(message).foregroundStyle(.secondary).lineLimit(1)
+        }
     }
 
     var body: some View {
@@ -200,6 +214,21 @@ struct AboutView: View {
                 }
             } footer: {
                 Text(verbatim: "© 2026 Jan Janeček. ") + Text(String(localized: "Glyfontix je svobodný software: můžete ho šířit a upravovat podle licence GNU GPL verze 3. Je poskytován bez jakékoli záruky.", comment: "Settings About: short summary of the GPL v3 licence"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent(String(localized: "Aktualizace", comment: "Settings About: heading of the update check")) {
+                    HStack(spacing: 10) {
+                        updateStatus
+                        Button(String(localized: "Zkontrolovat", comment: "Settings About: button that checks GitHub for a newer version")) {
+                            Task { await updates.check() }
+                        }
+                        .disabled(updates.state == .checking)
+                    }
+                }
+                Toggle(String(localized: "Kontrolovat aktualizace při spuštění", comment: "Settings About toggle: once a day at launch, ask GitHub whether a newer version exists"), isOn: $checksUpdates)
+            } footer: {
+                Text("Glyfontix se jen zeptá GitHubu na nejnovější vydání. Nic nestahuje ani neinstaluje a bez vašeho svolení se nedotazuje vůbec.", comment: "Settings About footer: what the update check does and when")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section {

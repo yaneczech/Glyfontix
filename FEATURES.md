@@ -12,7 +12,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). See the [roadmap](PLAN
 - Reveal any font file in Finder from the Info tab.
 - **Watched folders** (Settings → Library): while Glyfontix runs, macOS file events trigger imports of new and changed OTF and TTF files, including subfolders. Glyfontix also checks on startup and periodically for missed changes. Unchanged files are not read again, a file removed from the folder keeps its library copy, and files that cannot be read are listed per folder. The library's own folder cannot be watched. The importer opens files within the watched directory without following symbolic links.
 - **Duplicates and conflicts** (its own window, from Settings → Library or from the alert when an activation fails): every style with more than one copy, in the library or registered in macOS from elsewhere. Each copy shows its origin, version, original location, path and whether macOS uses it. Prefer a copy (used by batch and automatic activation), activate a specific copy in place of the active one, deactivate it, reveal it in Finder, or move an inactive library copy to the Trash after a confirmation. If switching copies fails, the previous copy comes back in its original scope.
-- Inactive library copies can be sent to the Trash in Duplicates and Conflicts. General library removal and import of TTC/OTC collections are still planned.
+- Remove from Library is available in the context menu of a library card or row. It deactivates the displayed style’s managed file if needed and moves it to the Trash after confirmation. The file may contain several styles. Import of TTC/OTC collections is still planned.
 
 ## Activation
 
@@ -123,7 +123,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). See the [roadmap](PLAN
 - **Samples:** your own groups of sample strings for the Samples menu, editable and reorderable. Removing a group asks first.
 - **Activation:** scope, restore on launch, activation of fonts dropped on the Dock icon, automatic activation with recent events, menu bar icon.
 - **Library:** location and counts with Reveal in Finder, move unreadable items to the Trash, manage watched folders and open Duplicates and Conflicts.
-- **About:** version and build, licence (GPL), notices for Lucide, Hyperglot and CLDR.
+- **About:** version and build, licence (GPL), notices for Lucide, Hyperglot and CLDR. Check for updates (menu and About): asks GitHub for the latest release and opens its page; an optional daily check at launch is off by default. Nothing is downloaded or installed.
 
 ## macOS integration
 

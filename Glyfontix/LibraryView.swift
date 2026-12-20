@@ -129,6 +129,9 @@ struct LibraryView: View {
     @State private var selection: Set<String> = []
     @State private var selectionAnchor: String?
     @State private var board = ComparisonBoard()
+    @State private var pendingRemoval: LibraryFamily.Entry?
+    @State private var removalError: String?
+    @State private var confirmsRemoval = false
     @State private var showsComparison = false
     @State private var workspace = Workspace.fonts
     /// The family whose look-alikes the list shows, closest first; nil for the normal list.
@@ -328,6 +331,20 @@ struct LibraryView: View {
             }
             Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { model.activationError = nil }
         } message: { Text(model.activationError ?? "") }
+        .alert(String(localized: "Odebrat písmo z knihovny?", comment: "Confirmation title for removing a managed font"), isPresented: $confirmsRemoval, presenting: pendingRemoval) { entry in
+            Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
+                Task { await removeManagedFont(entry) }
+            }
+            Button(String(localized: "Zrušit", comment: "Cancel button of a confirmation"), role: .cancel) {}
+        } message: { entry in
+            let styles = model.managedRecord(for: entry)?.faces.map { "\($0.family) \($0.style)" }.joined(separator: ", ") ?? entry.face.style
+            Text(String(localized: "Spravovaný soubor \(entry.fileName) se případně deaktivuje a přesune do koše. Původní soubor zůstane na místě. Řezy v souboru: \(styles).", comment: "Removal confirmation listing the managed filename and every affected style"))
+        }
+        .alert(String(localized: "Písmo nelze odebrat", comment: "Error title for failed library removal"), isPresented: Binding(
+            get: { removalError != nil }, set: { if !$0 { removalError = nil } }
+        )) {
+            Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { removalError = nil }
+        } message: { Text(removalError ?? "") }
         .sheet(item: $projectNaming) { folder in
             let existing = projects.all.contains { $0.id == folder.id }
             SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat projekt", comment: "Title of the sheet renaming a project folder") : String(localized: "Uložit výběr jako projekt", comment: "Title of the sheet saving a selection of styles as a project folder"),
@@ -1273,6 +1290,10 @@ struct LibraryView: View {
                                                                 save: { projectNaming = ProjectFontFolder(name: "", entries: ids) },
                                                                 remove: { if let projectID { projects.remove(ids, from: projectID) } })
                                      },
+                                     removeFromLibrary: model.busy ? nil : { entry in
+                                         pendingRemoval = entry
+                                         confirmsRemoval = true
+                                     },
                                      openSpecimen: { openSpecimen(for: family) },
                                      dragItem: { dragPayload(for: family, in: families) },
                                      dragTitle: { dragTitle(for: family) },
@@ -1396,6 +1417,16 @@ struct LibraryView: View {
     private func currentEntry(of family: LibraryFamily) -> LibraryFamily.Entry? {
         let id = selectedFaces[selectionKey(for: family.name)]
         return family.entries.first { $0.id == id } ?? family.entries.first
+    }
+
+    private func removeManagedFont(_ entry: LibraryFamily.Entry) async {
+        do {
+            guard let record = model.managedRecord(for: entry) else { throw CocoaError(.fileNoSuchFile) }
+            try await model.trashCopy(record, deactivating: true)
+            board.candidates.removeAll { $0.entry.file == entry.file }
+        } catch {
+            removalError = error.localizedDescription
+        }
     }
 
     private func openSpecimen(for family: LibraryFamily) {

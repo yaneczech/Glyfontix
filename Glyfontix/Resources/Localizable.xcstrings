@@ -671,6 +671,28 @@
         }
       }
     },
+    "Aktualizace" : {
+      "comment" : "Settings About: heading of the update check",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
+    "Aktualizace se nepodařilo zkontrolovat" : {
+      "comment" : "Update check error title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check for updates"
+          }
+        }
+      }
+    },
     "Alternativní zápis" : {
       "comment" : "OpenType feature nalt (alternate annotation forms)",
       "localizations" : {
@@ -1244,6 +1266,17 @@
         }
       }
     },
+    "GitHub odpověděl chybou %lld." : {
+      "comment" : "Update check error: %lld is the HTTP status code",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub answered with error %lld."
+          }
+        }
+      }
+    },
     "Glyf" : {
       "comment" : "Glyph detail: glyph name and number in the font",
       "localizations" : {
@@ -1258,6 +1291,17 @@
     "Glyfontix" : {
       "comment" : "App name in the window title. Do not translate.",
       "shouldTranslate" : false
+    },
+    "Glyfontix %@ je aktuální." : {
+      "comment" : "Update check result: %@ is the installed version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix %@ is up to date."
+          }
+        }
+      }
     },
     "Glyfontix je svobodný software: můžete ho šířit a upravovat podle licence GNU GPL verze 3. Je poskytován bez jakékoli záruky." : {
       "comment" : "Settings About: short summary of the GPL v3 licence",
@@ -1288,6 +1332,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glyfontix uses the preferred copy for batch and automatic activation. Activating a copy replaces any active library copy in the conflict."
+          }
+        }
+      }
+    },
+    "Glyfontix se jen zeptá GitHubu na nejnovější vydání. Nic nestahuje ani neinstaluje a bez vašeho svolení se nedotazuje vůbec." : {
+      "comment" : "Settings About footer: what the update check does and when",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix only asks GitHub for the latest release. It downloads and installs nothing, and asks nothing unless you allow it."
           }
         }
       }
@@ -1721,6 +1776,17 @@
         }
       }
     },
+    "Je dostupná verze %@" : {
+      "comment" : "Update available title. %@ is the new version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ is available"
+          }
+        }
+      }
+    },
     "Je v jednom souboru s dalšími řezy (%lld), macOS je přepne spolu s ním." : {
       "comment" : "Tooltip addition when a style shares its font file (variable font or collection) with others. The number counts the other styles",
       "localizations" : {
@@ -1897,6 +1963,17 @@
         }
       }
     },
+    "Každý řez má v knihovně i v macOS jedinou kopii. Až se objeví další, najdete je tady." : {
+      "comment" : "Explanation under the empty state of the duplicates and conflicts window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every style has a single copy in the library and in macOS. If more turn up, you’ll find them here."
+          }
+        }
+      }
+    },
     "Když aplikace otevře dokument s písmem, které chybí v macOS, ale je v knihovně, Glyfontix ho aktivuje do odhlášení. Funguje, jen když Glyfontix běží. Aplikace z App Store o písma nežádají." : {
       "comment" : "Settings footer explaining automatic activation",
       "localizations" : {
@@ -1948,6 +2025,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glyfontix Library"
+          }
+        }
+      }
+    },
+    "Knihovna je právě zaneprázdněná. Zkuste to za chvíli." : {
+      "comment" : "Error when a removal is started while the library is busy importing or changing fonts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The library is busy. Try again in a moment."
           }
         }
       }
@@ -2025,6 +2113,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contrast: %1$@ × %2$@"
+          }
+        }
+      }
+    },
+    "Kontrolovat aktualizace při spuštění" : {
+      "comment" : "Settings About toggle: once a day at launch, ask GitHub whether a newer version exists",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for updates at launch"
           }
         }
       }
@@ -2179,6 +2278,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS didn’t provide the file path."
+          }
+        }
+      }
+    },
+    "Máte nejnovější verzi" : {
+      "comment" : "Update check result title: the installed version is the latest",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're up to date"
+          }
+        }
+      }
+    },
+    "Máte verzi %@." : {
+      "comment" : "Update available text: %@ is the installed version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have version %@."
           }
         }
       }
@@ -2975,6 +3096,17 @@
         }
       }
     },
+    "Odebrat písmo z knihovny?" : {
+      "comment" : "Confirmation title for removing a managed font",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Font from Library?"
+          }
+        }
+      }
+    },
     "Odebrat skupinu" : {
       "comment" : "Settings button that removes the selected sample group",
       "localizations" : {
@@ -2993,6 +3125,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove the group %@?"
+          }
+        }
+      }
+    },
+    "Odebrat z knihovny" : {
+      "comment" : "Menu action to deactivate and trash the managed font file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Library"
           }
         }
       }
@@ -3026,6 +3169,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove from saved"
+          }
+        }
+      }
+    },
+    "Odpověď GitHubu se nepodařilo přečíst." : {
+      "comment" : "Update check error: the answer is not in the expected format",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub’s answer could not be read."
+          }
+        }
+      }
+    },
+    "Odpověď Google Fonts je neobvykle velká, a proto se nestáhla." : {
+      "comment" : "Error when a Google Fonts answer exceeds the size limit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Google Fonts answer is unusually large, so it was not downloaded."
           }
         }
       }
@@ -3180,6 +3345,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open the foundry. You can drop an SVG, PDF or PNG logo here."
+          }
+        }
+      }
+    },
+    "Otevřít stránku vydání" : {
+      "comment" : "Update available button: opens the release page on GitHub",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open release page"
           }
         }
       }
@@ -3433,6 +3609,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The font can’t be activated"
+          }
+        }
+      }
+    },
+    "Písmo nelze odebrat" : {
+      "comment" : "Error title for failed library removal",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could Not Remove Font"
           }
         }
       }
@@ -3756,6 +3943,17 @@
         }
       }
     },
+    "Později" : {
+      "comment" : "Update available button: dismiss",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
     "Prach" : {
       "comment" : "Preset palette name: warm gray ink on a dusty pink-gray ground for a large-text contrast test",
       "localizations" : {
@@ -3923,6 +4121,7 @@
     },
     "Přesunout %@ do koše?" : {
       "comment" : "Confirmation title before trashing a font copy. %@ is the file name",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5043,6 +5242,17 @@
         }
       }
     },
+    "Soubor je větší než 256 MB, a proto se nenačetl." : {
+      "comment" : "Import error: a font file larger than the import limit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is larger than 256 MB, so it was not imported."
+          }
+        }
+      }
+    },
     "Soubor neobsahuje čitelné písmo OTF nebo TTF." : {
       "comment" : "Import error: the file has a font extension but no readable font data",
       "localizations" : {
@@ -5056,6 +5266,7 @@
     },
     "Soubor se nepodařilo načíst. Ukázky se importují ze souboru JSON, který Glyfontix exportoval." : {
       "comment" : "Alert when a sample groups file cannot be read",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5116,6 +5327,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shared comparison text"
+          }
+        }
+      }
+    },
+    "Spravovaný soubor %@ se případně deaktivuje a přesune do koše. Původní soubor zůstane na místě. Řezy v souboru: %@." : {
+      "comment" : "Removal confirmation listing the managed filename and every affected style",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The managed file %@ will be deactivated if necessary and moved to the Trash. The original file stays in place. Styles in the file: %@."
           }
         }
       }
@@ -6099,6 +6321,17 @@
         }
       }
     },
+    "Verze %@ ke stažení" : {
+      "comment" : "Settings About: link to a newer release. %@ is its version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ to download"
+          }
+        }
+      }
+    },
     "Věty pro jazyk %@" : {
       "comment" : "VoiceOver label of a language's sample sentences. %@ is the language",
       "localizations" : {
@@ -6596,6 +6829,7 @@
     },
     "Z knihovny se odebere celý soubor včetně těchto řezů: %@." : {
       "comment" : "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6843,6 +7077,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checked %lld of %lld"
+          }
+        }
+      }
+    },
+    "Zkontrolovat" : {
+      "comment" : "Settings About: button that checks GitHub for a newer version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check now"
+          }
+        }
+      }
+    },
+    "Zkontrolovat aktualizace…" : {
+      "comment" : "Application menu command: asks GitHub whether a newer version of Glyfontix exists",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
           }
         }
       }
@@ -7151,39 +7407,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a font above or drag a card here from the font list. Glyfontix finds good partners for it among your library and active fonts."
-          }
-        }
-      }
-    },
-    "Každý řez má v knihovně i v macOS jedinou kopii. Až se objeví další, najdete je tady." : {
-      "comment" : "Explanation under the empty state of the duplicates and conflicts window",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every style has a single copy in the library and in macOS. If more turn up, you’ll find them here."
-          }
-        }
-      }
-    },
-    "Odpověď Google Fonts je neobvykle velká, a proto se nestáhla." : {
-      "comment" : "Error when a Google Fonts answer exceeds the size limit",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Google Fonts answer is unusually large, so it was not downloaded."
-          }
-        }
-      }
-    },
-    "Soubor je větší než 256 MB, a proto se nenačetl." : {
-      "comment" : "Import error: a font file larger than the import limit",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file is larger than 256 MB, so it was not imported."
           }
         }
       }
