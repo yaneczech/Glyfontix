@@ -4,7 +4,7 @@ import Foundation
 @main
 struct DeactivationRollbackCheck {
     private enum ForcedError: Error {
-        case deactivate, restore
+        case deactivate, restore, activate
     }
 
     private struct Registry {
@@ -64,6 +64,19 @@ struct DeactivationRollbackCheck {
             precondition(registry.attemptedRestorations == [persistent, session])
             precondition(registry.active == original.filter { $0.key != persistent })
             print("PASS A rollback error is reported and does not prevent other fonts from being restored")
+        }
+
+        registry = Registry(active: original)
+        do {
+            try FontActivation.replacing(files, unregister: { try registry.remove($0) },
+                                          restore: { try registry.restore($0, scope: $1) }) {
+                throw ForcedError.activate
+            }
+            preconditionFailure("Expected activation of the replacement to fail")
+        } catch ForcedError.activate {
+            precondition(registry.active == original)
+            precondition(registry.attemptedRestorations == Array(files.reversed()))
+            print("PASS Failed replacement activation restores every previous copy in its original scope")
         }
 
         registry = Registry(active: original)

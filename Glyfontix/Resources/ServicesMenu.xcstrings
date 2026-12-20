@@ -1,18 +1,18 @@
 {
-  "sourceLanguage": "cs",
-  "version": "1.0",
-  "strings": {
-    "Aktivovat pomocí Glyfontix": {
-      "comment": "Finder context menu item (Services / Quick Actions) that adds the selected font files to Glyfontix and activates them",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activate with Glyfontix"
+  "sourceLanguage" : "cs",
+  "strings" : {
+    "Aktivovat pomocí Glyfontix" : {
+      "comment" : "Finder context menu item (Services / Quick Actions) that adds the selected font files to Glyfontix and activates them",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate with Glyfontix"
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

@@ -39,9 +39,74 @@ struct CardTabs: View {
     }
 }
 
+struct FamilyCardDetails: View {
+    let family: LibraryFamily
+    let entry: LibraryFamily.Entry
+    let text: String
+    let language: String?
+    let color: NSColor
+    let size: CGFloat
+    let secondaryOpacity: Double
+    var axes: [FontAxis] = []
+    var inInspector = false
+    @Binding var selectedID: String
+    @Binding var tab: CardTab
+    @Binding var settings: TypeSettings
+
+    var body: some View {
+        let showsStyles = inInspector || family.entries.count > 1
+        let current = (tab == .styles && !showsStyles) || (tab == .axes && axes.isEmpty) ? CardTab.glyphs : tab
+        VStack(alignment: .leading, spacing: 16) {
+            CardTabs(selection: Binding(get: { current }, set: { tab = $0 }), showsStyles: showsStyles,
+                     showsAxes: !axes.isEmpty, ink: Color(color), secondary: Color(color).opacity(secondaryOpacity))
+            if inInspector && current == .glyphs {
+                // The glyph grid scrolls by itself over the whole height of the panel, not in a short box
+                // inside another scroll view.
+                GlyphGrid(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: true, fillsHeight: true)
+                    .padding(.bottom, 18)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .id(current)
+            } else if inInspector {
+                ScrollView {
+                    details(current)
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 18)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .id(current)
+                .padding(.horizontal, -22)
+            } else {
+                details(current)
+            }
+        }
+    }
+
+    @ViewBuilder private func details(_ current: CardTab) -> some View {
+        switch current {
+        case .styles:
+            FamilyStyles(entries: family.entries, text: text, language: language, color: color,
+                         size: size, settings: settings, secondaryOpacity: secondaryOpacity, wrapsPreview: inInspector, selectedID: $selectedID)
+        case .glyphs:
+            GlyphGrid(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: inInspector)
+        case .info:
+            FontInfoView(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: inInspector)
+        case .axes:
+            AxisTester(axes: axes, values: $settings.axes)
+        }
+    }
+}
+
 // MARK: Glyphs
 
 /// Every encoded character of a style. Click copies the character, dragging drops it into another app.
+/// Wraps the content in a scroll view only when asked, so a tall glyph detail still fits a filled panel.
+private struct ScrollsWhen: ViewModifier {
+    let active: Bool
+    func body(content: Content) -> some View {
+        if active { ScrollView { content } } else { content }
+    }
+}
+
 struct GlyphGrid: View {
     enum Filter: CaseIterable, Hashable {
         case all, letters, digits, punctuation, symbols, other
@@ -77,6 +142,9 @@ struct GlyphGrid: View {
     let entry: LibraryFamily.Entry
     let color: NSColor
     let secondaryOpacity: Double
+    var compact = false
+    /// In the family detail: the grid takes all the height it is given and scrolls on its own.
+    var fillsHeight = false
     @State private var loaded: Loaded?
     @State private var filter = Filter.all
     @State private var hovered: Unicode.Scalar?
@@ -93,40 +161,53 @@ struct GlyphGrid: View {
             if let loaded {
                 let present = Set(loaded.items.map(\.filter))
                 let shown = filter == .all ? loaded.items : loaded.items.filter { $0.filter == filter }
+                let options = Filter.allCases.filter { $0 == .all || present.contains($0) }
                 HStack(spacing: 6) {
-                    ForEach(Filter.allCases.filter { $0 == .all || present.contains($0) }, id: \.self) { option in
-                        Button { filter = option } label: { Text(option.title).font(.system(size: 11.5)) }
-                            .buttonStyle(WorkspaceButtonStyle(prominent: filter == option, compact: true))
-                            .accessibilityAddTraits(filter == option ? .isSelected : [])
+                    if compact {
+                        Picker(String(localized: "Glyfy", comment: "Card tab: grid of every character in the font"), selection: $filter) {
+                            ForEach(options, id: \.self) { option in Text(option.title).tag(option) }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .controlSize(.small)
+                    } else {
+                        ForEach(options, id: \.self) { option in
+                            Button { filter = option } label: { Text(option.title).font(.system(size: 11.5)) }
+                                .buttonStyle(WorkspaceButtonStyle(prominent: filter == option, compact: true))
+                                .accessibilityAddTraits(filter == option ? .isSelected : [])
+                        }
                     }
                     Spacer(minLength: 8)
                     Text(Plural.characters(shown.count)).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(secondary)
                 }
                 let open = shown.firstIndex { $0.scalar == selected }
                 HStack(alignment: .top, spacing: 20) {
-                    ScrollView {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.cell.width, maximum: Self.cell.width + 8), spacing: 2)], spacing: 2) {
-                            ForEach(shown, id: \.scalar) { item in
-                                GlyphCell(font: loaded.font, glyph: item.glyph, color: color,
-                                          highlighted: hovered == item.scalar || selected == item.scalar,
-                                          outlined: selected == item.scalar, size: Self.cell)
-                                    .onHover { inside in if inside { hovered = item.scalar } else if hovered == item.scalar { hovered = nil } }
-                                    .onTapGesture { selected = selected == item.scalar ? nil : item.scalar }
-                                    .draggable(String(Character(item.scalar)))
-                                    .contextMenu {
-                                        Button(String(localized: "Kopírovat znak", comment: "Glyph menu and detail button: copy the character")) { copy(item.scalar) }
-                                    }
-                                    .help(Self.describe(item.scalar))
-                                    .accessibilityElement()
-                                    .accessibilityLabel(Text(verbatim: Self.describe(item.scalar)))
-                                    .accessibilityAddTraits(selected == item.scalar ? [.isButton, .isSelected] : .isButton)
-                                    .accessibilityAction { selected = item.scalar }
-                                    .accessibilityAction(named: Text(String(localized: "Kopírovat znak", comment: "Glyph menu and detail button: copy the character"))) { copy(item.scalar) }
+                    if !compact || open == nil {
+                        ScrollView {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.cell.width, maximum: Self.cell.width + 8), spacing: 2)], spacing: 2) {
+                                ForEach(shown, id: \.scalar) { item in
+                                    GlyphCell(font: loaded.font, glyph: item.glyph, color: color,
+                                              highlighted: hovered == item.scalar || selected == item.scalar,
+                                              outlined: selected == item.scalar, size: Self.cell)
+                                        .onHover { inside in if inside { hovered = item.scalar } else if hovered == item.scalar { hovered = nil } }
+                                        .onTapGesture { selected = selected == item.scalar ? nil : item.scalar }
+                                        .draggable(String(Character(item.scalar)))
+                                        .contextMenu {
+                                            Button(String(localized: "Kopírovat znak", comment: "Glyph menu and detail button: copy the character")) { copy(item.scalar) }
+                                        }
+                                        .help(Self.describe(item.scalar))
+                                        .accessibilityElement()
+                                        .accessibilityLabel(Text(verbatim: Self.describe(item.scalar)))
+                                        .accessibilityAddTraits(selected == item.scalar ? [.isButton, .isSelected] : .isButton)
+                                        .accessibilityAction { selected = item.scalar }
+                                        .accessibilityAction(named: Text(String(localized: "Kopírovat znak", comment: "Glyph menu and detail button: copy the character"))) { copy(item.scalar) }
+                                }
                             }
                         }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: fillsHeight ? nil : gridHeight(count: shown.count, hasDetail: open != nil))
+                        .frame(maxHeight: fillsHeight ? .infinity : nil)
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: open == nil ? min(320, CGFloat((shown.count + 11) / 12) * (Self.cell.height + 2) + 4) : 470)
                     if let open {
                         let item = shown[open]
                         GlyphDetail(font: loaded.font, scalar: item.scalar, glyph: item.glyph, color: color, secondaryOpacity: secondaryOpacity,
@@ -134,7 +215,8 @@ struct GlyphGrid: View {
                                     previous: open > 0 ? { selected = shown[open - 1].scalar } : nil,
                                     next: open + 1 < shown.count ? { selected = shown[open + 1].scalar } : nil,
                                     copy: { copy(item.scalar) }, close: { selected = nil })
-                            .frame(width: 340)
+                            .frame(width: compact ? nil : 340)
+                            .modifier(ScrollsWhen(active: fillsHeight))
                             .transition(.opacity)
                     }
                 }
@@ -168,6 +250,13 @@ struct GlyphGrid: View {
             filter = .all
             selected = nil
         }
+    }
+
+    private func gridHeight(count: Int, hasDetail: Bool) -> CGFloat {
+        if hasDetail { return 470 }
+        let columns = compact ? 6 : 12
+        let rows = max(1, (count + columns - 1) / columns)
+        return min(320, CGFloat(rows) * (Self.cell.height + 2) + 4)
     }
 
     private var status: String {
@@ -245,6 +334,7 @@ private struct GlyphDetail: View {
     let copy: () -> Void
     let close: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @State private var hoveredGuide: String?
 
     /// A horizontal line of the font's vertical metrics, in font units above the baseline.
     private struct Line: Identifiable {
@@ -278,8 +368,9 @@ private struct GlyphDetail: View {
     /// One quiet colour for the horizontal metrics and another for the vertical ones; within each,
     /// only the baseline stands out, drawn solid.
     private var horizontalColor: Color { LibraryTheme.accent(scheme).opacity(scheme == .dark ? 0.6 : 0.7) }
-    private var verticalColor: Color { Color(red: 0.42, green: 0.62, blue: 0.86).opacity(scheme == .dark ? 0.65 : 0.8) }
+    private static let sideColor = Color(red: 0.42, green: 0.62, blue: 0.86)
     private static let dotted: [CGFloat] = [1, 3]
+    private static let advanceGuide = "advance"
 
     private func lines(_ m: Measure) -> [Line] {
         let tone = horizontalColor
@@ -304,7 +395,8 @@ private struct GlyphDetail: View {
         let lines = lines(m)
         let ink = Color(color)
         let secondary = ink.opacity(secondaryOpacity)
-        let sides = verticalColor
+        let advanceHovered = hoveredGuide == Self.advanceGuide
+        let sides = Self.sideColor.opacity(advanceHovered ? 1 : (scheme == .dark ? 0.65 : 0.8))
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Text(scalar.properties.name?.capitalized ?? String(format: "U+%04X", scalar.value))
@@ -343,7 +435,7 @@ private struct GlyphDetail: View {
                     var path = Path()
                     path.move(to: CGPoint(x: x(edge), y: 0))
                     path.addLine(to: CGPoint(x: x(edge), y: size.height))
-                    context.stroke(path, with: .color(sides), style: StrokeStyle(lineWidth: 1, dash: Self.dotted))
+                    context.stroke(path, with: .color(sides), style: StrokeStyle(lineWidth: advanceHovered ? 2 : 1, dash: Self.dotted))
                 }
                 if let outline = CTFontCreatePathForGlyph(m.font, glyph, nil) {
                     let placed = Path(outline).applying(CGAffineTransform(a: scale, b: 0, c: 0, d: -scale, tx: originX, ty: baseline))
@@ -351,10 +443,12 @@ private struct GlyphDetail: View {
                 }
                 // The metric lines go over the glyph, so where they cross the outline stays readable.
                 for line in lines {
+                    let highlighted = hoveredGuide == line.id
                     var path = Path()
                     path.move(to: CGPoint(x: 0, y: y(line.value)))
                     path.addLine(to: CGPoint(x: size.width, y: y(line.value)))
-                    context.stroke(path, with: .color(line.color), style: StrokeStyle(lineWidth: 1, dash: line.dash))
+                    context.stroke(path, with: .color(highlighted ? LibraryTheme.accent(scheme) : line.color),
+                                   style: StrokeStyle(lineWidth: highlighted ? 2 : 1, dash: line.dash))
                 }
             }
             .frame(height: 210)
@@ -372,7 +466,7 @@ private struct GlyphDetail: View {
                         }
                         .frame(width: 22, height: 8)
                         .accessibilityHidden(true)
-                        Text(line.title).foregroundStyle(secondary)
+                        guideLabel(line.title, id: line.id, ink: ink, secondary: secondary)
                         Text(Self.units(line.value)).monospacedDigit().gridColumnAlignment(.trailing)
                     }
                 }
@@ -385,7 +479,8 @@ private struct GlyphDetail: View {
                     }
                     .frame(width: 22, height: 12)
                     .accessibilityHidden(true)
-                    Text(String(localized: "Šířka znaku", comment: "Glyph detail metric: advance width")).foregroundStyle(secondary)
+                    guideLabel(String(localized: "Šířka znaku", comment: "Glyph detail metric: advance width"),
+                               id: Self.advanceGuide, ink: ink, secondary: secondary)
                     Text(Self.units(m.advance)).monospacedDigit()
                 }
                 if !m.bounds.isEmpty {
@@ -397,6 +492,13 @@ private struct GlyphDetail: View {
                 }
             }
             .font(.system(size: 11.5))
+            .overlayPreferenceValue(GuideLabelBounds.self) { labels in
+                GeometryReader { geometry in
+                    GuidePointerTracking(labels: labels.mapValues { geometry[$0] }) { hoveredGuide = $0 }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
 
             Hairline()
 
@@ -425,6 +527,12 @@ private struct GlyphDetail: View {
         .foregroundStyle(ink)
     }
 
+    private func guideLabel(_ title: String, id: String, ink: Color, secondary: Color) -> some View {
+        Text(title)
+            .foregroundStyle(hoveredGuide == id ? ink : secondary)
+            .anchorPreference(key: GuideLabelBounds.self, value: .bounds) { [id: $0] }
+    }
+
     private var glyphName: String? {
         let graphics = CTFontCopyGraphicsFont(font, nil)
         return graphics.name(for: glyph).map { $0 as String }
@@ -450,6 +558,77 @@ private struct GlyphDetail: View {
     }
 }
 
+private enum GuideLabelBounds: PreferenceKey {
+    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+/// One tracker for the legend, so crossing directly between labels always resolves to one guide.
+private struct GuidePointerTracking: NSViewRepresentable {
+    let labels: [String: CGRect]
+    let changed: (String?) -> Void
+
+    func makeNSView(context: Context) -> TrackingView { TrackingView() }
+
+    func updateNSView(_ view: TrackingView, context: Context) {
+        view.labels = labels
+        view.changed = changed
+    }
+
+    final class TrackingView: NSView {
+        override var isFlipped: Bool { true }
+        var labels: [String: CGRect] = [:]
+        var changed: ((String?) -> Void)?
+        private var trackedGuide: String?
+        private var area: NSTrackingArea?
+        private var monitor: Any?
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let area { removeTrackingArea(area) }
+            let next = NSTrackingArea(rect: .zero, options: [.inVisibleRect, .mouseEnteredAndExited, .mouseMoved, .activeInKeyWindow], owner: self)
+            addTrackingArea(next)
+            area = next
+        }
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil else { return }
+            // These events also carry the pointer position when AppKit does not emit a separate move.
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { [weak self] event in
+                self?.updateGuide(at: event)
+                return event
+            }
+        }
+
+        override func mouseEntered(with event: NSEvent) { updateGuide(at: event) }
+        override func mouseMoved(with event: NSEvent) { updateGuide(at: event) }
+        override func mouseExited(with event: NSEvent) { highlight(nil) }
+
+        private func updateGuide(at event: NSEvent) {
+            let point = convert(event.locationInWindow, from: nil)
+            let guide = event.window === window && visibleRect.contains(point)
+                ? labels.first(where: { $0.value.contains(point) })?.key : nil
+            highlight(guide)
+        }
+
+        private func highlight(_ guide: String?) {
+            guard guide != trackedGuide else { return }
+            trackedGuide = guide
+            changed?(guide)
+        }
+    }
+}
+
 // MARK: Info
 
 /// What the font says about itself: maker, designer, licence, version, coverage and file.
@@ -469,22 +648,27 @@ struct FontInfoView: View {
     let entry: LibraryFamily.Entry
     let color: NSColor
     let secondaryOpacity: Double
+    var compact = false
     @State private var details: Details?
 
     var body: some View {
         let secondary = Color(color).opacity(secondaryOpacity)
         VStack(alignment: .leading, spacing: 12) {
             if let details {
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 7) {
+                if compact {
                     ForEach(details.rows) { row in
-                        GridRow {
-                            Text(row.label).font(.system(size: 11.5)).foregroundStyle(secondary).gridColumnAlignment(.trailing)
-                            if let link = row.link {
-                                Link(row.value, destination: link).font(.system(size: 12.5)).lineLimit(1)
-                            } else {
-                                Text(row.value).font(.system(size: 12.5)).lineLimit(4).textSelection(.enabled)
-                                    .frame(maxWidth: 620, alignment: .leading)
-                                    .help(row.value)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(row.label).font(.system(size: 11.5)).foregroundStyle(secondary)
+                            value(row)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else {
+                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 7) {
+                        ForEach(details.rows) { row in
+                            GridRow {
+                                Text(row.label).font(.system(size: 11.5)).foregroundStyle(secondary).gridColumnAlignment(.trailing)
+                                value(row)
                             }
                         }
                     }
@@ -511,6 +695,18 @@ struct FontInfoView: View {
                 read = Details(rows: [Row(id: "origin", label: String(localized: "Zdroj", comment: "Font info: where an active font comes from, such as Adobe Fonts or macOS"), value: origin)] + loaded.rows, file: loaded.file)
             }
             details = read
+        }
+    }
+
+    @ViewBuilder private func value(_ row: Row) -> some View {
+        if let link = row.link {
+            Link(destination: link) {
+                Text(row.value).font(.system(size: 12.5)).lineLimit(compact ? nil : 1)
+            }
+        } else {
+            Text(row.value).font(.system(size: 12.5)).lineLimit(compact ? nil : 4).textSelection(.enabled)
+                .frame(maxWidth: 620, alignment: .leading)
+                .help(row.value)
         }
     }
 

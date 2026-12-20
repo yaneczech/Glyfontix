@@ -39,6 +39,8 @@
 		A10000000000000000000034 /* ShapeFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* ShapeFilter.swift */; };
 		A10000000000000000000035 /* OutlineShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* OutlineShape.swift */; };
 		A10000000000000000000036 /* TestStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* TestStrings.swift */; };
+		A10000000000000000000037 /* FontConflicts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* FontConflicts.swift */; };
+		A10000000000000000000038 /* FontFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* FontFolders.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -76,6 +78,8 @@
 		A20000000000000000000034 /* ShapeFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeFilter.swift; sourceTree = "<group>"; };
 		A20000000000000000000035 /* OutlineShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineShape.swift; sourceTree = "<group>"; };
 		A20000000000000000000036 /* TestStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestStrings.swift; sourceTree = "<group>"; };
+		A20000000000000000000037 /* FontConflicts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontConflicts.swift; sourceTree = "<group>"; };
+		A20000000000000000000038 /* FontFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontFolders.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -114,6 +118,8 @@
 				A20000000000000000000033 /* DiscoverView.swift */,
 				A20000000000000000000034 /* ShapeFilter.swift */,
 				A20000000000000000000035 /* OutlineShape.swift */,
+				A20000000000000000000037 /* FontConflicts.swift */,
+				A20000000000000000000038 /* FontFolders.swift */,
 				A20000000000000000000036 /* TestStrings.swift */,
 				A30000000000000000000004 /* Resources */,
 			);
@@ -237,6 +243,8 @@
 				A10000000000000000000033 /* DiscoverView.swift in Sources */,
 				A10000000000000000000034 /* ShapeFilter.swift in Sources */,
 				A10000000000000000000035 /* OutlineShape.swift in Sources */,
+				A10000000000000000000037 /* FontConflicts.swift in Sources */,
+				A10000000000000000000038 /* FontFolders.swift in Sources */,
 				A10000000000000000000036 /* TestStrings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

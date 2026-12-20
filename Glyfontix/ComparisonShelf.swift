@@ -71,7 +71,7 @@ struct ComparisonShelf: View {
             }
         }
         .contentShape(Rectangle())
-        .dropDestination(for: ComparisonDrag.self, action: { items, _ in receive(items, nil) }, isTargeted: { targeted = $0 })
+        .onComparisonDrop(isTargeted: $targeted) { receive($0, nil) }
     }
 }
 
@@ -138,7 +138,7 @@ private struct ComparisonCard: View {
                 .allowsHitTesting(false)
         }
         .contentShape(Rectangle())
-        .dropDestination(for: ComparisonDrag.self, action: { items, _ in receive(items) }, isTargeted: { targeted = $0 })
+        .onComparisonDrop(isTargeted: $targeted, receive: receive)
     }
 
     private func iconButton(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -162,7 +162,7 @@ struct PaletteSwatch: View {
     }
 }
 
-struct ComparisonPaletteEditor: View {
+struct SpecimenPaletteEditor: View {
     @Binding var ink: String
     @Binding var paper: String
     @State private var inkDraft = ""
@@ -170,8 +170,7 @@ struct ComparisonPaletteEditor: View {
     @State private var showsPresets = false
 
     private var palette: SpecimenPalette {
-        SpecimenPalette(name: String(localized: "Vlastní", comment: "Name of a user-defined colour palette"), ink: PaletteColor(hex: ink) ?? SpecimenPalette.presets[0].ink,
-                        paper: PaletteColor(hex: paper) ?? SpecimenPalette.presets[0].paper)
+        SpecimenPalette.preview(ink: ink, paper: paper)
     }
 
     var body: some View {

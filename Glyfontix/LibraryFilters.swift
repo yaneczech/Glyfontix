@@ -34,14 +34,15 @@ struct LibraryFilters: View {
                     .accessibilityLabel(String(localized: "Hledat podle znaků", comment: "VoiceOver label of the Characters filter field"))
                     .modifier(WorkspaceField())
             }
-            section(String(localized: "Funkce OpenType", comment: "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)"), hint: String(localized: "Napište kód nebo název funkce, například ss01 nebo číslice. Vybrat jde víc funkcí najednou.", comment: "Hint under the OpenType feature filter. ss01 is a feature tag; keep it. 'číslice' is an example of a feature name to search for")) {
+            section(String(localized: "Funkce OpenType", comment: "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)")) {
                 OpenTypeFeaturePicker(feature: $feature, featureAny: $featureAny, draft: $featureDraft)
                 if !FeatureTags.parse(feature).isEmpty {
+                    Hairline().padding(.vertical, 3)
+                    Text("Ověření na textu", comment: "Heading for the optional OpenType test string")
+                        .font(.system(size: 12, weight: .semibold))
                     TextField(String(localized: "Text k ověření, například ffi", comment: "Placeholder: text used to check whether the feature changes the glyphs. Keep ffi or use a typical ligature of your language"), text: $context)
                         .accessibilityLabel(String(localized: "Text pro ověření alternativy OpenType", comment: "VoiceOver label of the OpenType check text field"))
                         .modifier(WorkspaceField())
-                    Text(String(localized: "Prázdný text zobrazí všechny řezy s danou funkcí.", comment: "Hint: leaving the check text empty lists every style that has the feature"))
-                        .font(.system(size: 11)).foregroundStyle(LibraryTheme.secondary(scheme))
                 }
             }
             section(String(localized: "Tvar", comment: "Filter section title: filter fonts by measured letter shape"), hint: String(localized: "Měří se běžný řez každé rodiny. Rozsah posuvníků odpovídá písmům v aktuálním zdroji.", comment: "Hint under the Shape filter")) {
@@ -61,11 +62,11 @@ struct LibraryFilters: View {
         }
     }
 
-    private func section<Content: View>(_ title: String, hint: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: String, hint: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel(title)
             content()
-            Text(hint).font(.system(size: 11)).foregroundStyle(LibraryTheme.secondary(scheme))
+            if let hint { Text(hint).font(.system(size: 11)).foregroundStyle(LibraryTheme.secondary(scheme)) }
         }
     }
 
@@ -146,9 +147,18 @@ struct LibraryFamilyRow: View {
     var setCategory: (FontCategory?) -> Void = { _ in }
     var size: CGFloat = 72
     var selected = false
+    var keyboardFocused = false
     var compare: () -> Void = {}
     var findSimilar: () -> Void = {}
+    /// Set when filters show only some styles of the family: switches on just those, as an explicit choice.
+    var activateShown: (() -> Void)? = nil
+    var projectMenu: ((LibraryFamily.Entry) -> ProjectFontMenu)? = nil
     let openSpecimen: () -> Void
+    let dragItem: () -> ComparisonDrag
+    let dragTitle: () -> String
+    let select: () -> Void
+    var toggleInspector: (() -> Void)? = nil
+    var inspectorOpen = false
     /// Scrolls the card's top back into view, after it closed from far below.
     var revealTop: () -> Void = {}
     @Binding var expanded: Bool
@@ -168,53 +178,56 @@ struct LibraryFamilyRow: View {
     /// Secondary text on the card. A negative card swaps ink and paper, so the window's opacity no longer fits:
     /// 0.75 keeps at least 5 : 1 on both negative papers (WCAG 1.4.3).
     private var secondaryOpacity: Double { negative ? 0.75 : LibraryTheme.secondaryOpacity(scheme) }
+    private var isGridCard: Bool { toggleInspector != nil }
 
     var body: some View {
         if let entry = family.entries.first(where: { $0.id == selectedID }) ?? family.entries.first {
             VStack(alignment: .leading, spacing: 18) {
                 FontPreview(entry: entry, text: text, language: language, feature: feature, featureText: featureText,
-                            featureLanguage: featureLanguage, color: inkColor, size: size, settings: settings)
-                metadata(entry)
-                if expanded {
-                    // A single style has nothing to stack, so its card opens on the glyphs.
-                    let current = (tab == .styles && family.entries.count < 2) || (tab == .axes && axes.isEmpty) ? CardTab.glyphs : tab
+                            featureLanguage: featureLanguage, color: inkColor, size: isGridCard ? (size * 0.68).rounded() : size,
+                            settings: settings, wraps: isGridCard)
+                    .overlay { FamilyDragSurface(item: dragItem, title: dragTitle, select: select) }
+                Group {
+                    if let toggleInspector {
+                        gridMetadata(entry, toggleInspector: toggleInspector)
+                    } else {
+                        metadata(entry)
+                    }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture(perform: select)
+                if !isGridCard && expanded {
                     VStack(alignment: .leading, spacing: 16) {
                         // The same pull right under the row: a long open card closes where it was opened.
                         CardPull(expanded: $expanded, ink: ink, secondary: ink.opacity(secondaryOpacity), space: pullSpace)
                             .frame(maxWidth: .infinity)
                             .padding(.top, -14)
                             .padding(.bottom, -10)
-                        CardTabs(selection: Binding(get: { current }, set: { tab = $0 }), showsStyles: family.entries.count > 1,
-                                 showsAxes: !axes.isEmpty, ink: ink, secondary: ink.opacity(secondaryOpacity))
-                        switch current {
-                        case .styles:
-                            FamilyStyles(entries: family.entries, text: text, language: language, color: inkColor,
-                                         size: max(24, (size * 0.6).rounded()), settings: settings, secondaryOpacity: secondaryOpacity,
-                                         selectedID: $selectedID)
-                        case .glyphs:
-                            GlyphGrid(entry: entry, color: inkColor, secondaryOpacity: secondaryOpacity)
-                        case .info:
-                            FontInfoView(entry: entry, color: inkColor, secondaryOpacity: secondaryOpacity)
-                        case .axes:
-                            AxisTester(axes: axes, values: $settings.axes)
-                        }
+                        FamilyCardDetails(family: family, entry: entry, text: text, language: language, color: inkColor,
+                                          size: max(24, (size * 0.6).rounded()), secondaryOpacity: secondaryOpacity,
+                                          axes: axes, selectedID: $selectedID, tab: $tab, settings: $settings)
                     }
                     .padding(.bottom, 8)
                     // The blind unrolls: the content settles down from the row while the card's edge moves down.
                     .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -8)))
                 }
             }
-            .padding(.horizontal, 28)
-            .padding(.top, 26)
-            // Room for the rail (16 pt) and 12 pt of air between it and the row above.
-            .padding(.bottom, 28)
-            // A variable font says so, faded, in the corner; the mark opens its axis tester.
+            .padding(.horizontal, isGridCard ? 16 : 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Room above the preview for the variable mark, on every card so the previews in a row line up.
+            .padding(.top, 34)
+            // A variable font says so, faded, in the corner above the text; the mark opens its axis tester.
             .overlay(alignment: .topTrailing) {
                 if !axes.isEmpty {
-                    VariableMark(axes: axes, ink: ink) { tab = .axes; expanded = true }
-                        .padding(.top, 10).padding(.trailing, 14)
+                    VariableMark(axes: axes, ink: ink) {
+                        if isGridCard { showsTypography = true }
+                        else { tab = .axes; expanded = true }
+                    }
+                        .padding(.top, 6).padding(.trailing, 12)
                 }
             }
+            // Room for the rail (16 pt) and 12 pt of air between it and the row above.
+            .padding(.bottom, isGridCard ? 14 : 28)
             .task(id: entry.id) {
                 let item = entry.searchEntry
                 let result = await Task.detached(priority: .utility) { SpecimenFont(entry: item)?.axes ?? [] }.value
@@ -223,14 +236,18 @@ struct LibraryFamilyRow: View {
             }
             // The pull of a roller blind: the card opens downwards by its bottom edge.
             .overlay(alignment: .bottom) {
-                CardPull(expanded: $expanded, ink: ink, secondary: ink.opacity(secondaryOpacity), afterClose: revealTop, rail: true, space: pullSpace)
+                if !isGridCard {
+                    CardPull(expanded: $expanded, ink: ink, secondary: ink.opacity(secondaryOpacity), afterClose: revealTop, rail: true, space: pullSpace)
+                }
             }
             .foregroundStyle(ink)
             .background(paper, in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
             .overlay {
-                if selected {
+                if selected || keyboardFocused {
+                    // One accent ring in the app's colour: solid for a selected card, dashed for the keyboard's place alone.
                     RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous)
-                        .strokeBorder(LibraryTheme.accent(scheme), lineWidth: 2)
+                        .strokeBorder(LibraryTheme.accent(scheme),
+                                      style: StrokeStyle(lineWidth: 2, dash: selected ? [] : [5, 3]))
                         .allowsHitTesting(false)
                 }
             }
@@ -280,51 +297,24 @@ struct LibraryFamilyRow: View {
             metadataRow(entry, compact: false)
             metadataRow(entry, compact: true)
         }
+        .contextMenu {
+            projectMenu?(entry)
+            activateShownItem
+        }
+    }
+
+    @ViewBuilder private var activateShownItem: some View {
+        if let activateShown {
+            Divider()
+            Button(String(localized: "Aktivovat zobrazené řezy (\(family.entries.count))", comment: "Card menu item: switch on only the styles the filters show. The number counts them"), action: activateShown)
+        }
     }
 
     private func metadataRow(_ entry: LibraryFamily.Entry, compact: Bool) -> some View {
         let secondary = ink.opacity(secondaryOpacity)
         return HStack(spacing: compact ? 8 : 14) {
-            // The bolt's 28 pt target overhangs its 18 pt mark by 5 pt; the mark itself lines up with the card text.
-            HStack(spacing: 1) {
-                if let active { activationBolt(active).padding(.leading, -5) }
-                Button(action: openSpecimen) {
-                    Text(family.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                }
-                .buttonStyle(.plain)
-                .help(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
-                .accessibilityHint(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
-            }
-            // In a narrow window the name keeps its room longest; the source or tags give way first.
-            .layoutPriority(1)
-            if family.entries.count > 1 {
-                // A quiet menu, not a filled pill: the row reads as text with a few controls, not as a toolbar.
-                Menu {
-                    ForEach(family.entries) { option in
-                        Button { selectedID = option.id } label: {
-                            if option.id == selectedID { Label(option.face.style, systemImage: "checkmark") } else { Text(option.face.style) }
-                        }
-                    }
-                } label: {
-                    // The count sits in the menu that lists the styles: it promises exactly what the click opens.
-                    (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(family.entries.count))").foregroundStyle(secondary))
-                        .font(.system(size: 12))
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.visible)
-                .tint(ink)
-                .foregroundStyle(ink)
-                .frame(maxWidth: compact ? 130 : 220, alignment: .leading)
-                .fixedSize(horizontal: !compact, vertical: true)
-                .accessibilityLabel(String(localized: "Řez", comment: "Accessibility label of the style picker on a font card (style = Regular, Bold…)"))
-                .help(String(localized: "Vybrat řez (\(family.entries.count))", comment: "Tooltip of the style picker. %lld is the number of styles in the family"))
-            } else {
-                // One style: the same text without the arrow, so the counts line up when scanning the list.
-                (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(1))").foregroundStyle(secondary))
-                    .font(.system(size: 12)).foregroundStyle(ink).lineLimit(1).fixedSize()
-            }
+            familyName.layoutPriority(1)
+            styleMenu(entry, compact: compact, secondary: secondary)
             categoryMenu(secondary)
             if compact {
                 // Source and tags give way in a narrow card; the inspector and the tag panel still show them.
@@ -344,19 +334,7 @@ struct LibraryFamilyRow: View {
                     .padding(.trailing, 6)
                     .help(system.file?.path ?? String(localized: "macOS cestu k souboru neposkytl.", comment: "Tooltip when macOS does not tell where an active font file is"))
             }
-            Button { showsTypography.toggle() } label: {
-                Text(verbatim: "Aa").font(.system(size: 13, weight: .semibold)).frame(minWidth: 18, minHeight: 18)
-                    .overlay(alignment: .topTrailing) {
-                        // A dot shows that this card is set differently from the default.
-                        if !settings.isDefault { Circle().fill(LibraryTheme.accent(scheme)).frame(width: 6, height: 6).offset(x: 5, y: -2) }
-                    }
-            }
-            .buttonStyle(WorkspaceButtonStyle(compact: true))
-            .popover(isPresented: $showsTypography, arrowEdge: .bottom) {
-                TypographyPanel(entry: entry, settings: $settings)
-            }
-            .help(String(localized: "Sazba náhledu: zarovnání, velikost písmen, funkce OpenType a osy", comment: "Tooltip of the Aa button on a font card"))
-            .accessibilityLabel(String(localized: "Sazba náhledu", comment: "VoiceOver label of the Aa button on a font card"))
+            typographyButton(entry)
             Button(action: compare) { LibraryIcon(name: "columns-2", size: 13).frame(width: 18, height: 18) }
                 .buttonStyle(WorkspaceButtonStyle(compact: true))
                 .help(String(localized: "Přidat řez do porovnání (P)", comment: "Tooltip of the compare button on a font card. P is its keyboard shortcut"))
@@ -376,6 +354,102 @@ struct LibraryFamilyRow: View {
         .padding(.top, 12)
         .overlay(alignment: .top) { Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }
     }
+
+    private var familyName: some View {
+        // The bolt's 28 pt target overhangs its 18 pt mark by 5 pt.
+        HStack(spacing: 1) {
+            if let active { activationBolt(active).padding(.leading, -5) }
+            Button(action: openSpecimen) {
+                Text(family.name)
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
+            .accessibilityHint(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
+        }
+    }
+
+    @ViewBuilder private func styleMenu(_ entry: LibraryFamily.Entry, compact: Bool, secondary: Color) -> some View {
+        if family.entries.count > 1 {
+            // A quiet menu, not a filled pill: the row reads as text with a few controls, not as a toolbar.
+            Menu {
+                ForEach(family.entries) { option in
+                    Button { selectedID = option.id } label: {
+                        if option.id == selectedID { Label(option.face.style, systemImage: "checkmark") } else { Text(option.face.style) }
+                    }
+                }
+            } label: {
+                // The count sits in the menu that lists the styles: it promises exactly what the click opens.
+                (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(family.entries.count))").foregroundStyle(secondary))
+                    .font(.system(size: 12))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.visible)
+            .tint(ink)
+            .foregroundStyle(ink)
+            .frame(maxWidth: compact ? 130 : 220, alignment: .leading)
+            .fixedSize(horizontal: !compact, vertical: true)
+            .accessibilityLabel(String(localized: "Řez", comment: "Accessibility label of the style picker on a font card (style = Regular, Bold…)"))
+            .help(String(localized: "Vybrat řez (\(family.entries.count))", comment: "Tooltip of the style picker. %lld is the number of styles in the family"))
+        } else {
+            // One style: the same text without the arrow, so the counts line up when scanning the list.
+            (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(1))").foregroundStyle(secondary))
+                .font(.system(size: 12)).foregroundStyle(ink).lineLimit(1).fixedSize(horizontal: !compact, vertical: true)
+        }
+    }
+
+    private func typographyButton(_ entry: LibraryFamily.Entry) -> some View {
+        Button { showsTypography.toggle() } label: {
+            Text(verbatim: "Aa").font(.system(size: 13, weight: .semibold)).frame(minWidth: 18, minHeight: 18)
+                .overlay(alignment: .topTrailing) {
+                    // A dot shows that this card is set differently from the default.
+                    if !settings.isDefault { Circle().fill(LibraryTheme.accent(scheme)).frame(width: 6, height: 6).offset(x: 5, y: -2) }
+                }
+        }
+        .buttonStyle(WorkspaceButtonStyle(compact: true))
+        .popover(isPresented: $showsTypography, arrowEdge: .bottom) {
+            TypographyPanel(entry: entry, settings: $settings)
+        }
+        .help(String(localized: "Sazba náhledu: zarovnání, velikost písmen, funkce OpenType a osy", comment: "Tooltip of the Aa button on a font card"))
+        .accessibilityLabel(String(localized: "Sazba náhledu", comment: "VoiceOver label of the Aa button on a font card"))
+    }
+
+    private func gridMetadata(_ entry: LibraryFamily.Entry, toggleInspector: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                familyName.layoutPriority(1)
+                Spacer(minLength: 0)
+                typographyButton(entry)
+            }
+            HStack(spacing: 4) {
+                styleMenu(entry, compact: true, secondary: ink.opacity(secondaryOpacity))
+                Spacer(minLength: 0)
+                Button(action: toggleInspector) {
+                    HStack(spacing: 4) {
+                        Text("Detail", comment: "Button that opens a font family's detail in the grid inspector")
+                        Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold)).accessibilityHidden(true)
+                    }
+                    .fixedSize()
+                }
+                .buttonStyle(WorkspaceButtonStyle(compact: true))
+                .accessibilityLabel(String(localized: "Detail rodiny \(family.name)", comment: "VoiceOver label of the grid card's detail button. %@ is the font family"))
+                .accessibilityAddTraits(inspectorOpen ? .isSelected : [])
+            }
+        }
+        .padding(.top, 8)
+        .overlay(alignment: .top) { Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }
+        .contextMenu {
+            projectMenu?(entry)
+            Button(String(localized: "Přidat řez do porovnání (P)", comment: "Tooltip of the compare button on a font card. P is its keyboard shortcut"), action: compare)
+            Button(String(localized: "Najít podobná písma (S)", comment: "Tooltip of the button on a font card that lists families looking like it. S is its keyboard shortcut"), action: findSimilar)
+            if entry.systemSource == nil {
+                Button(String(localized: "Tagy", comment: "Button on a font card that opens tag editing"), action: showTags)
+            }
+            activateShownItem
+        }
+    }
+
 }
 
 /// The pull of a roller blind on a card's bottom edge: click it, or drag it down, to open the card on its styles,
@@ -523,7 +597,7 @@ private struct VariableMark: View {
 
 /// The Axes tab: a slider for every axis, two to a row. They set the card's own preview above, so the type
 /// changes where it is largest; the Aa menu shares the same values.
-private struct AxisTester: View {
+struct AxisTester: View {
     let axes: [FontAxis]
     @Binding var values: AxisValues
 
@@ -732,51 +806,45 @@ private struct OpenTypeFeaturePicker: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !tags.isEmpty {
-                FlowLayout(spacing: 6) {
-                    ForEach(tags, id: \.self) { tag in
-                        Button { toggle(tag) } label: {
-                            HStack(spacing: 5) {
-                                Text(verbatim: tag).font(.system(size: 11.5, weight: .semibold).monospaced())
-                                LibraryIcon(name: "x", size: 10)
-                            }
-                        }
-                        .buttonStyle(WorkspaceButtonStyle(prominent: true, compact: true))
-                        .help(TypeSettings.title(of: tag))
-                        .accessibilityLabel(String(localized: "Odebrat \(TypeSettings.title(of: tag)) (\(tag))", comment: "VoiceOver label of a chosen OpenType feature chip; activating it removes the feature. First %@ the feature name, second its tag"))
-                    }
-                }
-                if tags.count > 1 {
-                    Picker(String(localized: "Písmo musí mít", comment: "Label of the choice whether a font needs all chosen OpenType features or any one of them"), selection: $featureAny) {
-                        Text(String(localized: "Všechny", comment: "OpenType filter: the font needs every chosen feature")).tag(false)
-                        Text(String(localized: "Kteroukoli", comment: "OpenType filter: any one of the chosen features is enough")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .controlSize(.small)
+        let ink = LibraryTheme.ink(scheme)
+        let secondary = LibraryTheme.secondary(scheme)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                LibraryIcon(name: "search", size: 13).foregroundStyle(secondary)
+                TextField(String(localized: "Kód nebo název funkce", comment: "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name"), text: $draft)
+                    .accessibilityLabel(String(localized: "Přidat funkci OpenType", comment: "VoiceOver label of the OpenType feature field"))
+                    .onSubmit(commit)
+            }
+            .modifier(WorkspaceField())
+            .onChange(of: draft) { _, value in
+                // Do not turn a partial feature name such as "tabu " into a tag.
+                if let last = value.last, last == " " || last == "," || last == "+" {
+                    let typed = FeatureTags.parse(value)
+                    if !typed.isEmpty && typed.allSatisfy(Self.known.contains) { commit() }
                 }
             }
-            TextField(String(localized: "Kód nebo název funkce", comment: "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name"), text: $draft)
-                .accessibilityLabel(String(localized: "Přidat funkci OpenType", comment: "VoiceOver label of the OpenType feature field"))
-                .modifier(WorkspaceField())
-                .onSubmit(commit)
-                .onChange(of: draft) { _, value in
-                    // A space or comma after a tag adds it, like typing several codes in a row.
-                    if let last = value.last, last == " " || last == "," || last == "+" {
-                        let typed = FeatureTags.parse(value)
-                        // Only known tags: "tabu " on the way to "tabulkové" must not become a tag.
-                        if !typed.isEmpty && typed.allSatisfy(Self.known.contains) { commit() }
+
+            if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let quickChoices = Self.quick.filter { !tags.contains($0) }
+                if !quickChoices.isEmpty {
+                    FlowLayout(spacing: 5) {
+                        ForEach(quickChoices, id: \.self) { tag in
+                            featureChip(tag, removing: false)
+                        }
                     }
                 }
-            if !suggestions.isEmpty {
+            } else {
+                let matches = suggestions.isEmpty ? FeatureTags.parse(draft).filter { !tags.contains($0) } : suggestions
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(suggestions, id: \.self) { tag in
+                    ForEach(matches, id: \.self) { tag in
                         Button { set(tags + [tag]); draft = "" } label: {
                             HStack(spacing: 8) {
                                 Text(verbatim: tag).font(.system(size: 11.5, weight: .semibold).monospaced())
-                                Text(TypeSettings.title(of: tag) == tag ? "" : TypeSettings.title(of: tag))
-                                    .font(.system(size: 12)).foregroundStyle(LibraryTheme.secondary(scheme))
+                                if TypeSettings.title(of: tag) != tag {
+                                    Text(TypeSettings.title(of: tag)).font(.system(size: 12)).foregroundStyle(secondary)
+                                }
                                 Spacer(minLength: 0)
+                                LibraryIcon(name: "plus", size: 12).foregroundStyle(secondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -784,19 +852,68 @@ private struct OpenTypeFeaturePicker: View {
                     }
                 }
             }
-            HStack(spacing: 4) {
-                ForEach(Self.quick, id: \.self) { code in
-                    let on = tags.contains(code)
-                    Button(code) { toggle(code) }
-                        .font(.system(size: 11.5).monospaced())
-                        .buttonStyle(WorkspaceButtonStyle(prominent: on, compact: true))
-                        .help(TypeSettings.title(of: code))
-                        .accessibilityLabel(TypeSettings.title(of: code))
-                        .accessibilityAddTraits(on ? .isSelected : [])
+
+            if !tags.isEmpty {
+                FlowLayout(spacing: 6) {
+                    ForEach(tags, id: \.self) { tag in
+                        featureChip(tag, removing: true)
+                    }
+                }
+            }
+            if tags.count > 1 {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Písmo musí mít", comment: "Label of the choice whether a font needs all chosen OpenType features or any one of them")
+                        .font(.system(size: 11.5)).foregroundStyle(secondary)
+                    HStack(spacing: 3) {
+                        matchOption(String(localized: "Všechny", comment: "OpenType filter: the font needs every chosen feature"), any: false)
+                        matchOption(String(localized: "Kteroukoli", comment: "OpenType filter: any one of the chosen features is enough"), any: true)
+                    }
+                    .padding(3)
+                    .background(ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
                 }
             }
         }
     }
+
+    private func featureChip(_ tag: String, removing: Bool) -> some View {
+        let ink = LibraryTheme.ink(scheme)
+        let title = TypeSettings.title(of: tag)
+        return Button { toggle(tag) } label: {
+            HStack(spacing: 5) {
+                LibraryIcon(name: removing ? "x" : "plus", size: 10)
+                Text(verbatim: tag).font(.system(size: 11.5, weight: .semibold).monospaced())
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 26)
+            .foregroundStyle(removing ? LibraryTheme.accent(scheme) : ink)
+            .background((removing ? LibraryTheme.accent(scheme) : ink).opacity(removing ? 0.12 : 0.06),
+                        in: RoundedRectangle(cornerRadius: 7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .accessibilityLabel(removing
+            ? String(localized: "Odebrat \(title) (\(tag))", comment: "VoiceOver label of a chosen OpenType feature chip; activating it removes the feature. First %@ the feature name, second its tag")
+            : title)
+    }
+
+    private func matchOption(_ label: String, any: Bool) -> some View {
+        let selected = featureAny == any
+        return Button { featureAny = any } label: {
+            HStack(spacing: 5) {
+                if selected { LibraryIcon(name: "check", size: 11) }
+                Text(label)
+            }
+            .font(.system(size: 11.5, weight: selected ? .semibold : .regular))
+            .frame(maxWidth: .infinity, minHeight: 26)
+            .foregroundStyle(selected ? LibraryTheme.accent(scheme) : LibraryTheme.ink(scheme))
+            .background(selected ? LibraryTheme.card(scheme) : .clear, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
 }
 
 /// The Aa menu of a card: alignment, letter case, the font's own OpenType features and its axes.
@@ -902,9 +1019,44 @@ struct TypographyPanel: View {
     }
 }
 
+/// Switching single styles of a library family, handed down by the library so the style list need not know the model.
+struct StyleActivation {
+    var state: @MainActor (LibraryFamily.Entry) -> StyleActivationState? = { _ in nil }
+    var set: @MainActor (LibraryFamily.Entry, Bool) -> Void = { _, _ in }
+    var only: @MainActor (LibraryFamily.Entry) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    @Entry var styleActivation = StyleActivation()
+}
+
 /// Every style of a family under one another, ordered by width, then weight, uprights before their italics.
 struct FamilyStyles: View {
     private struct Order: Sendable { let id: String; let weight: Int; let width: Int; let italic: Bool }
+
+    @ViewBuilder private func styleMenu(_ entry: LibraryFamily.Entry, _ style: StyleActivationState) -> some View {
+        if style.isOn {
+            Button(String(localized: "Deaktivovat tento řez", comment: "Menu item switching one style of a family off")) { activation.set(entry, false) }
+        } else {
+            Button(String(localized: "Aktivovat tento řez", comment: "Menu item switching one style of a family on, leaving the others as they are")) { activation.set(entry, true) }
+        }
+        Button(String(localized: "Aktivovat jen tento řez", comment: "Menu item switching one style on and every other style of the family off")) { activation.only(entry) }
+    }
+
+    /// The tooltip of a style's bolt; a style sharing its file says that the others come with it.
+    private static func help(_ entry: LibraryFamily.Entry, _ style: StyleActivationState) -> String {
+        let action = style.isOn
+            ? String(localized: "Řez \(entry.face.style) je aktivní. Kliknutím ho deaktivujete.", comment: "Tooltip of a style's bolt when on. %@ is the style name")
+            : String(localized: "Aktivovat jen řez \(entry.face.style)", comment: "Tooltip of a style's bolt when off. %@ is the style name")
+        guard style.sharedFile > 0 else { return action }
+        return action + "\n" + String(localized: "Je v jednom souboru s dalšími řezy (\(style.sharedFile)), macOS je přepne spolu s ním.", comment: "Tooltip addition when a style shares its font file (variable font or collection) with others. The number counts the other styles")
+    }
+
+    /// The OS/2 width class (1…9) nearest to a wdth axis value in percent.
+    nonisolated static func widthClass(_ percent: Double) -> Int {
+        let classes: [Double] = [50, 62.5, 75, 87.5, 100, 112.5, 125, 150, 200]
+        return (classes.enumerated().min { abs($0.element - percent) < abs($1.element - percent) }?.offset ?? 4) + 1
+    }
 
     let entries: [LibraryFamily.Entry]
     let text: String
@@ -913,16 +1065,19 @@ struct FamilyStyles: View {
     let size: CGFloat
     let settings: TypeSettings
     let secondaryOpacity: Double
+    var wrapsPreview = false
     @Binding var selectedID: String
     @State private var order: [Order] = []
     @State private var hovered: String?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.styleActivation) private var activation
 
     var body: some View {
         let ranked = order.compactMap { item in entries.first { $0.id == item.id }.map { ($0, item) } }
         VStack(alignment: .leading, spacing: 4) {
             ForEach(ranked, id: \.0.id) { entry, item in
                 let current = entry.id == selectedID
+                let style = activation.state(entry)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
                         Text(entry.face.style).font(.system(size: 11.5, weight: current ? .semibold : .medium))
@@ -930,13 +1085,23 @@ struct FamilyStyles: View {
                             Text(verbatim: "\(item.weight)").font(.system(size: 11).monospacedDigit())
                                 .foregroundStyle(Color(color).opacity(secondaryOpacity))
                         }
+                        if let style {
+                            Spacer(minLength: 8)
+                            // Each style can be switched on its own; an inactive bolt stays out of sight
+                            // until the row is pointed at, so a long family is not a column of grey outlines.
+                            ActivationBolt(kind: .library(style.isOn ? .on : .off), busy: style.busy,
+                                           styleHelp: Self.help(entry, style)) { activation.set(entry, !style.isOn) }
+                                .frame(height: 16)
+                                .opacity(style.isOn || current || hovered == entry.id ? 1 : 0)
+                        }
                     }
                     .foregroundStyle(Color(color))
                     // The dot hangs in the margin, centred on the label line, with as much room before the field's edge as after.
                     .overlay(alignment: .leading) {
                         if current { Circle().fill(LibraryTheme.accent(scheme)).frame(width: 6, height: 6).offset(x: -12) }
                     }
-                    FontPreview(entry: entry, text: text, language: language, feature: nil, featureText: "", color: color, size: size, settings: settings)
+                    FontPreview(entry: entry, text: text, language: language, feature: nil, featureText: "", color: color, size: size,
+                                settings: settings, wraps: wrapsPreview)
                 }
                 // The style shown in the card above sits on a quiet field, like a selected row in a list, with a coral
                 // dot in the margin: no line of its own, so nothing meets the coral rule of the open tab above.
@@ -950,9 +1115,13 @@ struct FamilyStyles: View {
                 .contentShape(Rectangle())
                 .onHover { hovered = $0 ? entry.id : (hovered == entry.id ? nil : hovered) }
                 .onTapGesture { selectedID = entry.id }
+                .contextMenu { if let style { styleMenu(entry, style) } }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(current ? .isSelected : [])
+                .accessibilityValue(style.map { $0.isOn ? String(localized: "Aktivní", comment: "Switch label: the font is active in macOS for other apps")
+                                                       : String(localized: "Neaktivní", comment: "Switch label: the font is not active in macOS") } ?? "")
                 .accessibilityAction { selectedID = entry.id }
+                .accessibilityActions { if let style { styleMenu(entry, style) } }
             }
         }
         .task(id: entries.map(\.id)) {
@@ -961,6 +1130,18 @@ struct FamilyStyles: View {
                 items.map { id, item -> Order in
                     guard let font = FontSearch.font(for: item, size: 12) else { return Order(id: id, weight: 0, width: 5, italic: false) }
                     let italic = CTFontGetSymbolicTraits(font).contains(.traitItalic)
+                    // A named instance of a variable font shares the default's OS/2 table, so every style would read
+                    // 400: its own wght and wdth axis values say where it really sits.
+                    let variation = CTFontCopyVariation(font) as? [NSNumber: NSNumber] ?? [:]
+                    let wght = variation[NSNumber(value: 0x77676874)]?.doubleValue
+                    let wdth = variation[NSNumber(value: 0x77647468)]?.doubleValue
+                    if wght != nil || wdth != nil {
+                        let os2 = (CTFontCopyTable(font, CTFontTableTag(kCTFontTableOS2), []) as Data?).map { [UInt8]($0.prefix(8)) }
+                        let tableWeight = os2.map { $0.count >= 8 ? Int($0[4]) << 8 | Int($0[5]) : 0 } ?? 0
+                        let tableWidth = os2.map { $0.count >= 8 ? Int($0[6]) << 8 | Int($0[7]) : 5 } ?? 5
+                        return Order(id: id, weight: wght.map { Int($0.rounded()) } ?? tableWeight,
+                                     width: wdth.map(Self.widthClass) ?? tableWidth, italic: italic)
+                    }
                     if let table = CTFontCopyTable(font, CTFontTableTag(kCTFontTableOS2), []) as Data?, table.count >= 8 {
                         let bytes = [UInt8](table.prefix(8))
                         return Order(id: id, weight: Int(bytes[4]) << 8 | Int(bytes[5]), width: Int(bytes[6]) << 8 | Int(bytes[7]), italic: italic)

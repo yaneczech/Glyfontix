@@ -9,15 +9,22 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Family specimen, card rail, axis tester and sample groups with a Samples menu.
 - View menu with workspaces, preview size, Negative and Comparison; Find (⌘F).
 - Keyboard focus ring in the font list, ⇧↑/⇧↓ and ⌘A.
+- Double-click a card to open or close it: the blind of a row, the family detail of a grid card.
 - Fonts and folders dropped on the Dock icon are imported and, by a setting, activated.
 - Sample groups for choosing type (headlines, paragraph, numbers, punctuation, accents); editable sentences per language.
 - Author in Settings → About.
 - OpenType filter with several features at once, all or any, suggestions by tag or name; saved in smart sets.
+- Project folders: saved selections of specific styles for a job, in the sidebar, with drag and drop and card menu.
+- Watched folders: new and changed fonts in chosen folders are imported while Glyfontix runs.
+- Duplicates and conflicts: see each copy's origin, version and status; prefer, switch, deactivate or trash copies.
+- Activation of single styles: a bolt and a context menu per style, Activate Only This Style, and Activate Shown Styles when filters show part of a family.
 
 ### Changed
 - Discover keeps its own preview text and sends Google only sorted characters.
 - Destructive actions ask first: Deactivate All, deleting a set, forgetting ratings, removing a sample group.
 - Stricter similar-font candidates; Pairing shows loading and offers your own pair when nothing fits.
+- The family detail is a flat column of the layout, a third of the workspace or half when it holds four columns of cards; the open detail follows the selected card.
+- The focus ring shows only when moving by keyboard, in the app's accent colour.
 
 ### Fixed
 - A cancelled import no longer activates fonts.
@@ -27,6 +34,10 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Unreadable smart sets and saved pairs are kept aside instead of being widened or lost.
 - Stale results of cancelled loaders no longer replace newer ones.
 - The OpenType test text also detects features that only move glyphs, such as kerning.
+- Dragging a style that is already in Comparison no longer adds it twice.
+- The "variable" mark has its own room above the preview, so it no longer runs into small text.
+- Styles of a variable font show and sort by their own weight and width, not the default's 400.
+- The Glyphs tab of the family detail uses the panel's full height instead of a short scrolling box.
 
 ## 0.1.0 (build 1)
 

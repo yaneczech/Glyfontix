@@ -137,17 +137,18 @@ struct SmartSetNameSheet: View {
     let title: String
     let confirm: String
     @State var name: String
+    var project = false
     let done: (String?) -> Void
     @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title).font(LibraryTheme.heading(size: 17))
-            TextField(String(localized: "Název sady", comment: "Placeholder of the smart set name field"), text: $name)
+            TextField(project ? String(localized: "Název zakázky", comment: "Field label for a project folder's name") : String(localized: "Název sady", comment: "Placeholder of the smart set name field"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .focused($focused)
                 .onSubmit(submit)
-            Text(String(localized: "Sada si pamatuje hledání a filtry, ne seznam písem. Nově přidaná písma, která pravidlům vyhoví, se v ní objeví sama.", comment: "Explanation in the smart set name sheet"))
+            Text(project ? String(localized: "Zakázka uchovává výběr konkrétních řezů z knihovny.", comment: "Hint in the sheet naming a project folder") : String(localized: "Sada si pamatuje hledání a filtry, ne seznam písem. Nově přidaná písma, která pravidlům vyhoví, se v ní objeví sama.", comment: "Explanation in the smart set name sheet"))
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
