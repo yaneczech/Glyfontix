@@ -118,7 +118,7 @@ actor FontLibrary {
         let directory = file.deletingLastPathComponent()
         try FontActivation.serialized {
             guard !FontActivation.activeFiles().contains(FontActivation.normalized(file)) else {
-                throw FontActivation.Failure.coreText(String(localized: "Před přesunem do koše kopii deaktivujte."))
+                throw FontActivation.Failure.coreText(String(localized: "Před přesunem do koše kopii deaktivujte.", comment: "Error when trying to trash a font copy that is still active"))
             }
             guard readRecord(at: directory)?.id == record.id else { throw CocoaError(.fileNoSuchFile) }
             try files.trashItem(at: directory, resultingItemURL: nil)
@@ -337,17 +337,18 @@ actor FontLibrary {
         try files.copyItem(at: source, to: font)
         let id = try fingerprint(of: font)
         let destination = objects.appending(path: id, directoryHint: .isDirectory)
+        let sourcePath = FontActivation.normalized(source).path
         if var saved = readRecord(at: destination) {
-            guard !saved.sources.contains(source.path), !source.path.hasPrefix(objects.path + "/") else {
+            guard !saved.sources.contains(sourcePath), !sourcePath.hasPrefix(FontActivation.normalized(objects).path + "/") else {
                 return (id, false, false)
             }
-            saved.additionalSources = (saved.additionalSources ?? []).union([source.path])
+            saved.additionalSources = (saved.additionalSources ?? []).union([sourcePath])
             try JSONEncoder().encode(saved).write(to: destination.appending(path: "record.json"), options: .atomic)
             return (id, false, true)
         }
 
         let faces = try fontFaces(at: font, format: format)
-        let record = FontRecord(id: id, originalName: source.lastPathComponent, format: format, faces: faces, sourcePath: source.path)
+        let record = FontRecord(id: id, originalName: source.lastPathComponent, format: format, faces: faces, sourcePath: sourcePath)
         if let face = faces.first,
            let sourceFont = FontSearch.font(for: FontSearchEntry(id: id, file: font, face: face), size: 24),
            let data = try? JSONEncoder().encode(FontCoverage(font: sourceFont)) {
@@ -421,7 +422,7 @@ enum FontActivation {
         var errorDescription: String? {
             switch self {
             case .duplicateRequest(let name):
-                String(localized: "Výběr obsahuje více kopií řezu \(name). Vyberte, kterou kopii chcete aktivovat.")
+                String(localized: "Výběr obsahuje více kopií řezu \(name). Vyberte, kterou kopii chcete aktivovat.", comment: "Activation error when a selection holds several copies of one style. %@ is the PostScript name")
             case .conflict(let name): String(localized: "Řez \(name) je už aktivní z jiného souboru. Nejprve ho deaktivujte tam, odkud pochází.", comment: "Activation error. %@ is the PostScript name of a font style already active from another file")
             case .coreText(let message): message
             case .rollback(let deactivation, let restoration):

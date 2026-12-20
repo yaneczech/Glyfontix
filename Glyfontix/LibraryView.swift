@@ -318,7 +318,7 @@ struct LibraryView: View {
             get: { model.activationError != nil },
             set: { if !$0 { model.activationError = nil } }
         )) {
-            Button(String(localized: "Zobrazit duplicity a konflikty")) {
+            Button(String(localized: "Zobrazit duplicity a konflikty", comment: "Button opening the sheet of styles with several copies")) {
                 model.activationError = nil
                 model.showsFontConflicts = true
             }
@@ -327,7 +327,7 @@ struct LibraryView: View {
         .sheet(isPresented: Binding(get: { model.showsFontConflicts }, set: { model.showsFontConflicts = $0 })) { FontConflictSheet(model: model) }
         .sheet(item: $projectNaming) { folder in
             let existing = projects.all.contains { $0.id == folder.id }
-            SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat zakázku") : String(localized: "Uložit výběr pro zakázku"),
+            SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat zakázku", comment: "Title of the sheet renaming a project folder") : String(localized: "Uložit výběr pro zakázku", comment: "Title of the sheet saving a selection of styles as a project folder"),
                               confirm: String(localized: "Uložit", comment: "Confirm button that saves a new smart set"),
                               name: folder.name, project: true) { name in
                 if let name {
@@ -539,17 +539,17 @@ struct LibraryView: View {
         let picked = projectSelection(in: filteredFamilies ?? [])
         return VStack(spacing: 1) {
             HStack {
-                SectionLabel(String(localized: "Zakázky"))
+                SectionLabel(String(localized: "Zakázky", comment: "Sidebar section with the user's project folders (saved selections of styles for a job)"))
                 Spacer()
                 Menu {
-                    Button(String(localized: "Nová složka zakázky…")) {
+                    Button(String(localized: "Nová složka zakázky…", comment: "Menu item creating an empty project folder")) {
                         projectNaming = ProjectFontFolder(name: "", entries: [])
                     }
-                    Button(String(localized: "Uložit výběr pro zakázku…")) {
+                    Button(String(localized: "Uložit výběr pro zakázku…", comment: "Menu item saving the selected styles as a new project folder")) {
                         projectNaming = ProjectFontFolder(name: "", entries: picked)
                     }
                     .disabled(picked.isEmpty)
-                    Button(String(localized: "Uložit řezy z Porovnání…")) {
+                    Button(String(localized: "Uložit řezy z Porovnání…", comment: "Menu item saving the styles on the comparison shelf as a project folder")) {
                         let libraryEntries = board.candidates.filter { $0.entry.file != nil }.map { $0.entry.id }
                         projectNaming = ProjectFontFolder(name: "", entries: Set(libraryEntries))
                     }
@@ -558,7 +558,7 @@ struct LibraryView: View {
                     Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .accessibilityLabel(String(localized: "Přidat zakázku"))
+                .accessibilityLabel(String(localized: "Přidat zakázku", comment: "VoiceOver label of the button adding a project folder"))
             }
             .padding(.horizontal, 6).padding(.bottom, 6)
             ForEach(projects.all) { project in
@@ -594,14 +594,14 @@ struct LibraryView: View {
         })
         .contextMenu {
             if let state { projectMenu(families, state, key: key, exact: true) }
-            Button(String(localized: "Přejmenovat zakázku…")) { projectNaming = project }
+            Button(String(localized: "Přejmenovat zakázku…", comment: "Context menu item renaming a project folder")) { projectNaming = project }
             let missing = project.entries.subtracting(families.flatMap { $0.entries.map(\.id) })
             if !missing.isEmpty {
-                Button(String(localized: "Odebrat nedostupné řezy")) { projects.remove(missing, from: project.id) }
+                Button(String(localized: "Odebrat nedostupné řezy", comment: "Context menu item removing styles no longer in the library from a project folder")) { projects.remove(missing, from: project.id) }
             }
-            Button(String(localized: "Smazat složku zakázky"), role: .destructive) {
-                guard Confirm.destructive(String(localized: "Smazat složku \(project.name)?"),
-                                          message: String(localized: "Smaže se uložený výběr. Písma zůstanou v knihovně."),
+            Button(String(localized: "Smazat složku zakázky", comment: "Context menu item deleting a project folder"), role: .destructive) {
+                guard Confirm.destructive(String(localized: "Smazat složku \(project.name)?", comment: "Confirmation title before deleting a project folder. %@ is its name"),
+                                          message: String(localized: "Smaže se uložený výběr. Písma zůstanou v knihovně.", comment: "Confirmation message before deleting a project folder: fonts stay in the library"),
                                           action: String(localized: "Smazat", comment: "Confirms deleting a smart set")) else { return }
                 if projectID == project.id { select(system: false, tag: nil) }
                 projects.delete(project.id)
@@ -777,7 +777,7 @@ struct LibraryView: View {
         if let project = activeProject {
             let present = currentFamilies.reduce(0) { $0 + $1.entries.count }
             let missing = project.entries.count - present
-            return missing == 0 ? Plural.styles(present) : String(localized: "\(present) dostupných · \(missing) chybí")
+            return missing == 0 ? Plural.styles(present) : String(localized: "\(present) dostupných · \(missing) chybí", comment: "Tooltip of a project folder: styles still in the library and styles missing")
         }
         if openFoundry != nil { return Plural.families(total) }
         if showsSystem {
@@ -1159,8 +1159,8 @@ struct LibraryView: View {
         } else if !showsSystem, let message = model.libraryError {
             notice(String(localized: "Knihovnu nelze otevřít", comment: "Error state when the library folder cannot be read"), subtitle: message, icon: "triangle-alert")
         } else if activeProject != nil && currentFamilies.isEmpty {
-            notice(String(localized: "V zakázce nejsou dostupné řezy"),
-                   subtitle: String(localized: "Přetáhněte řezy z knihovny na název zakázky v postranním panelu."), icon: "folder")
+            notice(String(localized: "V zakázce nejsou dostupné řezy", comment: "Empty state of a project folder with no styles in the library"),
+                   subtitle: String(localized: "Přetáhněte řezy z knihovny na název zakázky v postranním panelu.", comment: "Hint in an empty project folder"), icon: "folder")
         } else if currentFamilies.isEmpty {
             if model.busy && !model.importing {
                 ProgressView(String(localized: "Načítám knihovnu…", comment: "Progress while the library loads")).controlSize(.small)

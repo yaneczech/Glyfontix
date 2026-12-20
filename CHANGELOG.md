@@ -14,6 +14,9 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Sample groups for choosing type (headlines, paragraph, numbers, punctuation, accents); editable sentences per language.
 - Author in Settings → About.
 - OpenType filter with several features at once, all or any, suggestions by tag or name; saved in smart sets.
+- Project folders: saved selections of specific styles for a job, in the sidebar, with drag and drop and card menu.
+- Watched folders: new and changed fonts in chosen folders are imported while Glyfontix runs.
+- Duplicates and conflicts: see each copy's origin, version and status; prefer, switch, deactivate or trash copies.
 - Activation of single styles: a bolt and a context menu per style, Activate Only This Style, and Activate Shown Styles when filters show part of a family.
 
 ### Changed

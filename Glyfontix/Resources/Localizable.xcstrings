@@ -45,6 +45,17 @@
         }
       }
     },
+    "%lld dostupných · %lld chybí" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld available · %lld missing"
+          }
+        }
+      },
+      "comment" : "Tooltip of a project folder: styles still in the library and styles missing"
+    },
     "%lld glyfů" : {
       "comment" : "Number of glyphs in a font, in the font info. Needs plural forms",
       "localizations" : {
@@ -384,6 +395,556 @@
           }
         }
       }
+    },
+    "Aktivní kopie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Copy"
+          }
+        }
+      },
+      "comment" : "Status of the font copy macOS uses for a style"
+    },
+    "Aktivovat tuto kopii" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate This Copy"
+          }
+        }
+      },
+      "comment" : "Button that activates this font copy instead of other copies of the same style"
+    },
+    "Cesta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        }
+      },
+      "comment" : "Label in a font copy card: file path"
+    },
+    "Deaktivovat kopii" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate Copy"
+          }
+        }
+      },
+      "comment" : "Button that deactivates one font copy"
+    },
+    "Duplicity a konflikty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicates and Conflicts"
+          }
+        }
+      },
+      "comment" : "Title of the sheet listing styles with several copies (duplicates and version conflicts)"
+    },
+    "Glyfontix používá upřednostněnou kopii při hromadné a automatické aktivaci. Aktivací konkrétní kopie nahradíte případný aktivní protějšek z knihovny." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix uses the preferred copy for batch and automatic activation. Activating a copy replaces any active library copy in the conflict."
+          }
+        }
+      },
+      "comment" : "Explanation above the copies of one style in the conflicts sheet"
+    },
+    "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While Glyfontix runs, it imports new and changed OTF and TTF files, including those in subfolders. Removing a source file leaves its copy in the library."
+          }
+        }
+      },
+      "comment" : "Footer of the watched folders settings"
+    },
+    "Hledat PostScript název" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search PostScript Name"
+          }
+        }
+      },
+      "comment" : "Search field placeholder in the conflicts sheet; filters by PostScript name"
+    },
+    "Knihovna Glyfontixu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix Library"
+          }
+        }
+      },
+      "comment" : "Origin of a font copy stored in the Glyfontix library (conflict sheet)"
+    },
+    "Neaktivní kopie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive Copy"
+          }
+        }
+      },
+      "comment" : "Status of a font copy that is not active"
+    },
+    "Nová složka zakázky…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Project Folder…"
+          }
+        }
+      },
+      "comment" : "Menu item creating an empty project folder"
+    },
+    "Název zakázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project Name"
+          }
+        }
+      },
+      "comment" : "Field label for a project folder's name"
+    },
+    "Odebrat nedostupné řezy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Unavailable Styles"
+          }
+        }
+      },
+      "comment" : "Context menu item removing styles no longer in the library from a project folder"
+    },
+    "Odebrat ze zakázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Project"
+          }
+        }
+      },
+      "comment" : "Card menu: removes the style from the open project folder"
+    },
+    "Problémy při čtení: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Issues: %lld"
+          }
+        }
+      },
+      "comment" : "Count of files in a watched folder that could not be read"
+    },
+    "Před přesunem do koše kopii deaktivujte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate this copy before moving it to the Trash."
+          }
+        }
+      },
+      "comment" : "Error when trying to trash a font copy that is still active"
+    },
+    "Přejmenovat zakázku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Project"
+          }
+        }
+      },
+      "comment" : "Title of the sheet renaming a project folder"
+    },
+    "Přejmenovat zakázku…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Project…"
+          }
+        }
+      },
+      "comment" : "Context menu item renaming a project folder"
+    },
+    "Přestat sledovat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Watching"
+          }
+        }
+      },
+      "comment" : "Button removing a watched folder"
+    },
+    "Přesunout %@ do koše?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ to Trash?"
+          }
+        }
+      },
+      "comment" : "Confirmation title before trashing a font copy. %@ is the file name"
+    },
+    "Přesunout do koše" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      },
+      "comment" : "Button and confirmation action moving a font copy from the library to the Trash"
+    },
+    "Přetáhněte řezy z knihovny na název zakázky v postranním panelu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag styles from the library onto the project name in the sidebar."
+          }
+        }
+      },
+      "comment" : "Hint in an empty project folder"
+    },
+    "Při importu nezaznamenáno" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recorded at import"
+          }
+        }
+      },
+      "comment" : "Value when the original location of an imported font copy was not recorded"
+    },
+    "Přidat do zakázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Project"
+          }
+        }
+      },
+      "comment" : "Card menu: submenu adding the style to a project folder"
+    },
+    "Přidat sledovanou složku…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Watched Folder…"
+          }
+        }
+      },
+      "comment" : "Button adding a folder Glyfontix watches for new fonts"
+    },
+    "Přidat zakázku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Project"
+          }
+        }
+      },
+      "comment" : "VoiceOver label of the button adding a project folder"
+    },
+    "Původní umístění" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original Location"
+          }
+        }
+      },
+      "comment" : "Label in a font copy card: where the file was imported from"
+    },
+    "Registrovaná v macOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registered in macOS"
+          }
+        }
+      },
+      "comment" : "Status of a font copy registered in macOS but not the one in use"
+    },
+    "Sledované složky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watched Folders"
+          }
+        }
+      },
+      "comment" : "Settings section with folders watched for new fonts"
+    },
+    "Sledovat složku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Folder"
+          }
+        }
+      },
+      "comment" : "Button of the open panel choosing a folder to watch for new fonts"
+    },
+    "Smazat složku %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the %@ folder?"
+          }
+        }
+      },
+      "comment" : "Confirmation title before deleting a project folder. %@ is its name"
+    },
+    "Smazat složku zakázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Project Folder"
+          }
+        }
+      },
+      "comment" : "Context menu item deleting a project folder"
+    },
+    "Smaže se uložený výběr. Písma zůstanou v knihovně." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved selection will be deleted. Its fonts will remain in the library."
+          }
+        }
+      },
+      "comment" : "Confirmation message before deleting a project folder: fonts stay in the library"
+    },
+    "Ukázat ve Finderu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      },
+      "comment" : "Button that reveals a font file in Finder"
+    },
+    "Uložit výběr pro zakázku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Selection to a Project"
+          }
+        }
+      },
+      "comment" : "Title of the sheet saving a selection of styles as a project folder"
+    },
+    "Uložit výběr pro zakázku…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Selection to a Project…"
+          }
+        }
+      },
+      "comment" : "Menu item saving the selected styles as a new project folder"
+    },
+    "Uložit řezy z Porovnání…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Styles from Compare…"
+          }
+        }
+      },
+      "comment" : "Menu item saving the styles on the comparison shelf as a project folder"
+    },
+    "Upřednostnit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefer This Copy"
+          }
+        }
+      },
+      "comment" : "Button that makes this font copy the preferred one for its styles"
+    },
+    "Upřednostněná v Glyfontixu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferred in Glyfontix"
+          }
+        }
+      },
+      "comment" : "Badge on the font copy Glyfontix prefers for this style"
+    },
+    "V zakázce nejsou dostupné řezy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Available Styles in This Project"
+          }
+        }
+      },
+      "comment" : "Empty state of a project folder with no styles in the library"
+    },
+    "Vyberte složku mimo spravovanou knihovnu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder outside the managed library."
+          }
+        }
+      },
+      "comment" : "Error when the user picks the library's own folder as a watched folder"
+    },
+    "Výběr obsahuje více kopií řezu %@. Vyberte, kterou kopii chcete aktivovat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selection includes multiple copies of %@. Choose the copy you want to activate."
+          }
+        }
+      },
+      "comment" : "Activation error when a selection holds several copies of one style. %@ is the PostScript name"
+    },
+    "Z knihovny se odebere celý soubor včetně těchto řezů: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entire file will be removed from the library, including these styles: %@."
+          }
+        }
+      },
+      "comment" : "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file"
+    },
+    "Zakázka uchovává výběr konkrétních řezů z knihovny." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A project saves a selection of specific styles from your library."
+          }
+        }
+      },
+      "comment" : "Hint in the sheet naming a project folder"
+    },
+    "Zakázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      },
+      "comment" : "Sidebar section with the user's project folders (saved selections of styles for a job)"
+    },
+    "Zkontrolovat teď" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Now"
+          }
+        }
+      },
+      "comment" : "Button scanning the watched folders now"
+    },
+    "Změnu kopie se nepodařilo provést" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Change Font Copy"
+          }
+        }
+      },
+      "comment" : "Alert title when activating, deactivating or trashing a font copy failed"
+    },
+    "Zobrazit duplicity a konflikty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Duplicates and Conflicts"
+          }
+        }
+      },
+      "comment" : "Button opening the sheet of styles with several copies"
+    },
+    "Zrušit upřednostnění" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Preference"
+          }
+        }
+      },
+      "comment" : "Button that drops the preference for a font copy"
+    },
+    "Žádné konflikty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Conflicts"
+          }
+        }
+      },
+      "comment" : "Empty state of the duplicates and conflicts sheet"
     },
     "⌘-klik přidá nebo odebere skupinu, Shift-klik vybere úsek skupin." : {
       "comment" : "Tooltip of a typeface group in the sidebar: how to choose several groups",
@@ -2314,18 +2875,6 @@
         }
       }
     },
-    "Napište kód nebo název funkce, například ss01 nebo číslice. Vybrat jde víc funkcí najednou." : {
-      "comment" : "Hint under the OpenType feature filter. ss01 is a feature tag; keep it. 'číslice' is an example of a feature name to search for",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type a feature tag or name, such as ss01 or figures. You can choose several features."
-          }
-        }
-      }
-    },
     "Například Titulky" : {
       "comment" : "Placeholder: example name of a new tag (e.g. Headlines)",
       "localizations" : {
@@ -3598,18 +4147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An empty field uses the default text."
-          }
-        }
-      }
-    },
-    "Prázdný text zobrazí všechny řezy s danou funkcí." : {
-      "comment" : "Hint: leaving the check text empty lists every style that has the feature",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave empty to list every style with this feature."
           }
         }
       }

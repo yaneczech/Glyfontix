@@ -625,7 +625,7 @@ final class LibraryModel {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
-        panel.prompt = String(localized: "Sledovat složku")
+        panel.prompt = String(localized: "Sledovat složku", comment: "Button of the open panel choosing a folder to watch for new fonts")
         panel.begin { [weak self, weak panel] result in
             guard result == .OK, let url = panel?.url else { return }
             self?.addWatchedFolder(url)
@@ -638,7 +638,7 @@ final class LibraryModel {
         let libraryRoot = FontActivation.normalized(libraryLocation.deletingLastPathComponent()).path
         guard path != libraryRoot, !path.hasPrefix(libraryRoot + "/"),
               !libraryRoot.hasPrefix(path == "/" ? "/" : path + "/") else {
-            watchError = String(localized: "Vyberte složku mimo spravovanou knihovnu.")
+            watchError = String(localized: "Vyberte složku mimo spravovanou knihovnu.", comment: "Error when the user picks the library's own folder as a watched folder")
             return
         }
         guard !watchedFolders.contains(where: { $0.url.path == path }) else { return }

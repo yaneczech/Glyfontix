@@ -12,7 +12,7 @@ struct FontConflict: Identifiable {
         var id: String { record?.id ?? "system|\(file?.path ?? "")" }
         var name: String { record?.originalName ?? file?.lastPathComponent ?? postScriptName }
         var origin: String {
-            system?.origin ?? String(localized: "Knihovna Glyfontixu")
+            system?.origin ?? String(localized: "Knihovna Glyfontixu", comment: "Origin of a font copy stored in the Glyfontix library (conflict sheet)")
         }
 
         func version() -> String? {
@@ -55,18 +55,18 @@ struct FontConflictSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(String(localized: "Duplicity a konflikty")).font(LibraryTheme.heading(size: 23))
+                Text(String(localized: "Duplicity a konflikty", comment: "Title of the sheet listing styles with several copies (duplicates and version conflicts)")).font(LibraryTheme.heading(size: 23))
                 Spacer()
-                Button(String(localized: "Hotovo")) { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(String(localized: "Hotovo", comment: "Button that closes a sheet")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
             if conflicts.isEmpty && loading {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if conflicts.isEmpty {
-                ContentUnavailableView(String(localized: "Žádné konflikty"), systemImage: "checkmark.circle")
+                ContentUnavailableView(String(localized: "Žádné konflikty", comment: "Empty state of the duplicates and conflicts sheet"), systemImage: "checkmark.circle")
             } else {
                 HStack(spacing: 0) {
                     VStack(spacing: 6) {
-                        TextField(String(localized: "Hledat PostScript název"), text: $query)
+                        TextField(String(localized: "Hledat PostScript název", comment: "Search field placeholder in the conflicts sheet; filters by PostScript name"), text: $query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 6)
                         List(selection: $selected) {
                             ForEach(conflicts.filter { query.isEmpty || $0.id.searchKey.contains(query.searchKey) }) { conflict in
@@ -80,7 +80,7 @@ struct FontConflictSheet: View {
                         if let conflict = conflicts.first(where: { $0.id == selected }) {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(conflict.id).font(LibraryTheme.heading(size: 18)).textSelection(.enabled)
-                                Text(String(localized: "Glyfontix používá upřednostněnou kopii při hromadné a automatické aktivaci. Aktivací konkrétní kopie nahradíte případný aktivní protějšek z knihovny."))
+                                Text(String(localized: "Glyfontix používá upřednostněnou kopii při hromadné a automatické aktivaci. Aktivací konkrétní kopie nahradíte případný aktivní protějšek z knihovny.", comment: "Explanation above the copies of one style in the conflicts sheet"))
                                     .font(.callout).foregroundStyle(.secondary)
                                 ForEach(conflict.copies) { copy in
                                     copyCard(copy)
@@ -109,7 +109,7 @@ struct FontConflictSheet: View {
         .onChange(of: conflicts.map(\.id), initial: true) {
             if !conflicts.contains(where: { $0.id == selected }) { selected = conflicts.first?.id }
         }
-        .alert(String(localized: "Změnu kopie se nepodařilo provést"), isPresented: Binding(
+        .alert(String(localized: "Změnu kopie se nepodařilo provést", comment: "Alert title when activating, deactivating or trashing a font copy failed"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } }
         )) {
             Button(String(localized: "OK", comment: "Button that dismisses an alert")) { error = nil }
@@ -129,59 +129,59 @@ struct FontConflictSheet: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(copy.name).fontWeight(.semibold).textSelection(.enabled)
                 Spacer()
-                Text(copy.isResolved ? String(localized: "Aktivní kopie")
-                     : active ? String(localized: "Registrovaná v macOS") : String(localized: "Neaktivní kopie"))
+                Text(copy.isResolved ? String(localized: "Aktivní kopie", comment: "Status of the font copy macOS uses for a style")
+                     : active ? String(localized: "Registrovaná v macOS", comment: "Status of a font copy registered in macOS but not the one in use") : String(localized: "Neaktivní kopie", comment: "Status of a font copy that is not active"))
                     .font(.caption).foregroundStyle(copy.isResolved ? Color.primary : Color.secondary)
             }
-            LabeledContent(String(localized: "Zdroj"), value: copy.origin)
+            LabeledContent(String(localized: "Zdroj", comment: "Label in a font copy card: where the copy comes from"), value: copy.origin)
             if let version = copy.version() {
-                LabeledContent(String(localized: "Verze"), value: version)
+                LabeledContent(String(localized: "Verze", comment: "Label in a font copy card: the font's version string"), value: version)
             }
             if let record = copy.record {
-                LabeledContent(String(localized: "Původní umístění")) {
+                LabeledContent(String(localized: "Původní umístění", comment: "Label in a font copy card: where the file was imported from")) {
                     if record.sources.isEmpty {
-                        Text(String(localized: "Při importu nezaznamenáno"))
+                        Text(String(localized: "Při importu nezaznamenáno", comment: "Value when the original location of an imported font copy was not recorded"))
                     } else {
                         Text(record.sources.joined(separator: "\n")).textSelection(.enabled)
                     }
                 }
                 if preferred {
-                    Label(String(localized: "Upřednostněná v Glyfontixu"), systemImage: "checkmark")
+                    Label(String(localized: "Upřednostněná v Glyfontixu", comment: "Badge on the font copy Glyfontix prefers for this style"), systemImage: "checkmark")
                         .foregroundStyle(.secondary)
                 }
             }
             if let file = copy.file {
-                LabeledContent(String(localized: "Cesta")) {
+                LabeledContent(String(localized: "Cesta", comment: "Label in a font copy card: file path")) {
                     Text(file.path).font(.caption).textSelection(.enabled)
                 }
             }
             HStack {
                 if let record = copy.record {
                     if preferred {
-                        Button(String(localized: "Zrušit upřednostnění")) { model.clearCopyPreference(record) }
+                        Button(String(localized: "Zrušit upřednostnění", comment: "Button that drops the preference for a font copy")) { model.clearCopyPreference(record) }
                     } else {
-                        Button(String(localized: "Upřednostnit")) {
+                        Button(String(localized: "Upřednostnit", comment: "Button that makes this font copy the preferred one for its styles")) {
                             perform { try await model.preferCopy(record, activate: false) }
                         }
                     }
                     if active {
-                        Button(String(localized: "Deaktivovat kopii")) { perform { try await model.deactivateCopy(record) } }
+                        Button(String(localized: "Deaktivovat kopii", comment: "Button that deactivates one font copy")) { perform { try await model.deactivateCopy(record) } }
                     } else {
-                        Button(String(localized: "Aktivovat tuto kopii")) {
+                        Button(String(localized: "Aktivovat tuto kopii", comment: "Button that activates this font copy instead of other copies of the same style")) {
                             perform { try await model.preferCopy(record, activate: true) }
                         }
-                        Button(String(localized: "Přesunout do koše"), role: .destructive) {
+                        Button(String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash"), role: .destructive) {
                             let styles = record.faces.map(\.postScriptName).joined(separator: ", ")
-                            guard Confirm.destructive(String(localized: "Přesunout \(record.originalName) do koše?"),
-                                                      message: String(localized: "Z knihovny se odebere celý soubor včetně těchto řezů: \(styles)."),
-                                                      action: String(localized: "Přesunout do koše")) else { return }
+                            guard Confirm.destructive(String(localized: "Přesunout \(record.originalName) do koše?", comment: "Confirmation title before trashing a font copy. %@ is the file name"),
+                                                      message: String(localized: "Z knihovny se odebere celý soubor včetně těchto řezů: \(styles).", comment: "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file"),
+                                                      action: String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash")) else { return }
                             perform { try await model.trashCopy(record) }
                         }
                     }
                 }
                 if let file = copy.file {
                     Spacer()
-                    Button(String(localized: "Ukázat ve Finderu")) {
+                    Button(String(localized: "Ukázat ve Finderu", comment: "Button that reveals a font file in Finder")) {
                         NSWorkspace.shared.activateFileViewerSelecting([file])
                     }
                 }

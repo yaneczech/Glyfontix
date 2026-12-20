@@ -594,17 +594,17 @@ private struct LibrarySettings: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Button(String(localized: "Zobrazit duplicity a konflikty")) { showsConflicts = true }
+                Button(String(localized: "Zobrazit duplicity a konflikty", comment: "Button opening the sheet of styles with several copies")) { showsConflicts = true }
             }
             Section {
                 ForEach(model.watchedFolders) { folder in
                     VStack(alignment: .leading, spacing: 5) {
                         LabeledContent(folder.url.lastPathComponent) {
-                            Button(String(localized: "Přestat sledovat")) { model.removeWatchedFolder(folder.id) }
+                            Button(String(localized: "Přestat sledovat", comment: "Button removing a watched folder")) { model.removeWatchedFolder(folder.id) }
                         }
                         Text(folder.url.path).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                         if let issues = model.watchIssues[folder.id] {
-                            DisclosureGroup(String(localized: "Problémy při čtení: \(issues.count)")) {
+                            DisclosureGroup(String(localized: "Problémy při čtení: \(issues.count)", comment: "Count of files in a watched folder that could not be read")) {
                                 ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
                                     Text("\(issue.name) · \(issue.reason)").font(.caption)
                                 }
@@ -613,17 +613,17 @@ private struct LibrarySettings: View {
                     }
                 }
                 HStack {
-                    Button(String(localized: "Přidat sledovanou složku…"), action: model.chooseWatchedFolder)
+                    Button(String(localized: "Přidat sledovanou složku…", comment: "Button adding a folder Glyfontix watches for new fonts"), action: model.chooseWatchedFolder)
                     if !model.watchedFolders.isEmpty {
-                        Button(String(localized: "Zkontrolovat teď")) { Task { await model.scanWatchedFolders() } }
+                        Button(String(localized: "Zkontrolovat teď", comment: "Button scanning the watched folders now")) { Task { await model.scanWatchedFolders() } }
                             .disabled(model.busy || model.scanningFolders)
                     }
                 }
                 if let error = model.watchError { Text(error).font(.caption).foregroundStyle(.secondary) }
             } header: {
-                Text(String(localized: "Sledované složky"))
+                Text(String(localized: "Sledované složky", comment: "Settings section with folders watched for new fonts"))
             } footer: {
-                Text(String(localized: "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně."))
+                Text(String(localized: "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně.", comment: "Footer of the watched folders settings"))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
