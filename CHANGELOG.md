@@ -11,12 +11,13 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Keyboard focus ring in the font list, ⇧↑/⇧↓ and ⌘A.
 - Double-click a card to open or close it: the blind of a row, the family detail of a grid card.
 - Fonts and folders dropped on the Dock icon are imported and, by a setting, activated.
-- Sample groups for choosing type (headlines, paragraph, numbers, punctuation, accents); editable sentences per language.
-- Author in Settings → About.
+- Sample groups for choosing type (headlines, paragraph, interface, numbers, punctuation, accents), with real Czech and English copy; editable sentences per language, now in 28 languages.
+- Author in Settings → About, with a Buy Me a Coffee link drawn by the app (no image from their server).
+- Activation filter: show library families that are active, partly active or inactive in macOS, one or several states; saved in smart sets.
 - OpenType filter with several features at once, all or any, suggestions by tag or name; saved in smart sets.
-- Project folders: saved selections of specific styles for a job, in the sidebar, with drag and drop and card menu.
+- Projects: saved selections of specific styles for a job, in the sidebar, with drag and drop and card menu. Cards dropped on the Projects heading start a new project.
 - Watched folders: new and changed fonts in chosen folders are imported while Glyfontix runs.
-- Duplicates and conflicts: see each copy's origin, version and status; prefer, switch, deactivate or trash copies.
+- Duplicates and conflicts in their own window: see each copy's origin, version and status; prefer, switch, deactivate or trash copies.
 - Activation of single styles: a bolt and a context menu per style, Activate Only This Style, and Activate Shown Styles when filters show part of a family.
 
 ### Changed
@@ -35,9 +36,11 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Stale results of cancelled loaders no longer replace newer ones.
 - The OpenType test text also detects features that only move glyphs, such as kerning.
 - Dragging a style that is already in Comparison no longer adds it twice.
+- Dragged cards land where the pointer is: small drop targets such as the Compare button no longer claim drops anywhere in the window, so cards can be dropped on projects, tags and groups.
 - The "variable" mark has its own room above the preview, so it no longer runs into small text.
 - Styles of a variable font show and sort by their own weight and width, not the default's 400.
 - The Glyphs tab of the family detail uses the panel's full height instead of a short scrolling box.
+- Moving a font copy to the Trash no longer seems to freeze the app: the confirmation opens inside the Duplicates and Conflicts window, which shows progress while the library reloads.
 
 ## 0.1.0 (build 1)
 

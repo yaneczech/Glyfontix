@@ -134,11 +134,14 @@ struct LibraryView: View {
     /// The family whose look-alikes the list shows, closest first; nil for the normal list.
     @State private var similarTo: String?
     @State private var shape = ShapeFilter()
+    /// Library families by how much of them is on in macOS; empty shows all.
+    @State private var activationFilter: Set<ActivationFilter> = []
     /// The starting font of Pairing Studio, kept between launches ("" for none).
     @AppStorage("PairingAnchor") private var pairingAnchorName = ""
     private var pairingAnchor: Binding<String?> {
         Binding(get: { pairingAnchorName.isEmpty ? nil : pairingAnchorName }, set: { pairingAnchorName = $0 ?? "" })
     }
+    @Environment(\.openWindow) private var openWindow
     @FocusState private var listFocused: Bool
     /// The focus ring shows only once the keyboard moves through the cards; a click selects without it.
     @State private var keyboardDriven = false
@@ -158,7 +161,7 @@ struct LibraryView: View {
     private var currentRules: SmartSet {
         SmartSet(name: "", system: showsSystem, query: nameQuery, tag: showsSystem ? nil : tag, categories: categories.isEmpty ? nil : categories, foundry: openFoundry,
                  characters: characterQuery, feature: featureTag, featureAny: featureAny, featureSample: featureSample, language: language?.id,
-                 shape: shape.isEmpty ? nil : shape)
+                 shape: shape.isEmpty ? nil : shape, activation: showsSystem || activationFilter.isEmpty ? nil : activationFilter)
     }
 
     private var activeSet: SmartSet? { smartSet.flatMap { id in sets.all.first { $0.id == id } } }
@@ -183,6 +186,7 @@ struct LibraryView: View {
         featureSample = set.featureSample
         language = set.language.flatMap { id in model.languages.first { $0.id == id } }
         shape = set.shape ?? ShapeFilter()
+        activationFilter = set.activationStates
         panel = nil
         smartSet = set.id
     }
@@ -192,7 +196,7 @@ struct LibraryView: View {
         guard !set.searchesGlyphs else { return nil }
         if set.system && model.systemRevision == 0 { return nil }
         return model.families(matching: set.query, tag: set.system ? nil : set.tag, categories: set.groups, foundry: set.foundry,
-                              shape: set.shape, system: set.system).count
+                              shape: set.shape, activation: set.activationStates, system: set.system).count
     }
 
     private var filtersOpen: Bool { if case .filters = panel { true } else { false } }
@@ -200,7 +204,7 @@ struct LibraryView: View {
     private struct ShapeNeed: Equatable { let active: Bool; let revision: Int }
 
     private var activeFilters: Int {
-        [language != nil, !characterQuery.isEmpty, !featureTag.isEmpty].filter { $0 }.count + shape.activeAxes.count
+        [language != nil, !characterQuery.isEmpty, !featureTag.isEmpty, !showsSystem && !activationFilter.isEmpty].filter { $0 }.count + shape.activeAxes.count
     }
 
     /// The stored preview size, kept finite and within the slider's range.
@@ -320,14 +324,13 @@ struct LibraryView: View {
         )) {
             Button(String(localized: "Zobrazit duplicity a konflikty", comment: "Button opening the sheet of styles with several copies")) {
                 model.activationError = nil
-                model.showsFontConflicts = true
+                openWindow(id: "conflicts")
             }
             Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { model.activationError = nil }
         } message: { Text(model.activationError ?? "") }
-        .sheet(isPresented: Binding(get: { model.showsFontConflicts }, set: { model.showsFontConflicts = $0 })) { FontConflictSheet(model: model) }
         .sheet(item: $projectNaming) { folder in
             let existing = projects.all.contains { $0.id == folder.id }
-            SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat zakázku", comment: "Title of the sheet renaming a project folder") : String(localized: "Uložit výběr pro zakázku", comment: "Title of the sheet saving a selection of styles as a project folder"),
+            SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat projekt", comment: "Title of the sheet renaming a project folder") : String(localized: "Uložit výběr jako projekt", comment: "Title of the sheet saving a selection of styles as a project folder"),
                               confirm: String(localized: "Uložit", comment: "Confirm button that saves a new smart set"),
                               name: folder.name, project: true) { name in
                 if let name {
@@ -539,13 +542,13 @@ struct LibraryView: View {
         let picked = projectSelection(in: filteredFamilies ?? [])
         return VStack(spacing: 1) {
             HStack {
-                SectionLabel(String(localized: "Zakázky", comment: "Sidebar section with the user's project folders (saved selections of styles for a job)"))
+                SectionLabel(String(localized: "Projekty", comment: "Sidebar section with the user's project folders (saved selections of styles for a job)"))
                 Spacer()
                 Menu {
-                    Button(String(localized: "Nová složka zakázky…", comment: "Menu item creating an empty project folder")) {
+                    Button(String(localized: "Nový projekt…", comment: "Menu item creating an empty project folder")) {
                         projectNaming = ProjectFontFolder(name: "", entries: [])
                     }
-                    Button(String(localized: "Uložit výběr pro zakázku…", comment: "Menu item saving the selected styles as a new project folder")) {
+                    Button(String(localized: "Uložit výběr jako projekt…", comment: "Menu item saving the selected styles as a new project folder")) {
                         projectNaming = ProjectFontFolder(name: "", entries: picked)
                     }
                     .disabled(picked.isEmpty)
@@ -558,9 +561,25 @@ struct LibraryView: View {
                     Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .accessibilityLabel(String(localized: "Přidat zakázku", comment: "VoiceOver label of the button adding a project folder"))
+                .accessibilityLabel(String(localized: "Přidat projekt", comment: "VoiceOver label of the button adding a project folder"))
             }
-            .padding(.horizontal, 6).padding(.bottom, 6)
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .contentShape(Rectangle())
+            // Styles dropped on the heading start a new project, so the first one needs no menu.
+            .modifier(DropTarget(shape: RoundedRectangle(cornerRadius: 9, style: .continuous)) { items in
+                let ids = Set(items.flatMap(\.entryIDs).filter { model.lookup(entryID: $0)?.entry.file != nil })
+                guard !ids.isEmpty else { return false }
+                projectNaming = ProjectFontFolder(name: "", entries: ids)
+                return true
+            })
+            .padding(.bottom, 3)
+            if projects.all.isEmpty {
+                Text(String(localized: "Přetáhněte sem karty písem a založte projekt.", comment: "Sidebar hint when there is no project yet: dropping font cards on the Projects heading starts one"))
+                    .font(.system(size: 11.5)).foregroundStyle(secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 6)
+            }
             ForEach(projects.all) { project in
                 projectFolderRow(project)
             }
@@ -594,13 +613,13 @@ struct LibraryView: View {
         })
         .contextMenu {
             if let state { projectMenu(families, state, key: key, exact: true) }
-            Button(String(localized: "Přejmenovat zakázku…", comment: "Context menu item renaming a project folder")) { projectNaming = project }
+            Button(String(localized: "Přejmenovat projekt…", comment: "Context menu item renaming a project folder")) { projectNaming = project }
             let missing = project.entries.subtracting(families.flatMap { $0.entries.map(\.id) })
             if !missing.isEmpty {
                 Button(String(localized: "Odebrat nedostupné řezy", comment: "Context menu item removing styles no longer in the library from a project folder")) { projects.remove(missing, from: project.id) }
             }
-            Button(String(localized: "Smazat složku zakázky", comment: "Context menu item deleting a project folder"), role: .destructive) {
-                guard Confirm.destructive(String(localized: "Smazat složku \(project.name)?", comment: "Confirmation title before deleting a project folder. %@ is its name"),
+            Button(String(localized: "Smazat projekt", comment: "Context menu item deleting a project folder"), role: .destructive) {
+                guard Confirm.destructive(String(localized: "Smazat projekt \(project.name)?", comment: "Confirmation title before deleting a project folder. %@ is its name"),
                                           message: String(localized: "Smaže se uložený výběr. Písma zůstanou v knihovně.", comment: "Confirmation message before deleting a project folder: fonts stay in the library"),
                                           action: String(localized: "Smazat", comment: "Confirms deleting a smart set")) else { return }
                 if projectID == project.id { select(system: false, tag: nil) }
@@ -798,7 +817,7 @@ struct LibraryView: View {
         if !glyphs.isEmpty, advancedResult?.request != current { return nil }
         let matched = glyphs.isEmpty ? nil : advancedResult?.ids
         let matches = model.families(matching: current.name, tag: current.tag, categories: categories, foundry: workspace == .foundries ? foundry : nil,
-                                     glyphMatches: matched, shape: shape, system: current.system)
+                                     glyphMatches: matched, shape: shape, activation: activationFilter, system: current.system)
         return activeProject.map { restrict(matches, to: $0) } ?? matches
     }
 
@@ -1124,6 +1143,11 @@ struct LibraryView: View {
             if !showsSystem, let tag {
                 FilterChip(icon: "tag", title: tag) { self.tag = nil }
             }
+            if !showsSystem {
+                ForEach(ActivationFilter.allCases.filter(activationFilter.contains), id: \.self) { state in
+                    FilterChip(icon: "zap", title: state.title) { activationFilter.remove(state) }
+                }
+            }
             if let language {
                 FilterChip(icon: "type", title: language.displayName) { self.language = nil }
             }
@@ -1159,8 +1183,8 @@ struct LibraryView: View {
         } else if !showsSystem, let message = model.libraryError {
             notice(String(localized: "Knihovnu nelze otevřít", comment: "Error state when the library folder cannot be read"), subtitle: message, icon: "triangle-alert")
         } else if activeProject != nil && currentFamilies.isEmpty {
-            notice(String(localized: "V zakázce nejsou dostupné řezy", comment: "Empty state of a project folder with no styles in the library"),
-                   subtitle: String(localized: "Přetáhněte řezy z knihovny na název zakázky v postranním panelu.", comment: "Hint in an empty project folder"), icon: "folder")
+            notice(String(localized: "V projektu nejsou dostupné řezy", comment: "Empty state of a project folder with no styles in the library"),
+                   subtitle: String(localized: "Přetáhněte řezy z knihovny na název projektu v postranním panelu.", comment: "Hint in an empty project folder"), icon: "folder")
         } else if currentFamilies.isEmpty {
             if model.busy && !model.importing {
                 ProgressView(String(localized: "Načítám knihovnu…", comment: "Progress while the library loads")).controlSize(.small)
@@ -1690,6 +1714,7 @@ struct LibraryView: View {
             case .filters:
                 LibraryFilters(languages: model.languages, characters: $characterQuery, language: $language,
                                feature: $featureTag, featureAny: $featureAny, context: $featureSample, shape: $shape,
+                               activation: $activationFilter, showsActivation: !showsSystem,
                                shapeDomains: model.shapeDomains(system: showsSystem))
             case .tags(let name):
                 FamilyTags(name: name, model: model)

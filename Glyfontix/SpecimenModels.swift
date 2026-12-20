@@ -223,8 +223,12 @@ struct FamilyDropSurface: NSViewRepresentable {
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
+        /// Only the part of the view that is on screen counts. `visibleRect` alone is not enough: for a view
+        /// SwiftUI places outside a clipping scroll view it can reach far past the view's own bounds, and then
+        /// a small target such as the Compare button would claim drops anywhere in the window.
         func contains(_ point: NSPoint, in window: NSWindow?) -> Bool {
-            self.window === window && !isHiddenOrHasHiddenAncestor && visibleRect.contains(convert(point, from: nil))
+            self.window === window && !isHiddenOrHasHiddenAncestor
+                && bounds.intersection(visibleRect).contains(convert(point, from: nil))
         }
 
         static func all(in view: NSView) -> [Target] {

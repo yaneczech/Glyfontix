@@ -49,6 +49,9 @@ struct FontConflictSheet: View {
     @State private var loading = true
     @State private var externalCopies: [String: [SystemFont]] = [:]
     @State private var revision = 0
+    /// The copy waiting for the Trash confirmation, asked inside this window: an app-modal alert could open
+    /// on another Space and leave the app looking frozen.
+    @State private var trashing: FontRecord?
 
     private var conflicts: [FontConflict] { model.fontConflicts(registered: externalCopies) }
 
@@ -57,6 +60,11 @@ struct FontConflictSheet: View {
             HStack {
                 Text(String(localized: "Duplicity a konflikty", comment: "Title of the sheet listing styles with several copies (duplicates and version conflicts)")).font(LibraryTheme.heading(size: 23))
                 Spacer()
+                if working {
+                    // Changing a copy reloads the library and the fonts of macOS, which takes a moment with many fonts.
+                    ProgressView().controlSize(.small)
+                        .accessibilityLabel(String(localized: "Probíhá…", comment: "VoiceOver value of the activation bolt while the change runs"))
+                }
                 Button(String(localized: "Hotovo", comment: "Button that closes a sheet")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
             if conflicts.isEmpty && loading {
@@ -93,8 +101,9 @@ struct FontConflictSheet: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(20)
-        .frame(width: 805, height: 525)
+        .frame(minWidth: 680, idealWidth: 805, minHeight: 420, idealHeight: 525)
         .task(id: ScanRequest(revision: revision, libraryRevision: model.libraryRevision)) {
             model.refreshActivation()
             await model.refreshSystem()
@@ -108,6 +117,17 @@ struct FontConflictSheet: View {
         }
         .onChange(of: conflicts.map(\.id), initial: true) {
             if !conflicts.contains(where: { $0.id == selected }) { selected = conflicts.first?.id }
+        }
+        .confirmationDialog(trashing.map { String(localized: "Přesunout \($0.originalName) do koše?", comment: "Confirmation title before trashing a font copy. %@ is the file name") } ?? "",
+                            isPresented: Binding(get: { trashing != nil }, set: { if !$0 { trashing = nil } }),
+                            presenting: trashing) { record in
+            Button(String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash"), role: .destructive) {
+                trashing = nil
+                perform { try await model.trashCopy(record) }
+            }
+            Button(String(localized: "Zrušit", comment: "Cancel button of a confirmation"), role: .cancel) { trashing = nil }
+        } message: { record in
+            Text(String(localized: "Z knihovny se odebere celý soubor včetně těchto řezů: \(record.faces.map(\.postScriptName).joined(separator: ", ")).", comment: "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file"))
         }
         .alert(String(localized: "Změnu kopie se nepodařilo provést", comment: "Alert title when activating, deactivating or trashing a font copy failed"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } }
@@ -171,11 +191,7 @@ struct FontConflictSheet: View {
                             perform { try await model.preferCopy(record, activate: true) }
                         }
                         Button(String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash"), role: .destructive) {
-                            let styles = record.faces.map(\.postScriptName).joined(separator: ", ")
-                            guard Confirm.destructive(String(localized: "Přesunout \(record.originalName) do koše?", comment: "Confirmation title before trashing a font copy. %@ is the file name"),
-                                                      message: String(localized: "Z knihovny se odebere celý soubor včetně těchto řezů: \(styles).", comment: "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file"),
-                                                      action: String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash")) else { return }
-                            perform { try await model.trashCopy(record) }
+                            trashing = record
                         }
                     }
                 }

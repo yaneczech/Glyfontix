@@ -162,6 +162,7 @@ struct AboutView: View {
     }
 
     private let repositoryURL = URL(string: "https://github.com/yaneczech/Glyfontix")!
+    private let coffeeURL = URL(string: "https://www.buymeacoffee.com/yaneczech")!
     private let notices = [
         Notice(id: "lucide", name: "Lucide", licence: "ISC", file: "Lucide-LICENSE"),
         Notice(id: "hyperglot", name: "Hyperglot", licence: "Apache 2.0", file: "Hyperglot-LICENSE"),
@@ -212,6 +213,29 @@ struct AboutView: View {
                     }
                 }
                 .foregroundStyle(LibraryTheme.accent(scheme))
+            }
+            Section {
+                HStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Pomohl vám Glyfontix?", comment: "About: heading of the invitation to support the author")
+                            .font(.headline)
+                        Text("Glyfontix je zdarma. Jestli vám šetří čas, můžete mi koupit kafe.", comment: "About: short invitation to support the author with a small donation")
+                            .font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    // Drawn here rather than the service's image, so opening Settings contacts no server.
+                    Link(destination: coffeeURL) {
+                        Label { Text(verbatim: "Buy Me a Coffee") } icon: { Image(systemName: "cup.and.saucer.fill") }
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(LibraryTheme.carbon)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(LibraryTheme.sun, in: Capsule())
+                            .fixedSize()
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text(verbatim: "buymeacoffee.com/yaneczech"))
+                }
             }
             Section(String(localized: "Součásti třetích stran", comment: "Settings About: section with licences of bundled third-party components")) {
                 ForEach(notices) { notice in
@@ -565,7 +589,7 @@ private struct ActivationSettings: View {
 private struct LibrarySettings: View {
     let model: LibraryModel
     @State private var trashed: Int?
-    @State private var showsConflicts = false
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -594,7 +618,7 @@ private struct LibrarySettings: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                Button(String(localized: "Zobrazit duplicity a konflikty", comment: "Button opening the sheet of styles with several copies")) { showsConflicts = true }
+                Button(String(localized: "Zobrazit duplicity a konflikty", comment: "Button opening the sheet of styles with several copies")) { openWindow(id: "conflicts") }
             }
             Section {
                 ForEach(model.watchedFolders) { folder in
@@ -606,7 +630,7 @@ private struct LibrarySettings: View {
                         if let issues = model.watchIssues[folder.id] {
                             DisclosureGroup(String(localized: "Problémy při čtení: \(issues.count)", comment: "Count of files in a watched folder that could not be read")) {
                                 ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
-                                    Text("\(issue.name) · \(issue.reason)").font(.caption)
+                                    Text(verbatim: "\(issue.name) · \(issue.reason)").font(.caption)
                                 }
                             }.foregroundStyle(.secondary)
                         }
@@ -627,7 +651,6 @@ private struct LibrarySettings: View {
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
-        .sheet(isPresented: $showsConflicts) { FontConflictSheet(model: model) }
         .formStyle(.grouped)
         .frame(height: 470)
     }
