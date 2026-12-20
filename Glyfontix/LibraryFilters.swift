@@ -6,11 +6,14 @@ struct LibraryFilters: View {
     @Binding var characters: String
     @Binding var language: LatinLanguage?
     @Binding var feature: String
+    @Binding var featureAny: Bool
     @Binding var context: String
     @Binding var shape: ShapeFilter
     let shapeDomains: [ShapeFilter.Axis: ClosedRange<Double>]?
     @State private var languageSearch = ""
     @State private var showsLanguages = false
+    /// The tag being typed, before it joins the chosen ones.
+    @State private var featureDraft = ""
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -31,18 +34,9 @@ struct LibraryFilters: View {
                     .accessibilityLabel(String(localized: "Hledat podle znaků", comment: "VoiceOver label of the Characters filter field"))
                     .modifier(WorkspaceField())
             }
-            section(String(localized: "Funkce OpenType", comment: "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)"), hint: String(localized: "Čtyřznakový kód, například liga nebo ss01.", comment: "Hint under the OpenType feature filter. liga and ss01 are feature tags; keep them")) {
-                TextField(String(localized: "Kód funkce", comment: "Placeholder of the OpenType feature tag field"), text: $feature)
-                    .accessibilityLabel(String(localized: "Kód funkce OpenType", comment: "VoiceOver label of the OpenType feature tag field"))
-                    .modifier(WorkspaceField())
-                HStack(spacing: 4) {
-                    ForEach(["liga", "dlig", "salt", "ss01", "smcp"], id: \.self) { code in
-                        Button(code) { feature = feature == code ? "" : code }
-                            .font(.system(size: 11.5).monospaced())
-                            .buttonStyle(WorkspaceButtonStyle(prominent: feature == code, compact: true))
-                    }
-                }
-                if !feature.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            section(String(localized: "Funkce OpenType", comment: "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)"), hint: String(localized: "Napište kód nebo název funkce, například ss01 nebo číslice. Vybrat jde víc funkcí najednou.", comment: "Hint under the OpenType feature filter. ss01 is a feature tag; keep it. 'číslice' is an example of a feature name to search for")) {
+                OpenTypeFeaturePicker(feature: $feature, featureAny: $featureAny, draft: $featureDraft)
+                if !FeatureTags.parse(feature).isEmpty {
                     TextField(String(localized: "Text k ověření, například ffi", comment: "Placeholder: text used to check whether the feature changes the glyphs. Keep ffi or use a typical ligature of your language"), text: $context)
                         .accessibilityLabel(String(localized: "Text pro ověření alternativy OpenType", comment: "VoiceOver label of the OpenType check text field"))
                         .modifier(WorkspaceField())
@@ -58,6 +52,8 @@ struct LibraryFilters: View {
                 language = nil
                 characters = ""
                 feature = ""
+                featureAny = false
+                featureDraft = ""
                 context = ""
                 shape = ShapeFilter()
             } label: { IconLabel(icon: "x", title: String(localized: "Vymazat filtry", comment: "Button that resets all filters"), size: 12) }
@@ -684,7 +680,121 @@ struct TypeSettings: Equatable {
         case "hist": String(localized: "Historické tvary", comment: "OpenType feature hist")
         case "ornm": String(localized: "Ornamenty", comment: "OpenType feature ornm")
         case "nalt": String(localized: "Alternativní zápis", comment: "OpenType feature nalt (alternate annotation forms)")
+        case "kern": String(localized: "Vyrovnání párů (kerning)", comment: "OpenType feature kern")
+        case "mark", "mkmk": String(localized: "Umístění diakritiky", comment: "OpenType features mark and mkmk: positioning of accents")
+        case "cpsp": String(localized: "Prostrkání verzálek", comment: "OpenType feature cpsp (capital spacing)")
+        case "locl": String(localized: "Místní tvary", comment: "OpenType feature locl (localized forms)")
+        case "ccmp": String(localized: "Skládání znaků", comment: "OpenType feature ccmp (glyph composition)")
         default: tag
+        }
+    }
+}
+
+/// Several OpenType features for the filter: the chosen ones as chips, a field that suggests tags by code or name,
+/// quick choices that switch on and off, and whether all or any one of them must be there.
+private struct OpenTypeFeaturePicker: View {
+    @Binding var feature: String
+    @Binding var featureAny: Bool
+    @Binding var draft: String
+    @Environment(\.colorScheme) private var scheme
+
+    private static let quick = ["liga", "dlig", "salt", "ss01", "smcp", "onum"]
+    /// Tags offered while typing: the discretionary ones by name, plus the shaping features people look for.
+    private static let known: [String] = ["liga", "dlig", "hlig", "calt", "clig", "salt", "swsh", "cswh", "smcp", "c2sc", "pcap", "c2pc",
+                                          "unic", "titl", "case", "onum", "lnum", "pnum", "tnum", "frac", "afrc", "zero", "sups",
+                                          "subs", "sinf", "ordn", "hist", "ornm", "nalt", "kern", "mark", "mkmk", "cpsp", "locl", "ccmp"]
+        + (1...20).map { String(format: "ss%02d", $0) } + (1...20).map { String(format: "cv%02d", $0) }
+
+    private var tags: [String] { FeatureTags.parse(feature) }
+
+    private func set(_ tags: [String]) {
+        feature = FeatureTags.join(tags)
+        if tags.count < 2 { featureAny = false }
+    }
+
+    private func toggle(_ tag: String) {
+        set(tags.contains(tag) ? tags.filter { $0 != tag } : tags + [tag])
+    }
+
+    private var suggestions: [String] {
+        let typed = draft.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !typed.isEmpty else { return [] }
+        return Self.known.filter { tag in
+            !tags.contains(tag) && (tag.hasPrefix(typed) || TypeSettings.title(of: tag).lowercased().contains(typed))
+        }.prefix(6).map { $0 }
+    }
+
+    /// Valid tags typed in the field join the chosen ones; an unknown but valid tag is accepted as typed.
+    private func commit() {
+        let typed = FeatureTags.parse(draft)
+        if typed.isEmpty, let first = suggestions.first { set(tags + [first]) } else { set(tags + typed.filter { !tags.contains($0) }) }
+        draft = ""
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !tags.isEmpty {
+                FlowLayout(spacing: 6) {
+                    ForEach(tags, id: \.self) { tag in
+                        Button { toggle(tag) } label: {
+                            HStack(spacing: 5) {
+                                Text(verbatim: tag).font(.system(size: 11.5, weight: .semibold).monospaced())
+                                LibraryIcon(name: "x", size: 10)
+                            }
+                        }
+                        .buttonStyle(WorkspaceButtonStyle(prominent: true, compact: true))
+                        .help(TypeSettings.title(of: tag))
+                        .accessibilityLabel(String(localized: "Odebrat \(TypeSettings.title(of: tag)) (\(tag))", comment: "VoiceOver label of a chosen OpenType feature chip; activating it removes the feature. First %@ the feature name, second its tag"))
+                    }
+                }
+                if tags.count > 1 {
+                    Picker(String(localized: "Písmo musí mít", comment: "Label of the choice whether a font needs all chosen OpenType features or any one of them"), selection: $featureAny) {
+                        Text(String(localized: "Všechny", comment: "OpenType filter: the font needs every chosen feature")).tag(false)
+                        Text(String(localized: "Kteroukoli", comment: "OpenType filter: any one of the chosen features is enough")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.small)
+                }
+            }
+            TextField(String(localized: "Kód nebo název funkce", comment: "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name"), text: $draft)
+                .accessibilityLabel(String(localized: "Přidat funkci OpenType", comment: "VoiceOver label of the OpenType feature field"))
+                .modifier(WorkspaceField())
+                .onSubmit(commit)
+                .onChange(of: draft) { _, value in
+                    // A space or comma after a tag adds it, like typing several codes in a row.
+                    if let last = value.last, last == " " || last == "," || last == "+" {
+                        let typed = FeatureTags.parse(value)
+                        // Only known tags: "tabu " on the way to "tabulkové" must not become a tag.
+                        if !typed.isEmpty && typed.allSatisfy(Self.known.contains) { commit() }
+                    }
+                }
+            if !suggestions.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(suggestions, id: \.self) { tag in
+                        Button { set(tags + [tag]); draft = "" } label: {
+                            HStack(spacing: 8) {
+                                Text(verbatim: tag).font(.system(size: 11.5, weight: .semibold).monospaced())
+                                Text(TypeSettings.title(of: tag) == tag ? "" : TypeSettings.title(of: tag))
+                                    .font(.system(size: 12)).foregroundStyle(LibraryTheme.secondary(scheme))
+                                Spacer(minLength: 0)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(WorkspaceButtonStyle(compact: true))
+                    }
+                }
+            }
+            HStack(spacing: 4) {
+                ForEach(Self.quick, id: \.self) { code in
+                    let on = tags.contains(code)
+                    Button(code) { toggle(code) }
+                        .font(.system(size: 11.5).monospaced())
+                        .buttonStyle(WorkspaceButtonStyle(prominent: on, compact: true))
+                        .help(TypeSettings.title(of: code))
+                        .accessibilityLabel(TypeSettings.title(of: code))
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
         }
     }
 }

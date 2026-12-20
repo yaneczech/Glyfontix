@@ -56,7 +56,10 @@ struct LibraryView: View {
     @State private var headerHeight: CGFloat = 150
     @State private var nameQuery = ""
     @State private var characterQuery = ""
+    /// OpenType feature tags separated by spaces.
     @State private var featureTag = ""
+    /// One of the features is enough, instead of all.
+    @State private var featureAny = false
     @State private var featureSample = ""
     @State private var language: LatinLanguage?
     @State private var tag: String?
@@ -112,14 +115,14 @@ struct LibraryView: View {
 
     private var request: SearchRequest {
         SearchRequest(name: nameQuery, tag: showsSystem ? nil : tag,
-                      glyphs: GlyphQuery(characters: characterQuery, feature: featureTag, sample: featureSample, language: language),
+                      glyphs: GlyphQuery(characters: characterQuery, feature: featureTag, anyFeature: featureAny, sample: featureSample, language: language),
                       revision: showsSystem ? model.systemRevision : model.libraryRevision, system: showsSystem)
     }
 
     /// The search on show, as a smart set would keep it.
     private var currentRules: SmartSet {
         SmartSet(name: "", system: showsSystem, query: nameQuery, tag: showsSystem ? nil : tag, categories: categories.isEmpty ? nil : categories, foundry: openFoundry,
-                 characters: characterQuery, feature: featureTag, featureSample: featureSample, language: language?.id,
+                 characters: characterQuery, feature: featureTag, featureAny: featureAny, featureSample: featureSample, language: language?.id,
                  shape: shape.isEmpty ? nil : shape)
     }
 
@@ -140,6 +143,7 @@ struct LibraryView: View {
         workspace = set.foundry == nil ? .fonts : .foundries
         characterQuery = set.characters
         featureTag = set.feature
+        featureAny = set.featureAny
         featureSample = set.featureSample
         language = set.language.flatMap { id in model.languages.first { $0.id == id } }
         shape = set.shape ?? ShapeFilter()
@@ -897,7 +901,9 @@ struct LibraryView: View {
                 FilterChip(icon: "sliders-horizontal", title: shape.summary(axis, domain: model.shapeDomains(system: showsSystem)?[axis])) { shape[axis] = nil }
             }
             if !featureTag.isEmpty {
-                FilterChip(icon: "list-filter", title: String(localized: "OpenType: \(featureTag)", comment: "Active filter chip. %@ is an OpenType feature tag")) { featureTag = ""; featureSample = "" }
+                FilterChip(icon: "list-filter", title: String(localized: "OpenType: \(FeatureTags.summary(FeatureTags.words(in: featureTag), any: featureAny))", comment: "Active filter chip. %@ is one or more OpenType feature tags, joined by + (all) or / (any)")) {
+                    featureTag = ""; featureSample = ""; featureAny = false
+                }
             }
         }
     }
@@ -1337,7 +1343,7 @@ struct LibraryView: View {
             switch panel {
             case .filters:
                 LibraryFilters(languages: model.languages, characters: $characterQuery, language: $language,
-                               feature: $featureTag, context: $featureSample, shape: $shape,
+                               feature: $featureTag, featureAny: $featureAny, context: $featureSample, shape: $shape,
                                shapeDomains: model.shapeDomains(system: showsSystem))
             case .tags(let name):
                 FamilyTags(name: name, model: model)

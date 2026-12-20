@@ -805,17 +805,6 @@
         }
       }
     },
-    "Čtyřznakový kód, například liga nebo ss01." : {
-      "comment" : "Hint under the OpenType feature filter. liga and ss01 are feature tags; keep them",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A four-letter tag, for example liga or ss01."
-          }
-        }
-      }
-    },
     "ď ť ů € nebo U+20AC" : {
       "comment" : "Placeholder of the Characters filter field: example characters or a Unicode code point. Replace the letters with characters typical for your language",
       "localizations" : {
@@ -1630,28 +1619,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The library can’t be opened"
-          }
-        }
-      }
-    },
-    "Kód funkce" : {
-      "comment" : "Placeholder of the OpenType feature tag field",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feature tag"
-          }
-        }
-      }
-    },
-    "Kód funkce OpenType" : {
-      "comment" : "VoiceOver label of the OpenType feature tag field",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OpenType feature tag"
           }
         }
       }
@@ -2637,7 +2604,7 @@
       }
     },
     "OpenType: %@" : {
-      "comment" : "Active filter chip. %@ is an OpenType feature tag",
+      "comment" : "Active filter chip. %@ is one or more OpenType feature tags, joined by + (all) or / (any)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6220,6 +6187,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One sentence per line. The first one shows on the cards of fonts that cover the language; the others are in Samples → Pangrams."
+          }
+        }
+      }
+    },
+    "Napište kód nebo název funkce, například ss01 nebo číslice. Vybrat jde víc funkcí najednou." : {
+      "comment" : "Hint under the OpenType feature filter. ss01 is a feature tag; keep it. 'číslice' is an example of a feature name to search for",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a feature tag or name, such as ss01 or figures. You can choose several features."
+          }
+        }
+      }
+    },
+    "Odebrat %@ (%@)" : {
+      "comment" : "VoiceOver label of a chosen OpenType feature chip; activating it removes the feature. First %@ the feature name, second its tag",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Písmo musí mít" : {
+      "comment" : "Label of the choice whether a font needs all chosen OpenType features or any one of them",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font must have"
+          }
+        }
+      }
+    },
+    "Všechny" : {
+      "comment" : "OpenType filter: the font needs every chosen feature",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "Kteroukoli" : {
+      "comment" : "OpenType filter: any one of the chosen features is enough",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any"
+          }
+        }
+      }
+    },
+    "Kód nebo název funkce" : {
+      "comment" : "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feature tag or name"
+          }
+        }
+      }
+    },
+    "Přidat funkci OpenType" : {
+      "comment" : "VoiceOver label of the OpenType feature field",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add OpenType Feature"
+          }
+        }
+      }
+    },
+    "Vyrovnání párů (kerning)" : {
+      "comment" : "OpenType feature kern",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kerning"
+          }
+        }
+      }
+    },
+    "Umístění diakritiky" : {
+      "comment" : "OpenType features mark and mkmk: positioning of accents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Positioning"
+          }
+        }
+      }
+    },
+    "Prostrkání verzálek" : {
+      "comment" : "OpenType feature cpsp (capital spacing)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capital Spacing"
+          }
+        }
+      }
+    },
+    "Místní tvary" : {
+      "comment" : "OpenType feature locl (localized forms)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Localized Forms"
+          }
+        }
+      }
+    },
+    "Skládání znaků" : {
+      "comment" : "OpenType feature ccmp (glyph composition)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyph Composition"
           }
         }
       }

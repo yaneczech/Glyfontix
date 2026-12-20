@@ -28,7 +28,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - Advanced filters:
   - by language coverage (Latin orthographies from Hyperglot and CLDR);
   - by specific characters or `U+` codes;
-  - by OpenType features, with presets and an optional before/after test text.
+  - by OpenType features: choose several at once as chips, and whether a font needs all of them or any one. The field suggests tags by code or name ("figures" finds onum, lnum, tnum…); quick choices switch on and off. An optional test text keeps only fonts where the feature really changes the setting, glyphs or positions alike (kern, mark).
 - Active filters appear as removable chips.
 - **Groups:** nine automatic typeface groups (sans, serif, slab, script, handwriting, blackletter, monospace, emoji, other).
   - Correct a group from the card. The classifier learns from corrections to related families.
