@@ -23,8 +23,13 @@ private enum LegacyMigration {
 struct GlyfontixApp: App {
     @State private var model: LibraryModel
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @Environment(\.openWindow) private var openWindow
     @AppStorage("LibraryAppearance") private var appearance: LibraryAppearance = .light
     @AppStorage("ShowsMenuBarExtra") private var showsMenuBar = false
+
+    private var aboutTitle: String {
+        String(localized: "O aplikaci", comment: "Title of the About window and its command in the application menu")
+    }
 
     init() {
         LegacyMigration.run()
@@ -42,6 +47,9 @@ struct GlyfontixApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1200, height: 760)
         .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button(aboutTitle) { openWindow(id: "about") }
+            }
             CommandGroup(after: .newItem) {
                 Button(String(localized: "Přidat písma…", comment: "File menu command that opens a dialog to import font files (⌘O)"), action: model.chooseFiles)
                     .keyboardShortcut("o")
@@ -54,6 +62,14 @@ struct GlyfontixApp: App {
             SettingsView(model: model)
                 .preferredColorScheme(appearance.colorScheme)
         }
+
+        Window(aboutTitle, id: "about") {
+            AboutView()
+                .frame(width: 540)
+                .preferredColorScheme(appearance.colorScheme)
+        }
+        .windowResizability(.contentSize)
+        .commandsRemoved()
 
         MenuBarExtra(isInserted: $showsMenuBar) {
             MenuBarContent(model: model)
