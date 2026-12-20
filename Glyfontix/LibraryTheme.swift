@@ -536,6 +536,8 @@ struct ActivationBolt: View {
     var busy = false
     /// Switches a whole smart set (a project) rather than one family.
     var project = false
+    /// Switches one style of a family; the text is its tooltip.
+    var styleHelp: String? = nil
     var action: (() -> Void)? = nil
     @Environment(\.colorScheme) private var scheme
 
@@ -565,6 +567,10 @@ struct ActivationBolt: View {
 
     /// VoiceOver names the button by what it will do.
     private var actionLabel: String {
+        if styleHelp != nil {
+            return state == .on ? String(localized: "Deaktivovat řez", comment: "VoiceOver label of a style's bolt when the style is active")
+                                : String(localized: "Aktivovat řez", comment: "VoiceOver label of a style's bolt when the style is not active")
+        }
         if project {
             return state == .on ? String(localized: "Deaktivovat všechna písma sady", comment: "VoiceOver label of a smart set's bolt when all its fonts are active")
                                 : String(localized: "Aktivovat všechna písma sady", comment: "Tooltip of a smart set's bolt when none of its fonts is active")
@@ -586,6 +592,7 @@ struct ActivationBolt: View {
     }
 
     private var help: String {
+        if let styleHelp { return styleHelp }
         if project, case .library(let state) = kind {
             switch state {
             case .on: return String(localized: "Všechna písma sady jsou aktivní. Kliknutím je deaktivujete.", comment: "Tooltip of a smart set's bolt when all its fonts are active")

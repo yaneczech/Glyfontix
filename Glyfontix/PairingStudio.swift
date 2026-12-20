@@ -56,17 +56,22 @@ struct PairingStudio: View {
     @State private var custom: SavedPair?
     @State private var pickingPartner = false
     @State private var editingSample = false
+    @State private var editingPalette = false
     @State private var listTab = ListTab.suggestions
     @AppStorage("SavedPairs") private var savedData = Data()
     @AppStorage("PairingSampleHeading") private var sampleHeading = ""
     @AppStorage("PairingSampleLead") private var sampleLead = ""
     @AppStorage("PairingSampleBody") private var sampleBody = ""
     @AppStorage("PairingSampleCaption") private var sampleCaption = ""
+    @AppStorage("PairingInk") private var previewInk = ""
+    @AppStorage("PairingPaper") private var previewPaper = ""
+    @AppStorage("PairingColumnWidth") private var columnWidth = PairColumnWidth.regular
     @Environment(\.colorScheme) private var scheme
 
     private enum ListTab { case suggestions, saved }
 
     private var secondary: Color { LibraryTheme.secondary(scheme) }
+    private var palette: SpecimenPalette { .preview(ink: previewInk, paper: previewPaper) }
     private var chosen: PairSuggestion? { suggestions.first { $0.id == chosenID } ?? suggestions.first }
 
     /// The built-in copy, with any part the user rewrote.
@@ -126,11 +131,11 @@ struct PairingStudio: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(LibraryTheme.surface(scheme))
-        .dropDestination(for: ComparisonDrag.self) { items, _ in
+        .onComparisonDrop(isTargeted: $targeted) { items in
             guard let id = items.first?.entryID, let found = model.lookup(entryID: id) else { return false }
             anchor = found.family.name
             return true
-        } isTargeted: { targeted = $0 }
+        }
         .overlay {
             if targeted {
                 RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous)
@@ -245,15 +250,43 @@ struct PairingStudio: View {
 
     // MARK: Specimen
 
+    private var specimenControls: some View {
+        HStack(spacing: 8) {
+            Picker(String(localized: "Šířka sloupce", comment: "Pairing specimen control: width of the typeset column"), selection: $columnWidth) {
+                ForEach(PairColumnWidth.allCases, id: \.self) { width in
+                    Text(width.title).tag(width)
+                }
+            }
+            .pickerStyle(.menu)
+            .controlSize(.small)
+            .fixedSize()
+            Spacer(minLength: 0)
+            Button { editingPalette.toggle() } label: {
+                HStack(spacing: 6) {
+                    PaletteSwatch(palette: palette, size: 17)
+                    Text(String(localized: "Paleta a kontrast", comment: "Button opening ink/paper colour and contrast settings"))
+                }
+            }
+            .buttonStyle(WorkspaceButtonStyle(compact: true))
+            .fixedSize()
+            .popover(isPresented: $editingPalette, arrowEdge: .bottom) {
+                SpecimenPaletteEditor(ink: $previewInk, paper: $previewPaper)
+                    .padding(16)
+                    .frame(width: 290)
+            }
+        }
+    }
+
     @ViewBuilder private var specimen: some View {
         if let shown, let pair = PairFaces(suggestion: shown, model: model) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    PairSpecimen(pair: pair, sample: sample)
-                        .padding(.horizontal, 44).padding(.vertical, 40)
-                        .frame(maxWidth: 760, alignment: .leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(LibraryTheme.card(scheme), in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
+                    VStack(alignment: .leading, spacing: 8) {
+                        specimenControls
+                        PairSpecimen(pair: pair, sample: sample, palette: palette, columnWidth: columnWidth)
+                            .padding(24)
+                            .background(palette.paper.color, in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
+                    }
                     footer(shown, pair: pair)
                 }
                 .padding(24)
@@ -671,25 +704,81 @@ struct PairingSample {
     }
 }
 
+private enum PairColumnWidth: String, CaseIterable {
+    case narrow, regular, wide
+
+    var title: String {
+        switch self {
+        case .narrow: String(localized: "Úzký", comment: "Pairing specimen column width: narrow")
+        case .regular: String(localized: "Běžný", comment: "Pairing specimen column width: regular")
+        case .wide: String(localized: "Široký", comment: "Pairing specimen column width: wide")
+        }
+    }
+
+    func limit(in available: CGFloat) -> CGFloat {
+        switch self {
+        case .narrow: min(360, available * 0.72)
+        case .regular: min(540, available * 0.88)
+        case .wide: min(720, available)
+        }
+    }
+}
+
+private enum PairBlock: String {
+    case heading, lead, paragraph, caption
+
+    var title: String {
+        switch self {
+        case .heading: String(localized: "Nadpis", comment: "Pairing Studio: label before the chosen heading font")
+        case .lead: String(localized: "Perex", comment: "Pairing sample editor: the lead paragraph")
+        case .paragraph: String(localized: "Odstavec", comment: "Pairing sample editor: the body paragraph")
+        case .caption: String(localized: "Popisek", comment: "Pairing sample editor: the caption")
+        }
+    }
+
+    var defaultSize: Double {
+        switch self {
+        case .heading: 46
+        case .lead: 20
+        case .paragraph: 15
+        case .caption: 12
+        }
+    }
+
+    var defaultLeading: Double {
+        switch self {
+        case .heading: 1.08
+        case .lead, .caption: 1.4
+        case .paragraph: 1.55
+        }
+    }
+}
+
 /// Heading, lead, paragraph and caption set in the pair, with the fonts loaded off the main thread.
 private struct PairSpecimen: View {
     let pair: PairFaces
     let sample: PairingSample
+    let palette: SpecimenPalette
+    let columnWidth: PairColumnWidth
     /// Core Text fonts are immutable and safe to hand between threads.
     private struct Loaded: @unchecked Sendable { let heading: CTFont, text: CTFont, italic: CTFont }
     @State private var fonts: Loaded?
+    @State private var availableWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             if let fonts {
-                SetText(text: sample.heading, font: CTFontCreateCopyWithAttributes(fonts.heading, 46, nil, nil), leading: 1.08, language: sample.language)
-                SetText(text: sample.lead, font: CTFontCreateCopyWithAttributes(fonts.text, 20, nil, nil), leading: 1.4, language: sample.language)
-                SetText(text: sample.body, font: CTFontCreateCopyWithAttributes(fonts.text, 15, nil, nil), leading: 1.55, language: sample.language)
-                SetText(text: sample.caption, font: CTFontCreateCopyWithAttributes(fonts.italic, 12, nil, nil), leading: 1.4, language: sample.language, secondary: true)
+                PairSpecimenBlock(.heading, text: sample.heading, font: fonts.heading, language: sample.language, ink: palette.ink)
+                PairSpecimenBlock(.lead, text: sample.lead, font: fonts.text, language: sample.language, ink: palette.ink)
+                PairSpecimenBlock(.paragraph, text: sample.body, font: fonts.text, language: sample.language, ink: palette.ink)
+                PairSpecimenBlock(.caption, text: sample.caption, font: fonts.italic, language: sample.language, ink: palette.ink)
             } else {
                 Color.clear.frame(height: 320)
             }
         }
+        .frame(maxWidth: availableWidth > 0 ? columnWidth.limit(in: availableWidth) : .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .task(id: [pair.heading.id, pair.text.id, pair.italic.id]) {
             let entries = (pair.heading.searchEntry, pair.text.searchEntry, pair.italic.searchEntry)
             let result = await Task.detached(priority: .userInitiated) { () -> Loaded? in
@@ -702,32 +791,96 @@ private struct PairSpecimen: View {
     }
 }
 
-/// A paragraph set with Core Text at a fixed line height and drawn by the strict renderer, so missing
-/// characters show as crossed boxes. Its height follows the available width.
-struct SetText: View {
+private struct PairSpecimenBlock: View {
+    let block: PairBlock
     let text: String
     let font: CTFont
-    var leading: CGFloat = 1.3
-    var language: String? = nil
-    var secondary = false
-    @State private var width: CGFloat = 0
+    let language: String?
+    let ink: PaletteColor
+    @AppStorage private var size: Double
+    @AppStorage private var tracking: Double
+    @AppStorage private var leading: Double
+    @State private var editing = false
     @Environment(\.colorScheme) private var scheme
 
+    init(_ block: PairBlock, text: String, font: CTFont, language: String?, ink: PaletteColor) {
+        self.block = block
+        self.text = text
+        self.font = font
+        self.language = language
+        self.ink = ink
+        let key = "PairingTypography.\(block.rawValue)"
+        _size = AppStorage(wrappedValue: block.defaultSize, "\(key).size")
+        _tracking = AppStorage(wrappedValue: 0.0, "\(key).tracking")
+        _leading = AppStorage(wrappedValue: block.defaultLeading, "\(key).leading")
+    }
+
+    private var isCustomized: Bool { size != block.defaultSize || tracking != 0 || leading != block.defaultLeading }
+
     var body: some View {
-        let ink = LibraryTheme.inkColor(scheme).withAlphaComponent(secondary ? LibraryTheme.secondaryOpacity(scheme) : 1)
-        Canvas { context, size in
-            context.withCGContext { graphics in
-                Self.draw(Self.attributed(text, font: font, leading: leading, language: language, ink: ink.cgColor), font: font, ink: ink.cgColor, in: graphics, size: size)
+        HStack(alignment: .top, spacing: 8) {
+            SetText(text: text, font: CTFontCreateCopyWithAttributes(font, size, nil, nil), leading: leading,
+                    tracking: tracking, language: language, ink: ink.inkColor.cgColor)
+            let label = String(localized: "Sazba: \(block.title)", comment: "Pairing type controls button. %@ is the name of the text block")
+            Button { editing.toggle() } label: {
+                LibraryIcon(name: "sliders-horizontal", size: 13)
+            }
+            .buttonStyle(WorkspaceButtonStyle(compact: true))
+            .background(LibraryTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 6))
+            .help(label)
+            .accessibilityLabel(label)
+            .popover(isPresented: $editing, arrowEdge: .trailing) {
+                typographyEditor
             }
         }
-        .frame(height: width > 0 ? Self.height(Self.attributed(text, font: font, leading: leading, language: language, ink: ink.cgColor), width: width) : CTFontGetSize(font) * leading)
+    }
+
+    private var typographyEditor: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(block.title)
+            AxisSlider(title: String(localized: "Velikost písma", comment: "Pairing typography control: font size"), suffix: "pt", limits: 8...120, value: $size)
+            AxisSlider(title: String(localized: "Prostrkání", comment: "Pairing typography control: tracking"), suffix: "pt", limits: -2...6, value: $tracking)
+            AxisSlider(title: String(localized: "Proklad", comment: "Pairing typography control: line height multiplier"), suffix: "×", limits: 1...2.5, value: $leading)
+            Button(String(localized: "Obnovit výchozí", comment: "Pairing sample editor: clear all custom text")) {
+                size = block.defaultSize
+                tracking = 0
+                leading = block.defaultLeading
+            }
+            .buttonStyle(WorkspaceButtonStyle(compact: true))
+            .disabled(!isCustomized)
+        }
+        .padding(16)
+        .frame(width: 248)
+    }
+}
+
+/// A paragraph set with Core Text at a fixed line height and drawn by the strict renderer, so missing
+/// characters show as crossed boxes. Its height follows the available width.
+private struct SetText: View {
+    let text: String
+    let font: CTFont
+    let leading: CGFloat
+    let tracking: CGFloat
+    let language: String?
+    let ink: CGColor
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        let attributed = attributedText
+        let setter = CTFramesetterCreateWithAttributedString(attributed)
+        Canvas { context, size in
+            context.withCGContext { graphics in
+                draw(setter, in: graphics, size: size)
+            }
+        }
+        .frame(height: width > 0 ? height(setter, width: width) : CTFontGetSize(font) * leading)
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .accessibilityElement()
         .accessibilityLabel(Text(text))
     }
 
-    private static func attributed(_ text: String, font: CTFont, leading: CGFloat, language: String?, ink: CGColor) -> NSAttributedString {
+    private var attributedText: NSAttributedString {
         let line = CTFontGetSize(font) * leading
         let style = withUnsafeBytes(of: line) { bytes in
             let settings = [
@@ -742,17 +895,16 @@ struct SetText: View {
             NSAttributedString.Key(kCTParagraphStyleAttributeName as String): style
         ]
         if let language { attributes[NSAttributedString.Key(kCTLanguageAttributeName as String)] = language }
+        if tracking != 0 { attributes[NSAttributedString.Key(kCTTrackingAttributeName as String)] = tracking }
         return NSAttributedString(string: text, attributes: attributes)
     }
 
-    private static func height(_ attributed: NSAttributedString, width: CGFloat) -> CGFloat {
-        let setter = CTFramesetterCreateWithAttributedString(attributed)
+    private func height(_ setter: CTFramesetter, width: CGFloat) -> CGFloat {
         let size = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: width, height: .greatestFiniteMagnitude), nil)
         return size.height.rounded(.up) + 2
     }
 
-    private static func draw(_ attributed: NSAttributedString, font: CTFont, ink: CGColor, in graphics: CGContext, size: CGSize) {
-        let setter = CTFramesetterCreateWithAttributedString(attributed)
+    private func draw(_ setter: CTFramesetter, in graphics: CGContext, size: CGSize) {
         let frame = CTFramesetterCreateFrame(setter, CFRange(), CGPath(rect: CGRect(origin: .zero, size: size), transform: nil), nil)
         let lines = CTFrameGetLines(frame) as! [CTLine]
         var origins = [CGPoint](repeating: .zero, count: lines.count)
@@ -760,7 +912,7 @@ struct SetText: View {
         graphics.translateBy(x: 0, y: size.height)
         graphics.scaleBy(x: 1, y: -1)
         StrictText.prepare(graphics, font: font, ink: ink, scale: 1)
-        let source = attributed.string as NSString
+        let source = text as NSString
         for (line, origin) in zip(lines, origins) {
             for run in CTLineGetGlyphRuns(line) as! [CTRun] {
                 StrictText.draw(run, of: source, font: font, at: origin, in: graphics)

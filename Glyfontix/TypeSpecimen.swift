@@ -129,15 +129,19 @@ struct FontParagraph: View {
     let font: CTFont
     let height: CGFloat
     var color: NSColor? = nil
+    var language: String? = nil
+    var alignment: TypeSettings.Alignment = .leading
+    var hyphenates = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let ink = color ?? LibraryTheme.inkColor(colorScheme)
         let missing = FontSearch.missingCharacters(in: text, using: font)
+        let composed = hyphenates ? Self.hyphenated(text, language: language, font: font) : text
         HStack(alignment: .top, spacing: 4) {
             Canvas { context, size in
                 context.withCGContext { graphics in
-                    Self.draw(text, font: font, ink: ink.cgColor, in: graphics, size: size)
+                    draw(composed, ink: ink.cgColor, in: graphics, size: size)
                 }
             }
             .frame(height: height)
@@ -152,23 +156,84 @@ struct FontParagraph: View {
         }
     }
 
+    /// Marks discretionary breaks in the display copy using the selected language's system patterns.
+    private static func hyphenated(_ text: String, language: String?, font: CTFont) -> String {
+        guard let language else { return text }
+        let locale = Locale(identifier: language) as NSLocale as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(locale),
+              (CTFontCopyCharacterSet(font) as CharacterSet).contains("\u{00AD}") else { return text }
+        let result = NSMutableString(string: text)
+        let source = text as CFString
+        // Reverse order keeps the indices in the original UTF-16 string valid while inserting.
+        text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: [.byWords, .reverse, .substringNotRequired]) { _, range, _, _ in
+            let word = NSRange(range, in: text)
+            guard word.length >= 5 else { return }
+            let limits = CFRange(location: word.location, length: word.length)
+            var before = NSMaxRange(word) - 1
+            while before > word.location + 2 {
+                let point = CFStringGetHyphenationLocationBeforeIndex(source, before, limits, 0, locale, nil)
+                guard point >= word.location + 2, point < before else { break }
+                result.insert("\u{00AD}", at: point)
+                before = point
+            }
+        }
+        return result as String
+    }
+
     /// Lays the paragraph out with Core Text, then draws it line by line through the strict renderer.
-    private static func draw(_ text: String, font: CTFont, ink: CGColor, in graphics: CGContext, size: CGSize) {
-        let attributed = NSAttributedString(string: text, attributes: [
+    private func draw(_ text: String, ink: CGColor, in graphics: CGContext, size: CGSize) {
+        var attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): ink
-        ])
+        ]
+        if let language { attributes[NSAttributedString.Key(kCTLanguageAttributeName as String)] = language }
+        if hyphenates {
+            let paragraph = NSMutableParagraphStyle()
+            let rtl = TextLanguage.isRightToLeft(language)
+            if let rtl { paragraph.baseWritingDirection = rtl ? .rightToLeft : .leftToRight }
+            paragraph.alignment = switch alignment {
+            case .leading: .natural
+            case .center: .center
+            case .trailing: rtl == true ? .left : .right
+            }
+            attributes[.paragraphStyle] = paragraph
+        }
+        let attributed = NSAttributedString(string: text, attributes: attributes)
         let setter = CTFramesetterCreateWithAttributedString(attributed)
         let frame = CTFramesetterCreateFrame(setter, CFRange(), CGPath(rect: CGRect(origin: .zero, size: size), transform: nil), nil)
         let lines = CTFrameGetLines(frame) as! [CTLine]
         var origins = [CGPoint](repeating: .zero, count: lines.count)
         CTFrameGetLineOrigins(frame, CFRange(), &origins)
+        let source = text as NSString
+        let positioned = zip(lines, origins).map { line, origin -> (CTLine, CGPoint, NSString) in
+            let range = CTLineGetStringRange(line)
+            let end = range.location + range.length
+            // Core Text can break at a soft hyphen without supplying the printed mark.
+            guard hyphenates, range.length > 1, end < source.length, source.character(at: end - 1) == 0x00AD else {
+                return (line, origin, source)
+            }
+            let prefix = source.substring(with: NSRange(location: range.location, length: range.length - 1))
+            let visible = prefix + "-"
+            let marked = CTLineCreateWithAttributedString(NSAttributedString(string: visible, attributes: attributes))
+            let rtl = TextLanguage.isRightToLeft(language) == true
+            let flush: CGFloat = switch alignment {
+            case .leading: rtl ? 1 : 0
+            case .center: 0.5
+            case .trailing: rtl ? 0 : 1
+            }
+            let x = CTLineGetPenOffsetForFlush(marked, flush, size.width)
+            return (marked, CGPoint(x: x, y: origin.y), visible as NSString)
+        }
+        // If the visible hyphen does not fit, prefer the normal word-wrapped paragraph.
+        if text != self.text, positioned.contains(where: { CTLineGetTypographicBounds($0.0, nil, nil, nil) > size.width + 0.5 }) {
+            draw(self.text, ink: ink, in: graphics, size: size)
+            return
+        }
         // The frame is laid out bottom-up, like the flipped context.
         graphics.translateBy(x: 0, y: size.height)
         graphics.scaleBy(x: 1, y: -1)
         StrictText.prepare(graphics, font: font, ink: ink, scale: 1)
-        let source = text as NSString
-        for (line, origin) in zip(lines, origins) {
+        for (line, origin, source) in positioned {
             for run in CTLineGetGlyphRuns(line) as! [CTRun] {
                 StrictText.draw(run, of: source, font: font, at: origin, in: graphics)
             }

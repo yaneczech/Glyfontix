@@ -313,12 +313,6 @@
     "%lld z %lld rodin" : {
       "comment" : "Page header: families that pass the filters out of all in the source. First %lld is shown, second the total",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld z %2$lld rodin"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -460,12 +454,6 @@
     "Aktivní %lld z %lld řezů" : {
       "comment" : "VoiceOver value of the activation bolt when only some styles are active. First number active styles, second all styles",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Aktivní %1$lld z %2$lld řezů"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,12 +465,6 @@
     "Aktivní je %lld z %lld řezů sady. Kliknutím aktivujete všechny." : {
       "comment" : "Tooltip of a smart set's bolt when some of its fonts are active. First number active styles, second all styles",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Aktivní je %1$lld z %2$lld řezů sady. Kliknutím aktivujete všechny."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -494,12 +476,6 @@
     "Aktivní je jen %lld z %lld řezů. Kliknutím aktivujete všechny." : {
       "comment" : "Tooltip of the activation bolt when only some styles are active. First number active styles, second all styles",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Aktivní je jen %1$lld z %2$lld řezů. Kliknutím aktivujete všechny."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +517,28 @@
         }
       }
     },
+    "Aktivovat jen řez %@" : {
+      "comment" : "Tooltip of a style's bolt when off. %@ is the style name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate only the %@ style"
+          }
+        }
+      }
+    },
+    "Aktivovat jen tento řez" : {
+      "comment" : "Menu item switching one style on and every other style of the family off",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate Only This Style"
+          }
+        }
+      }
+    },
     "Aktivovat pro ostatní aplikace do odhlášení nebo restartu." : {
       "comment" : "Tooltip of the activation bolt when off, with the session scope",
       "localizations" : {
@@ -574,6 +572,28 @@
         }
       }
     },
+    "Aktivovat řez" : {
+      "comment" : "VoiceOver label of a style's bolt when the style is not active",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate style"
+          }
+        }
+      }
+    },
+    "Aktivovat tento řez" : {
+      "comment" : "Menu item switching one style of a family on, leaving the others as they are",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate This Style"
+          }
+        }
+      }
+    },
     "Aktivovat v macOS" : {
       "comment" : "VoiceOver label of the activation bolt next to a family name",
       "localizations" : {
@@ -603,6 +623,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activate all fonts in the set"
+          }
+        }
+      }
+    },
+    "Aktivovat zobrazené řezy (%lld)" : {
+      "comment" : "Card menu item: switch on only the styles the filters show. The number counts them",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate Shown Styles (%lld)"
           }
         }
       }
@@ -702,6 +733,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Untitled"
+          }
+        }
+      }
+    },
+    "Běžný" : {
+      "comment" : "Pairing specimen column width: regular",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
           }
         }
       }
@@ -871,6 +913,28 @@
         }
       }
     },
+    "Deaktivovat řez" : {
+      "comment" : "VoiceOver label of a style's bolt when the style is active",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate style"
+          }
+        }
+      }
+    },
+    "Deaktivovat tento řez" : {
+      "comment" : "Menu item switching one style of a family off",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate This Style"
+          }
+        }
+      }
+    },
     "Deaktivovat všechna písma" : {
       "comment" : "Context menu of a smart set or tag: deactivate all its families",
       "localizations" : {
@@ -922,6 +986,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Display"
+          }
+        }
+      }
+    },
+    "Detail" : {
+      "comment" : "Button that opens a font family's detail in the grid inspector",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        }
+      }
+    },
+    "Detail rodiny" : {
+      "comment" : "Heading above the family name in the grid inspector",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family Details"
+          }
+        }
+      }
+    },
+    "Detail rodiny %@" : {
+      "comment" : "VoiceOver label of the grid card's detail button. %@ is the font family",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details for %@"
           }
         }
       }
@@ -1502,6 +1599,17 @@
         }
       }
     },
+    "Je v jednom souboru s dalšími řezy (%lld), macOS je přepne spolu s ním." : {
+      "comment" : "Tooltip addition when a style shares its font file (variable font or collection) with others. The number counts the other styles",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It shares its file with other styles (%lld); macOS switches them together."
+          }
+        }
+      }
+    },
     "Jeden řetězec na řádek. Každá skupina je v nabídce Ukázky jako podnabídka." : {
       "comment" : "Settings hint under the text of a sample group",
       "localizations" : {
@@ -1619,6 +1727,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kraft"
+          }
+        }
+      }
+    },
+    "Karty" : {
+      "comment" : "Font library layout: grid of cards",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards"
           }
         }
       }
@@ -1769,12 +1888,6 @@
     "Kontrast: %@ × %@" : {
       "comment" : "Pairing reason: the heading and text belong to different typeface groups. Both %@ are group names in lower case",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kontrast: %1$@ × %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2116,16 +2229,21 @@
     "Nadpis %@ %@ · text %@ %@" : {
       "comment" : "Pairing Studio: which styles the specimen uses. Arguments: heading family, heading style, text family, text style",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nadpis %1$@ %2$@ · text %3$@ %4$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heading %1$@ %2$@ · text %3$@ %4$@"
+          }
+        }
+      }
+    },
+    "Nahlásit chybu" : {
+      "comment" : "About window link to create a GitHub issue",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Bug"
           }
         }
       }
@@ -2198,6 +2316,7 @@
     },
     "Napište kód nebo název funkce, například ss01 nebo číslice. Vybrat jde víc funkcí najednou." : {
       "comment" : "Hint under the OpenType feature filter. ss01 is a feature tag; keep it. 'číslice' is an example of a feature name to search for",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2900,6 +3019,17 @@
         }
       }
     },
+    "Ověření na textu" : {
+      "comment" : "Heading for the optional OpenType test string",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test on Sample Text"
+          }
+        }
+      }
+    },
     "Ozdobné tvary" : {
       "comment" : "OpenType feature swsh (swashes)",
       "localizations" : {
@@ -3079,12 +3209,6 @@
     "Písmo %@ se nepodařilo stáhnout: %@" : {
       "comment" : "Error after adding a Google Fonts family failed. The first %@ is the family, the second the reason",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Písmo %1$@ se nepodařilo stáhnout: %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3360,12 +3484,6 @@
     "Porovnat %@ %@" : {
       "comment" : "VoiceOver label of the compare button. First %@ is the family, second the style",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Porovnat %1$@ %2$@"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3486,6 +3604,7 @@
     },
     "Prázdný text zobrazí všechny řezy s danou funkcí." : {
       "comment" : "Hint: leaving the check text empty lists every style that has the feature",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3836,6 +3955,17 @@
         }
       }
     },
+    "Proklad" : {
+      "comment" : "Pairing typography control: line height multiplier",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line Height"
+          }
+        }
+      }
+    },
     "Proporcionální číslice" : {
       "comment" : "OpenType feature pnum",
       "localizations" : {
@@ -3843,6 +3973,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proportional figures"
+          }
+        }
+      }
+    },
+    "Prostrkání" : {
+      "comment" : "Pairing typography control: tracking",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking"
           }
         }
       }
@@ -3880,6 +4021,17 @@
         }
       }
     },
+    "Řádky" : {
+      "comment" : "Font library layout: rows",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows"
+          }
+        }
+      }
+    },
     "Řadové znaky" : {
       "comment" : "OpenType feature ordn (ordinals)",
       "localizations" : {
@@ -3913,6 +4065,17 @@
         }
       }
     },
+    "Repozitář na GitHubu" : {
+      "comment" : "About window link to the source repository",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub Repository"
+          }
+        }
+      }
+    },
     "Řetězce skupiny" : {
       "comment" : "VoiceOver label of the text of a sample group",
       "localizations" : {
@@ -3931,6 +4094,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Style"
+          }
+        }
+      }
+    },
+    "Řez %@ je aktivní. Kliknutím ho deaktivujete." : {
+      "comment" : "Tooltip of a style's bolt when on. %@ is the style name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ style is active. Click to deactivate it."
           }
         }
       }
@@ -3993,12 +4167,6 @@
     "Rodiny: %lld · soubory: %lld" : {
       "comment" : "Settings: library contents. First %lld is the number of families, second the number of font files",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rodiny: %1$lld · soubory: %2$lld"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4117,6 +4285,17 @@
         }
       }
     },
+    "Sazba: %@" : {
+      "comment" : "Pairing type controls button. %@ is the name of the text block",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typography: %@"
+          }
+        }
+      }
+    },
     "Saze" : {
       "comment" : "Preset palette name: pure black ink on white",
       "localizations" : {
@@ -4172,6 +4351,17 @@
         }
       }
     },
+    "Šířka sloupce" : {
+      "comment" : "Pairing specimen control: width of the typeset column",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column Width"
+          }
+        }
+      }
+    },
     "Šířka znaku" : {
       "comment" : "Glyph detail metric: advance width",
       "localizations" : {
@@ -4185,6 +4375,17 @@
     },
     "Široké" : {
       "comment" : "High end of the width shape filter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wide"
+          }
+        }
+      }
+    },
+    "Široký" : {
+      "comment" : "Pairing specimen column width: wide",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5162,6 +5363,17 @@
         }
       }
     },
+    "Úzký" : {
+      "comment" : "Pairing specimen column width: narrow",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narrow"
+          }
+        }
+      }
+    },
     "užší" : {
       "comment" : "Filter chip: width range keeps the narrower families",
       "localizations" : {
@@ -5283,6 +5495,17 @@
         }
       }
     },
+    "Velikost písma" : {
+      "comment" : "Pairing typography control: font size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font Size"
+          }
+        }
+      }
+    },
     "Velikost písmen" : {
       "comment" : "Aa menu section: letter case",
       "localizations" : {
@@ -5352,12 +5575,6 @@
     "Verze %@ (%@)" : {
       "comment" : "Settings About: app version. First %@ the version, second %@ the build",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Verze %1$@ (%2$@)"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6187,6 +6404,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Characters: %@"
+          }
+        }
+      }
+    },
+    "Zobrazení rodin" : {
+      "comment" : "Accessibility label of the library layout switcher",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family Layout"
           }
         }
       }

@@ -102,6 +102,11 @@ struct SpecimenPalette: Identifiable, Equatable {
     let paper: PaletteColor
     var id: String { name }
 
+    static func preview(ink: String, paper: String) -> Self {
+        let preset = presets[0]
+        return Self(name: preset.name, ink: PaletteColor(hex: ink) ?? preset.ink, paper: PaletteColor(hex: paper) ?? preset.paper)
+    }
+
     /// Twenty pairs in five groups. Every pair outside the stress tests reaches AAA (7 : 1) for body text;
     /// the stress tests sit below it on purpose, to show where thin strokes give way.
     static let groups: [(title: String, palettes: [SpecimenPalette])] = [
@@ -158,6 +163,8 @@ struct SpecimenPalette: Identifiable, Equatable {
 /// A dragged font card or comparison card. `others` carries the rest of a multiple selection,
 /// so one drag can tag, group or compare several families at once.
 struct ComparisonDrag: Codable, Transferable {
+    static let contentType = UTType(exportedAs: "org.glyfontix.comparison-face")
+
     let entryID: String
     var candidateID: UUID? = nil
     var axes: AxisValues = [:]
@@ -167,7 +174,63 @@ struct ComparisonDrag: Codable, Transferable {
     var entryIDs: [String] { [entryID] + (others ?? []) }
 
     static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: UTType(exportedAs: "org.glyfontix.comparison-face"))
+        CodableRepresentation(contentType: contentType)
+    }
+}
+
+extension View {
+    /// Accepts an in-window font-card drag or a SwiftUI Transferable source.
+    func onComparisonDrop(isTargeted: Binding<Bool>? = nil, receive: @escaping ([ComparisonDrag]) -> Bool) -> some View {
+        background { FamilyDropSurface(isTargeted: isTargeted, receive: receive) }
+        .onDrop(of: [ComparisonDrag.contentType], isTargeted: isTargeted) { providers in
+            let identifier = ComparisonDrag.contentType.identifier
+            let matching = providers.filter { $0.hasItemConformingToTypeIdentifier(identifier) }
+            guard !matching.isEmpty else { return false }
+            let (stream, continuation) = AsyncStream<(Int, ComparisonDrag?)>.makeStream()
+            for (index, provider) in matching.enumerated() {
+                _ = provider.loadDataRepresentation(forTypeIdentifier: identifier) { data, _ in
+                    continuation.yield((index, data.flatMap { try? JSONDecoder().decode(ComparisonDrag.self, from: $0) }))
+                }
+            }
+            let count = matching.count
+            Task { @MainActor in
+                var ordered = [Int: ComparisonDrag]()
+                for await (index, item) in stream.prefix(count) { ordered[index] = item }
+                continuation.finish()
+                let items = (0..<count).compactMap { ordered[$0] }
+                if !items.isEmpty { _ = receive(items) }
+            }
+            return true
+        }
+    }
+}
+
+struct FamilyDropSurface: NSViewRepresentable {
+    let isTargeted: Binding<Bool>?
+    let receive: ([ComparisonDrag]) -> Bool
+
+    func makeNSView(context: Context) -> Target { Target() }
+
+    func updateNSView(_ view: Target, context: Context) {
+        view.receive = receive
+        view.highlight = { isTargeted?.wrappedValue = $0 }
+    }
+
+    final class Target: NSView {
+        var highlight: ((Bool) -> Void)?
+        var receive: (([ComparisonDrag]) -> Bool)?
+        var area: CGFloat { bounds.width * bounds.height }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        func contains(_ point: NSPoint, in window: NSWindow?) -> Bool {
+            self.window === window && !isHiddenOrHasHiddenAncestor && visibleRect.contains(convert(point, from: nil))
+        }
+
+        static func all(in view: NSView) -> [Target] {
+            if let target = view as? Target { return [target] }
+            return view.subviews.flatMap { all(in: $0) }
+        }
     }
 }
 

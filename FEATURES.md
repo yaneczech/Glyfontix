@@ -14,7 +14,8 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 
 ## Activation
 
-- **Activation bolt** before every family name: filled sun yellow when the family is active in macOS, half-filled when only some of its styles are, a grey outline when it is not. Click to switch the whole family, even while a search shows only some of its styles.
+- **Activation bolt** before every family name: filled sun yellow when the family is active in macOS, half-filled when only some of its styles are, a grey outline when it is not. Click to switch the whole family, even while a search shows only some of its styles; a half-filled bolt completes the family.
+- **Single styles:** in the Styles tab of an open card or the family detail, each style has its own bolt (an inactive one appears on hover or on the current style) and a context menu: Activate This Style, Deactivate This Style, Activate Only This Style (switches the family's other styles off). Styles that share one file, as in a variable font or a collection, switch together, and the tooltip says so. When filters show only some styles, the card's context menu offers Activate Shown Styles as an explicit choice.
 - Activation is all or nothing: if one file fails, the files switched on before it are released again.
 - Three activation scopes: while Glyfontix runs, until logout, or permanently.
 - Restore the fonts that were active when Glyfontix last ran (also after a logout or restart). The restore goes family by family: a family that fails stays remembered for the next launch and does not keep the others off.
@@ -41,6 +42,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - **Shape filter:** range sliders for weight, width, x-height and contrast in Filters, measured on each family's regular style. The sliders span the fonts of the current source (3rd to 97th percentile; a thumb at an end leaves that side open); a source of fewer than 24 families uses a reference range of text faces instead. Width is measured per em, not against the x-height. Families without Latin letters are left out only while an axis they cannot be measured on narrows. With any filter on, the header shows how many families passed ("16 of 329 families"). Each narrowed axis shows as a chip and can be saved in a smart set.
 - **Similar fonts:** the scan button on a card (or S) lists the 40 families that look most like it, closest first, from the same source (library or active in macOS). The measure combines letter construction (serifs, contrast, spacing, slant), x-height, width per em, darkness and group; families without Latin letters are compared only by group and script. The weights were tuned on 67 known look-alike pairs (Helvetica–Arial, Verdana–Tahoma, Bodoni–Didot, Garamond–Sabon, Charter–PT Serif…), keeping only changes that helped on every half of five random splits. Profiles also read letter shapes from the outlines (x-height, cap height, ascenders, descenders, roundness of o, aperture of c and e, single- or double-storey a and g); the storeys of a and g and the descender depth take part in the distance, the rest is stored for later use. Each family is measured in its upright, normal-width book style, including families the classifier grouped by name alone. Measured profiles are kept on disk (`shape-profiles-v3.plist` in Application Support) and measured again only when a family's files change. Only faces of the same script are offered: Latin for Latin, Arabic for Arabic, emoji for emoji; symbol fonts are never offered. When the user set a family's group by hand, families of that group come first. A breadcrumb (⌘[) leads back.
 - **Multiple selection:** ⌘-click and ⇧-click, then drag the selection to tags, groups or comparison.
+- **Double-click** a card to open or close it: a row unrolls its blind, a grid card opens its family detail. The family detail is a flat column beside the grid, a third of the workspace or half once it holds four columns of cards, and follows the selected card.
 
 ## Foundries
 
@@ -80,6 +82,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
   - Reorder by grip or arrows; remove single cards.
 - Shared comparison text; the shelf height can be dragged, double-clicked to reset, or adjusted with VoiceOver.
 - Variable axes per comparison card.
+- Drag cards, a multiple selection or specimen styles onto the shelf, onto a comparison card (to insert before it) or onto the Comparison button; drag a card's grip to reorder. A style already on the shelf with the same axes is not added twice.
 - **Palette and contrast panel:**
   - 20 ink/paper presets in five groups:
     - Paper & Print: Paper, Newsprint, Kraft, Ruby;
@@ -134,7 +137,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). This list was compiled
 - ⌘− / ⌘=: preview size in 8 pt steps.
 - ⇧⌘N: negative for all cards. ⇧⌘P: show or hide the comparison shelf.
 - In the font list:
-  - a system focus ring marks the card the keyboard is on, apart from the coral selection;
+  - once the keyboard moves through the cards, a dashed coral ring marks its place apart from the solid selection; a click shows no focus ring;
   - ↑ / ↓ select a card; ⇧↑ / ⇧↓ extend the selection; ⌘A selects every card shown;
   - ← / → change its style;
   - Space expands or collapses the selected cards;

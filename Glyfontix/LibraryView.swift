@@ -18,12 +18,17 @@ struct LibraryView: View {
     }
 
     private enum Panel {
-        case filters, tags(String), issues([ImportIssue]), palette, axes(UUID)
+        case filters, tags(String), issues([ImportIssue]), palette, axes(UUID), family(String)
+
+        var familyName: String? {
+            if case .family(let name) = self { return name }
+            return nil
+        }
 
         var title: String {
             switch self {
             case .filters: String(localized: "Filtry", comment: "Title of the filters panel and the toolbar button that opens it")
-            case .tags(let name): name
+            case .tags(let name), .family(let name): name
             case .issues: String(localized: "Potíže při importu", comment: "Title of the panel listing files that could not be imported")
             case .palette: String(localized: "Paleta a kontrast", comment: "Button opening ink/paper colour and contrast settings")
             case .axes: String(localized: "Osy písma", comment: "Panel title: variable-font axes")
@@ -36,8 +41,22 @@ struct LibraryView: View {
             case .tags: String(localized: "Tagy", comment: "Small uppercase label: tags")
             case .issues: String(localized: "Import", comment: "Small uppercase label above the import problems panel title")
             case .palette, .axes: String(localized: "Porovnání", comment: "Title of the comparison shelf where pinned font styles are shown side by side")
+            case .family: String(localized: "Detail rodiny", comment: "Heading above the family name in the grid inspector")
             }
         }
+    }
+
+    private enum FamilyLayout: String, CaseIterable {
+        case rows, cards
+
+        var title: String {
+            switch self {
+            case .rows: String(localized: "Řádky", comment: "Font library layout: rows")
+            case .cards: String(localized: "Karty", comment: "Font library layout: grid of cards")
+            }
+        }
+
+        var icon: String { self == .rows ? "list.bullet" : "square.grid.2x2" }
     }
 
     let model: LibraryModel
@@ -52,6 +71,11 @@ struct LibraryView: View {
     @State private var allNegative = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expandedFamilies: Set<String> = []
+    @AppStorage("FamilyLayout") private var familyLayout = FamilyLayout.rows
+    @State private var familyGridWidth: CGFloat = 0
+    /// The width of the list and the family detail together.
+    @State private var workspaceWidth: CGFloat = 0
+    @State private var familyInspectorTab = CardTab.styles
     @State private var typeSettings: [String: TypeSettings] = [:]
     @State private var headerHeight: CGFloat = 150
     @State private var nameQuery = ""
@@ -74,6 +98,13 @@ struct LibraryView: View {
     @State private var smartSet: SmartSet.ID?
     @State private var naming: SetNaming?
     private let sets = SmartSets.shared
+    private let projects = ProjectFontFolders.shared
+    @State private var projectID: UUID?
+    @State private var projectNaming: ProjectFontFolder?
+
+    private var activeProject: ProjectFontFolder? {
+        projects.all.first { $0.id == projectID }
+    }
 
     private enum SetNaming: Identifiable {
         case new(SmartSet), rename(SmartSet)
@@ -109,6 +140,10 @@ struct LibraryView: View {
         Binding(get: { pairingAnchorName.isEmpty ? nil : pairingAnchorName }, set: { pairingAnchorName = $0 ?? "" })
     }
     @FocusState private var listFocused: Bool
+    /// The focus ring shows only once the keyboard moves through the cards; a click selects without it.
+    @State private var keyboardDriven = false
+    /// The card the open detail moved to on the first click of a double click, which must not close it again.
+    @State private var panelFollowedClick: String?
     @FocusState private var searchFocused: Bool
     /// Where a ⇧↑ / ⇧↓ run began; a plain move or click starts afresh.
     @State private var extendOrigin: String?
@@ -132,6 +167,7 @@ struct LibraryView: View {
     private var shownSet: SmartSet? { activeSet.flatMap { $0.sameRules(as: currentRules) ? $0 : nil } }
 
     private func open(_ set: SmartSet) {
+        projectID = nil
         specimen = nil
         if set.system != showsSystem { selection = []; selectionAnchor = nil }
         showsSystem = set.system
@@ -170,7 +206,20 @@ struct LibraryView: View {
     /// The stored preview size, kept finite and within the slider's range.
     private var size: Double { previewSize.isFinite ? min(160, max(24, previewSize)) : 72 }
 
-    private var currentFamilies: [LibraryFamily] { showsSystem ? model.systemFamilies : model.families }
+    private var currentFamilies: [LibraryFamily] {
+        if let project = activeProject { return model.projectFamilies(project) }
+        return showsSystem ? model.systemFamilies : model.families
+    }
+    private var gridColumnCount: Int { Self.columns(in: familyGridWidth) }
+
+    private static func columns(in width: CGFloat) -> Int { max(1, Int((width - 48 + 12) / (252 + 12))) }
+
+    /// The family detail takes a third of the workspace, or half once the workspace alone holds four columns
+    /// of cards, so the detail has room for its type and the grid keeps at least two columns.
+    private var familyPanelWidth: CGFloat {
+        let share: CGFloat = Self.columns(in: workspaceWidth) >= 4 ? 1 / 2 : 1 / 3
+        return max(LibraryTheme.inspectorWidth, (workspaceWidth * share).rounded())
+    }
     private var ink: Color { LibraryTheme.ink(colorScheme) }
     private var secondary: Color { LibraryTheme.secondary(colorScheme) }
     private var accent: Color { LibraryTheme.accent(colorScheme) }
@@ -199,8 +248,12 @@ struct LibraryView: View {
             }))
         .foregroundStyle(ink)
         .tint(accent)
+        .environment(\.styleActivation, StyleActivation(
+            state: { model.styleActivation(of: $0) },
+            set: { entry, active in Task { await model.setActive(styles: [entry], active) } },
+            only: { entry in Task { await model.activateOnly(entry) } }))
         .overlay(alignment: .trailing) {
-            if let panel {
+            if let panel, panel.familyName == nil {
                 inspector(panel).transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
@@ -234,6 +287,10 @@ struct LibraryView: View {
         }
         // Any other way of choosing what to list leaves the look-alikes.
         .onChange(of: showsSystem) { similarTo = nil }
+        .onChange(of: familyLayout) { if panel?.familyName != nil { panel = nil } }
+        .onChange(of: request.revision) {
+            if let name = panel?.familyName, !currentFamilies.contains(where: { $0.name == name }) { panel = nil }
+        }
         .onChange(of: tag) { similarTo = nil }
         .onChange(of: smartSet) { similarTo = nil }
         .onChange(of: categories) { similarTo = nil }
@@ -261,8 +318,27 @@ struct LibraryView: View {
             get: { model.activationError != nil },
             set: { if !$0 { model.activationError = nil } }
         )) {
+            Button(String(localized: "Zobrazit duplicity a konflikty")) {
+                model.activationError = nil
+                model.showsFontConflicts = true
+            }
             Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { model.activationError = nil }
         } message: { Text(model.activationError ?? "") }
+        .sheet(isPresented: Binding(get: { model.showsFontConflicts }, set: { model.showsFontConflicts = $0 })) { FontConflictSheet(model: model) }
+        .sheet(item: $projectNaming) { folder in
+            let existing = projects.all.contains { $0.id == folder.id }
+            SmartSetNameSheet(title: existing ? String(localized: "Přejmenovat zakázku") : String(localized: "Uložit výběr pro zakázku"),
+                              confirm: String(localized: "Uložit", comment: "Confirm button that saves a new smart set"),
+                              name: folder.name, project: true) { name in
+                if let name {
+                    var updated = folder
+                    updated.name = name
+                    projects.save(updated)
+                    if !existing { openProject(updated) }
+                }
+                projectNaming = nil
+            }
+        }
         .sheet(item: $naming) { naming in
             switch naming {
             case .new(let set):
@@ -303,7 +379,7 @@ struct LibraryView: View {
             VStack(spacing: 0) {
                 SourceBlock(icon: "library", title: String(localized: "Knihovna", comment: "Source in the sidebar and page title: the Glyfontix font library"), count: model.families.count,
                             fill: !showsSystem ? LibraryTheme.sun : LibraryTheme.card(colorScheme).opacity(0.6),
-                            selected: !showsSystem) { select(system: false, tag: nil) }
+                            selected: !showsSystem && projectID == nil) { select(system: false, tag: nil) }
                 SourceBlock(icon: "monitor", title: String(localized: "Aktivní v macOS", comment: "Source in the sidebar and page title: fonts currently active in macOS"), count: model.systemRevision > 0 ? model.systemFamilies.count : nil,
                             fill: showsSystem ? LibraryTheme.sun : LibraryTheme.card(colorScheme).opacity(0.6),
                             selected: showsSystem) { select(system: true, tag: nil) }
@@ -313,6 +389,7 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     categoryList
+                    projectList
                     smartSetList
                     if !model.tags.isEmpty {
                         SectionLabel(String(localized: "Tagy", comment: "Small uppercase label: tags")).padding(.horizontal, 6).padding(.top, 26).padding(.bottom, 10)
@@ -387,19 +464,19 @@ struct LibraryView: View {
     }
 
     /// Like a family's bolt: anything not fully on is switched on, a fully active project off.
-    private func switchProject(_ families: [LibraryFamily], _ state: ActivationState, key: String) {
-        Task { await model.setActive(families, state != .on, project: key) }
+    private func switchProject(_ families: [LibraryFamily], _ state: ActivationState, key: String, exact: Bool = false) {
+        Task { await model.setActive(families, state != .on, project: key, exact: exact) }
     }
 
-    @ViewBuilder private func projectMenu(_ families: [LibraryFamily], _ state: ActivationState, key: String) -> some View {
+    @ViewBuilder private func projectMenu(_ families: [LibraryFamily], _ state: ActivationState, key: String, exact: Bool = false) -> some View {
         if state != .on {
             Button(String(localized: "Aktivovat všechna písma (\(families.count))", comment: "Context menu of a smart set or tag: activate all its families. Number of families")) {
-                Task { await model.setActive(families, true, project: key) }
+                Task { await model.setActive(families, true, project: key, exact: exact) }
             }
         }
         if state != .off {
             Button(String(localized: "Deaktivovat všechna písma", comment: "Context menu of a smart set or tag: deactivate all its families")) {
-                Task { await model.setActive(families, false, project: key) }
+                Task { await model.setActive(families, false, project: key, exact: exact) }
             }
         }
         Divider()
@@ -421,6 +498,117 @@ struct LibraryView: View {
         }
     }
 
+    private func openProject(_ project: ProjectFontFolder) {
+        select(system: false, tag: nil)
+        workspace = .fonts
+        projectID = project.id
+        selection = []
+        selectionAnchor = nil
+        nameQuery = ""
+        characterQuery = ""
+        featureTag = ""
+        featureSample = ""
+        featureAny = false
+        language = nil
+        categories = []
+        categoryAnchor = nil
+        foundry = nil
+        shape = ShapeFilter()
+        similarTo = nil
+    }
+
+    private func restrict(_ families: [LibraryFamily], to project: ProjectFontFolder) -> [LibraryFamily] {
+        families.compactMap { family in
+            let entries = family.entries.filter { project.entries.contains($0.id) }
+            return entries.isEmpty ? nil : LibraryFamily(name: family.name, entries: entries)
+        }
+    }
+
+    private func projectSelection(in families: [LibraryFamily], including entry: LibraryFamily.Entry? = nil) -> Set<String> {
+        let names = entry.map { selection.contains($0.face.family) ? selection : [$0.face.family] } ?? selection
+        var entries = Set(families.filter { names.contains($0.name) }.compactMap { family -> String? in
+            let chosen = entry?.face.family == family.name ? entry : currentEntry(of: family)
+            guard let chosen, chosen.file != nil else { return nil }
+            return chosen.id
+        })
+        if let entry, entry.file != nil { entries.insert(entry.id) }
+        return entries
+    }
+
+    private var projectList: some View {
+        let picked = projectSelection(in: filteredFamilies ?? [])
+        return VStack(spacing: 1) {
+            HStack {
+                SectionLabel(String(localized: "Zakázky"))
+                Spacer()
+                Menu {
+                    Button(String(localized: "Nová složka zakázky…")) {
+                        projectNaming = ProjectFontFolder(name: "", entries: [])
+                    }
+                    Button(String(localized: "Uložit výběr pro zakázku…")) {
+                        projectNaming = ProjectFontFolder(name: "", entries: picked)
+                    }
+                    .disabled(picked.isEmpty)
+                    Button(String(localized: "Uložit řezy z Porovnání…")) {
+                        let libraryEntries = board.candidates.filter { $0.entry.file != nil }.map { $0.entry.id }
+                        projectNaming = ProjectFontFolder(name: "", entries: Set(libraryEntries))
+                    }
+                    .disabled(!board.candidates.contains { $0.entry.file != nil })
+                } label: {
+                    Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel(String(localized: "Přidat zakázku"))
+            }
+            .padding(.horizontal, 6).padding(.bottom, 6)
+            ForEach(projects.all) { project in
+                projectFolderRow(project)
+            }
+        }
+        .padding(.top, 26)
+    }
+
+    private func projectFolderRow(_ project: ProjectFontFolder) -> some View {
+        let families = model.projectFamilies(project)
+        let state = model.activation(of: families, exact: true)
+        let key = "project:\(project.id)"
+        return CategoryRow(title: project.name, count: project.entries.count, selected: projectID == project.id, leadingInset: 22) {
+            openProject(project)
+        }
+        .overlay(alignment: .leading) {
+            if let state {
+                ActivationBolt(kind: .library(state), busy: model.activatingProjects.contains(key), project: true) {
+                    switchProject(families, state, key: key, exact: true)
+                }
+                .padding(.leading, 1)
+            } else {
+                Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(.secondary)
+                    .padding(.leading, 5).allowsHitTesting(false)
+            }
+        }
+        .modifier(DropTarget(shape: RoundedRectangle(cornerRadius: 9, style: .continuous)) { items in
+            let ids = Set(items.flatMap(\.entryIDs).filter { model.lookup(entryID: $0)?.entry.file != nil })
+            guard !ids.isEmpty else { return false }
+            projects.add(ids, to: project.id)
+            return true
+        })
+        .contextMenu {
+            if let state { projectMenu(families, state, key: key, exact: true) }
+            Button(String(localized: "Přejmenovat zakázku…")) { projectNaming = project }
+            let missing = project.entries.subtracting(families.flatMap { $0.entries.map(\.id) })
+            if !missing.isEmpty {
+                Button(String(localized: "Odebrat nedostupné řezy")) { projects.remove(missing, from: project.id) }
+            }
+            Button(String(localized: "Smazat složku zakázky"), role: .destructive) {
+                guard Confirm.destructive(String(localized: "Smazat složku \(project.name)?"),
+                                          message: String(localized: "Smaže se uložený výběr. Písma zůstanou v knihovně."),
+                                          action: String(localized: "Smazat", comment: "Confirms deleting a smart set")) else { return }
+                if projectID == project.id { select(system: false, tag: nil) }
+                projects.delete(project.id)
+            }
+        }
+    }
+
     /// Saved searches. Each opens with its filters, so it always shows what matches now.
     @ViewBuilder private var smartSetList: some View {
         if !sets.all.isEmpty || !currentFamilies.isEmpty {
@@ -435,7 +623,7 @@ struct LibraryView: View {
             VStack(spacing: 1) {
                 ForEach(sets.all) { set in
                     let project = projectFamilies(of: set)
-                    let state = project.flatMap(model.activation(of:))
+                    let state = project.flatMap { model.activation(of: $0) }
                     CategoryRow(title: set.name, count: count(of: set), selected: smartSet == set.id, leadingInset: state == nil ? 0 : 22) { open(set) }
                         .overlay(alignment: .leading) {
                             if let project, let state {
@@ -474,6 +662,7 @@ struct LibraryView: View {
     }
 
     private func select(system: Bool, tag: String?) {
+        projectID = nil
         specimen = nil
         if system != showsSystem { selection = []; selectionAnchor = nil; categories = []; categoryAnchor = nil; foundry = nil }
         smartSet = nil
@@ -510,18 +699,26 @@ struct LibraryView: View {
                                workspace: $workspace) { foundry = $0; selection = []; selectionAnchor = nil }
             } else {
                 // The header floats over the list, so cards scroll underneath its satin glass.
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .safeAreaPadding(.top, headerHeight)
-                    .overlay(alignment: .top) {
-                        header.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                HStack(spacing: 0) {
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .safeAreaPadding(.top, headerHeight)
+                    if let panel, panel.familyName != nil {
+                        inspector(panel)
                     }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }
+                .overlay(alignment: .top) {
+                    header.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                }
             }
         }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onChange(of: workspace) { _, now in
+                if now == .foundries { projectID = nil }
                 similarTo = nil
                 specimen = nil
+                if panel?.familyName != nil { panel = nil }
                 // The pairing starts from the selected card, if there is one.
                 if now == .pairing, let first = currentFamilies.first(where: { selection.contains($0.name) }) { pairingAnchorName = first.name }
             }
@@ -560,6 +757,7 @@ struct LibraryView: View {
 
     /// What the list shows apart from look-alikes, and where their breadcrumb leads back to.
     private var sourceTitle: String {
+        if let project = activeProject { return project.name }
         if let openFoundry { return FoundryBrowser.title(openFoundry) }
         if let shownSet { return shownSet.name }
         if showsSystem { return String(localized: "Aktivní v macOS", comment: "Source in the sidebar and page title: fonts currently active in macOS") }
@@ -575,6 +773,11 @@ struct LibraryView: View {
         if narrowed, let shown = filteredFamilies?.count {
             return total == 1 ? String(localized: "\(shown) z 1 rodiny", comment: "Page header: families shown out of the only one in the source")
                               : String(localized: "\(shown) z \(total) rodin", comment: "Page header: families that pass the filters out of all in the source. First %lld is shown, second the total")
+        }
+        if let project = activeProject {
+            let present = currentFamilies.reduce(0) { $0 + $1.entries.count }
+            let missing = project.entries.count - present
+            return missing == 0 ? Plural.styles(present) : String(localized: "\(present) dostupných · \(missing) chybí")
         }
         if openFoundry != nil { return Plural.families(total) }
         if showsSystem {
@@ -594,8 +797,9 @@ struct LibraryView: View {
         guard let glyphs = current.glyphs else { return nil }
         if !glyphs.isEmpty, advancedResult?.request != current { return nil }
         let matched = glyphs.isEmpty ? nil : advancedResult?.ids
-        return model.families(matching: current.name, tag: current.tag, categories: categories, foundry: workspace == .foundries ? foundry : nil,
-                              glyphMatches: matched, shape: shape, system: current.system)
+        let matches = model.families(matching: current.name, tag: current.tag, categories: categories, foundry: workspace == .foundries ? foundry : nil,
+                                     glyphMatches: matched, shape: shape, system: current.system)
+        return activeProject.map { restrict(matches, to: $0) } ?? matches
     }
 
     private var titleText: some View {
@@ -623,15 +827,19 @@ struct LibraryView: View {
             }
             // Title and counts share one baseline, the counts a step smaller and quieter.
             // In a narrow window the counts drop to a second line instead of being cut.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    titleText
-                    countsText
+            HStack(spacing: 16) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        titleText
+                        countsText
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        titleText
+                        countsText
+                    }
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    titleText
-                    countsText
-                }
+                Spacer(minLength: 0)
+                familyLayoutPicker
             }
             if !currentFamilies.isEmpty {
                 toolbar
@@ -653,6 +861,31 @@ struct LibraryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Satin glass: cards scrolling underneath show through softly blurred.
         .background { FrostedSurface(opacity: 0.38) }
+    }
+
+    private var familyLayoutPicker: some View {
+        HStack(spacing: 2) {
+            ForEach(FamilyLayout.allCases, id: \.self) { layout in
+                let selected = familyLayout == layout
+                Button { familyLayout = layout } label: {
+                    Image(systemName: layout.icon)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(selected ? ink : secondary)
+                        .frame(width: 30, height: 26)
+                        .background(selected ? ink.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(layout.title)
+                .accessibilityLabel(layout.title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 8))
+        .fixedSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Zobrazení rodin", comment: "Accessibility label of the library layout switcher"))
     }
 
     private var toolbar: some View {
@@ -913,7 +1146,9 @@ struct LibraryView: View {
             FamilySpecimen(family: specimen.family, selectedID: specimen.entryID, axes: specimen.axes,
                            text: previewText.isEmpty ? SampleText.forInterfaceLanguage.text : String(previewText.prefix(300)),
                            onBack: { self.specimen = nil }, onPin: { entry, axes in
-                               board.add(entry, axes: axes)
+                               if !board.candidates.contains(where: { $0.entry.id == entry.id && $0.axes == axes }) {
+                                   board.add(entry, axes: axes)
+                               }
                                showsComparison = true
                            })
                 .id(specimen.entryID)
@@ -923,6 +1158,9 @@ struct LibraryView: View {
             notice(String(localized: "Žádná dostupná písma", comment: "Empty state when macOS reports no fonts"), icon: "type")
         } else if !showsSystem, let message = model.libraryError {
             notice(String(localized: "Knihovnu nelze otevřít", comment: "Error state when the library folder cannot be read"), subtitle: message, icon: "triangle-alert")
+        } else if activeProject != nil && currentFamilies.isEmpty {
+            notice(String(localized: "V zakázce nejsou dostupné řezy"),
+                   subtitle: String(localized: "Přetáhněte řezy z knihovny na název zakázky v postranním panelu."), icon: "folder")
         } else if currentFamilies.isEmpty {
             if model.busy && !model.importing {
                 ProgressView(String(localized: "Načítám knihovnu…", comment: "Progress while the library loads")).controlSize(.small)
@@ -967,109 +1205,160 @@ struct LibraryView: View {
         }
     }
 
-    @ViewBuilder private func familyList(_ families: [LibraryFamily], current: SearchRequest) -> some View {
-                let sample = String(previewText.prefix(300))
-                // Detected once per change of the text, not per card; a language picked by hand wins.
-                let sampleLanguage = previewLanguage.isEmpty ? TextLanguage.detect(sample) : previewLanguage
-                let featureText = current.glyphs?.sample ?? ""
-                let featureLanguage = TextLanguage.detect(featureText)
-                ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(families) { family in
-                            let key = selectionKey(for: family.name)
-                            let negative = allNegative != negativeFamilies.contains(key)
-                            LibraryFamilyRow(family: family, text: sample, language: sampleLanguage,
-                                             feature: current.glyphs?.feature, featureText: featureText,
-                                             featureLanguage: featureLanguage,
-                                             tags: showsSystem ? [] : model.tagsByFamily[family.name, default: []],
-                                             selectedID: Binding(get: { selectedFaces[key] ?? family.entries.first?.id ?? "" },
-                                                                 set: { selectedFaces[key] = $0 }),
-                                             negative: Binding(get: { negative }, set: { if $0 != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }),
-                                             active: showsSystem ? nil : model.activation(of: family),
-                                             activating: model.activating.contains(family.name),
-                                             setActive: { value in Task { await model.setActive(family, value) } },
-                                             showTags: { panel = .tags(family.name) },
-                                             category: model.category(of: family.name),
-                                             categorySetByHand: model.isCategorySetByHand(family.name),
-                                             categoryLearnedFrom: model.learnedFrom[family.name],
-                                             setCategory: { value in Task { await model.setCategory(value, for: family.name) } },
-                                             size: size,
-                                             selected: selection.contains(family.name),
-                                             compare: { compare([family]) },
-                                             findSimilar: { findSimilar(family.name) },
-                                             openSpecimen: { openSpecimen(for: family) },
-                                             revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
-                                             expanded: Binding(get: { expandedFamilies.contains(key) },
-                                                               set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }),
-                                             settings: Binding(get: { typeSettings[key] ?? TypeSettings() },
-                                                               set: { typeSettings[key] = $0.isDefault ? nil : $0 }))
-                                .id(family.name)
-                                // The keyboard's place, apart from the coral selection: a system focus ring just outside the card.
-                                .overlay {
-                                    if listFocused && selectionAnchor == family.name {
-                                        RoundedRectangle(cornerRadius: LibraryTheme.cardRadius + 4, style: .continuous)
-                                            .strokeBorder(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 3)
-                                            .padding(-5)
-                                            .allowsHitTesting(false)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                                .onTapGesture { click(family, in: families) }
-                                .draggable(dragPayload(for: family, in: families)) { dragPreview(for: family) }
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 16)
+    private func familyList(_ families: [LibraryFamily], current: SearchRequest) -> some View {
+        let sample = String(previewText.prefix(300))
+        // Detected once per change of the text, not per card; a language picked by hand wins.
+        let sampleLanguage = previewLanguage.isEmpty ? TextLanguage.detect(sample) : previewLanguage
+        let featureText = current.glyphs?.sample ?? ""
+        let featureLanguage = TextLanguage.detect(featureText)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                let cards = ForEach(families) { family in
+                    let key = selectionKey(for: family.name)
+                    let negative = allNegative != negativeFamilies.contains(key)
+                    LibraryFamilyRow(family: family, text: sample, language: sampleLanguage,
+                                     feature: current.glyphs?.feature, featureText: featureText,
+                                     featureLanguage: featureLanguage,
+                                     tags: showsSystem ? [] : model.tagsByFamily[family.name, default: []],
+                                     selectedID: faceSelection(for: family),
+                                     negative: Binding(get: { negative }, set: { if $0 != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }),
+                                     active: showsSystem ? nil : (activeProject == nil ? model.activation(of: family) : model.activation(of: [family], exact: true)),
+                                     activating: model.activating.contains(family.name),
+                                     setActive: { value in
+                                         Task {
+                                             if projectID == nil { await model.setActive(family, value) }
+                                             else { await model.setActive(styles: family.entries, value) }
+                                         }
+                                     },
+                                     showTags: { panel = .tags(family.name) },
+                                     category: model.category(of: family.name),
+                                     categorySetByHand: model.isCategorySetByHand(family.name),
+                                     categoryLearnedFrom: model.learnedFrom[family.name],
+                                     setCategory: { value in Task { await model.setCategory(value, for: family.name) } },
+                                     size: size,
+                                     selected: selection.contains(family.name) || panel?.familyName == family.name,
+                                     keyboardFocused: listFocused && keyboardDriven && selectionAnchor == family.name,
+                                     compare: { compare([family]) },
+                                     findSimilar: { findSimilar(family.name) },
+                                     activateShown: !showsSystem && model.showsPart(of: family)
+                                         ? { Task { await model.setActive(styles: family.entries, true) } } : nil,
+                                     projectMenu: { entry in
+                                         let ids = projectSelection(in: families, including: entry)
+                                         return ProjectFontMenu(folders: projects.all, entry: entry, currentFolder: projectID,
+                                                                add: { projects.add(ids, to: $0) },
+                                                                save: { projectNaming = ProjectFontFolder(name: "", entries: ids) },
+                                                                remove: { if let projectID { projects.remove(ids, from: projectID) } })
+                                     },
+                                     openSpecimen: { openSpecimen(for: family) },
+                                     dragItem: { dragPayload(for: family, in: families) },
+                                     dragTitle: { dragTitle(for: family) },
+                                     select: { click(family, in: families) },
+                                     toggleInspector: familyLayout == .cards ? { toggleFamilyInspector(family.name) } : nil,
+                                     inspectorOpen: panel?.familyName == family.name,
+                                     revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
+                                     expanded: Binding(get: { expandedFamilies.contains(key) },
+                                                       set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }),
+                                     settings: typeSettingsBinding(for: key))
+                        .id(family.name)
                 }
-                // Keyboard: ↑ ↓ move between cards, ← → change the style, N negative, P compare, Esc clears.
-                // Keyboard: ⇧↑ ⇧↓ extend the selection, ⌘A selects every card shown.
-                .focusable()
-                .focusEffectDisabled()
-                .focused($listFocused)
-                .onCommand(#selector(NSText.selectAll(_:))) {
-                    selection = Set(families.map(\.name))
-                    if selectionAnchor == nil { selectionAnchor = families.first?.name }
-                }
-                // A new list of look-alikes starts at its top, with the chosen family.
-                .id(similarTo ?? "")
-                .onKeyPress(keys: [.upArrow]) { press in moveSelection(by: -1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
-                .onKeyPress(keys: [.downArrow]) { press in moveSelection(by: 1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
-                .onKeyPress(.leftArrow) { changeStyle(by: -1, in: families) }
-                .onKeyPress(.rightArrow) { changeStyle(by: 1, in: families) }
-                .onKeyPress(.return) {
-                    guard let family = families.first(where: { $0.name == selectionAnchor }) else { return .ignored }
-                    openSpecimen(for: family)
-                    return .handled
-                }
-                .onKeyPress(.space) {
-                    // Space opens or closes every selected family's styles, like Quick Look.
-                    let keys = families.filter { selection.contains($0.name) }.map { selectionKey(for: $0.name) }
-                    guard !keys.isEmpty else { return .ignored }
-                    let open = keys.contains { !expandedFamilies.contains($0) }
-                    for key in keys { if open { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }
-                    return .handled
-                }
-                .onKeyPress(characters: CharacterSet(charactersIn: "nNpPsS")) { press in
-                    let chosen = families.filter { selection.contains($0.name) }
-                    guard !chosen.isEmpty else { return .ignored }
-                    if press.characters.lowercased() == "s" {
-                        findSimilar(chosen.first { $0.name == selectionAnchor }?.name ?? chosen[0].name)
-                    } else if press.characters.lowercased() == "n" {
-                        let keys = chosen.map { selectionKey(for: $0.name) }
-                        let turnOn = keys.contains { allNegative == negativeFamilies.contains($0) }
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            for key in keys { if turnOn != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }
+                Group {
+                    if familyLayout == .cards {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: gridColumnCount), spacing: 12) {
+                            cards
                         }
                     } else {
-                        compare(chosen)
+                        LazyVStack(spacing: 8) { cards }
                     }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { familyGridWidth = $0 }
+            .task(id: panel?.familyName) {
+                guard let name = panel?.familyName, families.contains(where: { $0.name == name }) else { return }
+                // Reflow the grid at the new column count before locating the card in the scroll view.
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                proxy.scrollTo(name, anchor: .center)
+            }
+            .onChange(of: gridColumnCount) {
+                if let name = panel?.familyName { proxy.scrollTo(name, anchor: .center) }
+            }
+            // Keyboard: ↑ ↓ move between cards, ← → change the style, N negative, P compare, Esc clears.
+            // Keyboard: ⇧↑ ⇧↓ extend the selection, ⌘A selects every card shown.
+            .focusable()
+            .focusEffectDisabled()
+            .focused($listFocused)
+            .onCommand(#selector(NSText.selectAll(_:))) {
+                selection = Set(families.map(\.name))
+                if selectionAnchor == nil { selectionAnchor = families.first?.name }
+            }
+            // A new list of look-alikes starts at its top, with the chosen family.
+            .id(similarTo ?? "")
+            .onKeyPress(keys: [.upArrow]) { press in moveSelection(by: familyLayout == .cards ? -gridColumnCount : -1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
+            .onKeyPress(keys: [.downArrow]) { press in moveSelection(by: familyLayout == .cards ? gridColumnCount : 1, extend: press.modifiers.contains(.shift), in: families, proxy: proxy) }
+            .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
+                let step = press.key == .leftArrow ? -1 : 1
+                return familyLayout == .cards
+                    ? moveSelection(by: step, extend: press.modifiers.contains(.shift), in: families, proxy: proxy)
+                    : changeStyle(by: step, in: families)
+            }
+            .onKeyPress(.return) {
+                guard let family = families.first(where: { $0.name == selectionAnchor }) else { return .ignored }
+                openSpecimen(for: family)
+                return .handled
+            }
+            .onKeyPress(.space) {
+                if familyLayout == .cards {
+                    guard let name = selectionAnchor, families.contains(where: { $0.name == name }) else { return .ignored }
+                    toggleFamilyInspector(name)
                     return .handled
                 }
+                // Space opens or closes every selected family's styles, like Quick Look.
+                let keys = families.filter { selection.contains($0.name) }.map { selectionKey(for: $0.name) }
+                guard !keys.isEmpty else { return .ignored }
+                let open = keys.contains { !expandedFamilies.contains($0) }
+                for key in keys { if open { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }
+                return .handled
+            }
+            .onKeyPress(characters: CharacterSet(charactersIn: "nNpPsS")) { press in
+                let chosen = families.filter { selection.contains($0.name) }
+                guard !chosen.isEmpty else { return .ignored }
+                if press.characters.lowercased() == "s" {
+                    findSimilar(chosen.first { $0.name == selectionAnchor }?.name ?? chosen[0].name)
+                } else if press.characters.lowercased() == "n" {
+                    let keys = chosen.map { selectionKey(for: $0.name) }
+                    let turnOn = keys.contains { allNegative == negativeFamilies.contains($0) }
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        for key in keys { if turnOn != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }
+                    }
+                } else {
+                    compare(chosen)
                 }
+                return .handled
+            }
+        }
     }
 
     private func selectionKey(for name: String) -> String { "\(showsSystem)|\(name)" }
+
+    private func faceSelection(for family: LibraryFamily) -> Binding<String> {
+        let key = selectionKey(for: family.name)
+        return Binding(get: { currentEntry(of: family)?.id ?? "" }, set: { selectedFaces[key] = $0 })
+    }
+
+    private func typeSettingsBinding(for key: String) -> Binding<TypeSettings> {
+        Binding(get: { typeSettings[key] ?? TypeSettings() }, set: { typeSettings[key] = $0.isDefault ? nil : $0 })
+    }
+
+    private func toggleFamilyInspector(_ name: String) {
+        if panel?.familyName == name {
+            panel = nil
+        } else {
+            panel = .family(name)
+            familyInspectorTab = .styles
+        }
+    }
 
     /// Lists the families that look most like this one; the search box is cleared, since it would hide them.
     private func findSimilar(_ name: String) {
@@ -1087,6 +1376,7 @@ struct LibraryView: View {
 
     private func openSpecimen(for family: LibraryFamily) {
         guard let entry = currentEntry(of: family) else { return }
+        if panel?.familyName != nil { panel = nil }
         let wholeFamily = currentFamilies.first { $0.name == family.name } ?? family
         specimen = SpecimenSelection(family: wholeFamily, entryID: entry.id,
                                      axes: typeSettings[selectionKey(for: family.name)]?.axes ?? [:])
@@ -1099,6 +1389,20 @@ struct LibraryView: View {
     private func click(_ family: LibraryFamily, in families: [LibraryFamily]) {
         let flags = NSEvent.modifierFlags
         extendOrigin = nil
+        // A double click opens or closes the card: the blind of a row, the detail column of a grid card.
+        // The first click of it has already selected the card; reading the count keeps single clicks instant.
+        if NSApp.currentEvent?.clickCount == 2, flags.isDisjoint(with: [.command, .shift]) {
+            if familyLayout == .cards {
+                if panelFollowedClick != family.name { toggleFamilyInspector(family.name) }
+                panelFollowedClick = nil
+            } else {
+                let key = selectionKey(for: family.name)
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
+                    if expandedFamilies.contains(key) { expandedFamilies.remove(key) } else { expandedFamilies.insert(key) }
+                }
+            }
+            return
+        }
         if flags.contains(.command) {
             if selection.contains(family.name) { selection.remove(family.name) } else { selection.insert(family.name) }
             selectionAnchor = family.name
@@ -1109,7 +1413,15 @@ struct LibraryView: View {
         } else {
             selection = [family.name]
             selectionAnchor = family.name
+            // An open family detail follows the clicked card, so one card is marked, not two.
+            if panel?.familyName != nil, panel?.familyName != family.name {
+                panel = .family(family.name)
+                panelFollowedClick = family.name
+            } else {
+                panelFollowedClick = nil
+            }
         }
+        keyboardDriven = false
         listFocused = true
     }
 
@@ -1128,6 +1440,8 @@ struct LibraryView: View {
             selection = [name]
         }
         selectionAnchor = name
+        keyboardDriven = true
+        if !extend, panel?.familyName != nil, panel?.familyName != name { panel = .family(name) }
         withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(name) }
         return .handled
     }
@@ -1156,16 +1470,9 @@ struct LibraryView: View {
         return ComparisonDrag(entryID: entry, axes: axes, others: entries.map(\.id), otherAxes: settings)
     }
 
-    private func dragPreview(for family: LibraryFamily) -> some View {
+    private func dragTitle(for family: LibraryFamily) -> String {
         let count = selection.contains(family.name) ? max(1, selection.count) : 1
-        return HStack(spacing: 8) {
-            Text(family.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-            if count > 1 { Text(verbatim: "+\(count - 1)").font(.system(size: 12).monospacedDigit()) }
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 34)
-        .foregroundStyle(LibraryTheme.linen)
-        .background(LibraryTheme.carbon, in: Capsule())
+        return count > 1 ? "\(family.name)  +\(count - 1)" : family.name
     }
 
     private func droppedFamilies(_ items: [ComparisonDrag], libraryOnly: Bool) -> [String] {
@@ -1196,9 +1503,7 @@ struct LibraryView: View {
     // MARK: Comparison
 
     private var comparisonPalette: SpecimenPalette {
-        let preset = SpecimenPalette.presets[0]
-        return SpecimenPalette(name: preset.name, ink: PaletteColor(hex: comparisonInk) ?? preset.ink,
-                               paper: PaletteColor(hex: comparisonPaper) ?? preset.paper)
+        SpecimenPalette.preview(ink: comparisonInk, paper: comparisonPaper)
     }
 
     /// The shelf keeps at least 180 pt and leaves room for the header and a card above it.
@@ -1269,7 +1574,13 @@ struct LibraryView: View {
             for entryID in item.entryIDs {
                 guard let found = model.lookup(entryID: entryID) else { continue }
                 let axes = entryID == item.entryID ? item.axes : item.otherAxes?[entryID] ?? [:]
-                board.add(found.entry, axes: axes, before: target)
+                // As with the compare button and P, a style already on the shelf with the same axes is not added
+                // twice; dropped on a card, it moves there instead.
+                if let existing = board.candidates.first(where: { $0.entry.id == entryID && $0.axes == axes }) {
+                    if let target, existing.id != target { board.move(existing.id, onto: target) }
+                } else {
+                    board.add(found.entry, axes: axes, before: target)
+                }
                 changed = true
             }
         }
@@ -1302,7 +1613,33 @@ struct LibraryView: View {
 
     // MARK: Inspector
 
-    private func inspector(_ panel: Panel) -> some View {
+    /// The family detail is a column of the layout, flat beside the list; the filter panel floats over the window.
+    @ViewBuilder private func inspector(_ panel: Panel) -> some View {
+        if panel.familyName != nil {
+            inspectorBody(panel)
+                .frame(width: familyPanelWidth)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .foregroundStyle(ink)
+                .padding(.top, headerHeight)
+                .overlay(alignment: .leading) { Hairline(vertical: true).padding(.top, headerHeight) }
+        } else {
+            inspectorBody(panel)
+                .frame(width: LibraryTheme.inspectorWidth)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .foregroundStyle(ink)
+                .background { FrostedSurface(opacity: 0.3) }
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(.white.opacity(colorScheme == .dark ? 0.08 : 0.6)).allowsHitTesting(false)
+                }
+                .shadow(color: .black.opacity(0.12), radius: 24, y: 10)
+                .padding(.top, 38)
+                .padding([.bottom, .trailing], 12)
+        }
+    }
+
+    private func inspectorBody(_ panel: Panel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -1318,24 +1655,33 @@ struct LibraryView: View {
             .padding(.top, 22)
             .padding(.bottom, 16)
             Hairline()
-            ScrollView {
-                panelContent(panel)
+            if let name = panel.familyName {
+                familyInspector(name)
                     .padding(.horizontal, 22)
-                    .padding(.vertical, 18)
+                    .padding(.top, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .id(name)
+            } else {
+                ScrollView {
+                    panelContent(panel)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 18)
+                }
             }
         }
-        .frame(width: LibraryTheme.inspectorWidth)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .foregroundStyle(ink)
-        .background { FrostedSurface(opacity: 0.3) }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(.white.opacity(colorScheme == .dark ? 0.08 : 0.6)).allowsHitTesting(false)
+    }
+
+    @ViewBuilder private func familyInspector(_ name: String) -> some View {
+        let filtered = similarTo == nil ? filteredFamilies?.first(where: { $0.name == name }) : nil
+        if let family = filtered ?? currentFamilies.first(where: { $0.name == name }), let entry = currentEntry(of: family) {
+            let sample = String(previewText.prefix(300))
+            FamilyCardDetails(family: family, entry: entry, text: sample,
+                              language: previewLanguage.isEmpty ? TextLanguage.detect(sample) : previewLanguage,
+                              color: LibraryTheme.inkColor(colorScheme), size: max(24, min(44, (size * 0.6).rounded())),
+                              secondaryOpacity: LibraryTheme.secondaryOpacity(colorScheme), inInspector: true,
+                              selectedID: faceSelection(for: family), tab: $familyInspectorTab,
+                              settings: typeSettingsBinding(for: selectionKey(for: name)))
         }
-        .shadow(color: .black.opacity(0.12), radius: 24, y: 10)
-        .padding(.top, 38)
-        .padding([.bottom, .trailing], 12)
     }
 
     private func panelContent(_ panel: Panel) -> some View {
@@ -1348,7 +1694,7 @@ struct LibraryView: View {
             case .tags(let name):
                 FamilyTags(name: name, model: model)
             case .palette:
-                ComparisonPaletteEditor(ink: $comparisonInk, paper: $comparisonPaper)
+                SpecimenPaletteEditor(ink: $comparisonInk, paper: $comparisonPaper)
             case .axes(let id):
                 if let candidate = board.candidates.first(where: { $0.id == id }) {
                     SpecimenFaceView(entry: candidate.entry) { source in
@@ -1363,6 +1709,8 @@ struct LibraryView: View {
                     }
                     Hairline()
                 }
+            case .family:
+                EmptyView()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1462,7 +1810,124 @@ private struct SourceBlock: View {
     }
 }
 
-/// Accepts dragged font cards and rings the target while they hover over it.
+/// Tracks an internal drag and places the badge beside the pointer in window coordinates.
+struct FamilyDragSurface: NSViewRepresentable {
+    let item: () -> ComparisonDrag
+    let title: () -> String
+    let select: () -> Void
+
+    func makeNSView(context: Context) -> Surface { Surface() }
+
+    func updateNSView(_ view: Surface, context: Context) {
+        view.item = item
+        view.title = title
+        view.select = select
+    }
+
+    final class Surface: NSView {
+        private final class DragBadge: NSImageView {
+            override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        }
+
+        var item: (() -> ComparisonDrag)?
+        var title: (() -> String)?
+        var select: (() -> Void)?
+        private var start: NSPoint?
+        private var payload: ComparisonDrag?
+        private var badge: NSImageView?
+        private var targets: [FamilyDropSurface.Target] = []
+        private weak var target: FamilyDropSurface.Target?
+        private var escapeMonitor: Any?
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) { start = event.locationInWindow }
+
+        override func mouseDragged(with event: NSEvent) {
+            let point = event.locationInWindow
+            guard let start, let root = window?.contentView else { return }
+            if payload == nil {
+                guard hypot(point.x - start.x, point.y - start.y) >= 4,
+                      let item = item?(), let title = title?() else { return }
+                payload = item
+                let image = Self.badge(title)
+                let badge = DragBadge(image: image)
+                badge.setFrameSize(image.size)
+                self.badge = badge
+                root.addSubview(badge, positioned: .above, relativeTo: nil)
+                targets = FamilyDropSurface.Target.all(in: root)
+                escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                    guard event.keyCode == 53, self?.payload != nil else { return event }
+                    self?.finish()
+                    return nil
+                }
+            }
+            let cursor = root.convert(point, from: nil)
+            if let badge {
+                badge.setFrameOrigin(NSPoint(x: cursor.x + 10, y: cursor.y - badge.frame.height / 2))
+            }
+            updateTarget(at: point)
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            guard start != nil else { return }
+            if let payload {
+                updateTarget(at: event.locationInWindow)
+                let destination = target
+                finish()
+                _ = destination?.receive?([payload])
+            } else {
+                finish()
+                select?()
+            }
+        }
+
+        override func viewWillMove(toWindow newWindow: NSWindow?) {
+            if newWindow == nil { finish() }
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        private func updateTarget(at point: NSPoint) {
+            let next = targets.filter { $0.contains(point, in: window) }.min { $0.area < $1.area }
+            guard next !== target else { return }
+            target?.highlight?(false)
+            target = next
+            next?.highlight?(true)
+        }
+
+        private func finish() {
+            if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+            escapeMonitor = nil
+            target?.highlight?(false)
+            target = nil
+            targets = []
+            badge?.removeFromSuperview()
+            badge = nil
+            payload = nil
+            start = nil
+        }
+
+        private static func badge(_ title: String) -> NSImage {
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            let label = NSAttributedString(string: title, attributes: [
+                .font: NSFont.systemFont(ofSize: 13, weight: .semibold),
+                .foregroundColor: NSColor(LibraryTheme.linen),
+                .paragraphStyle: style
+            ])
+            let size = NSSize(width: min(250, ceil(label.size().width) + 24), height: 28)
+            return NSImage(size: size, flipped: false) { rect in
+                NSColor(LibraryTheme.carbon).setFill()
+                NSBezierPath(roundedRect: rect, xRadius: 14, yRadius: 14).fill()
+                let lineHeight = ceil(label.size().height)
+                label.draw(with: NSRect(x: 12, y: (size.height - lineHeight) / 2, width: size.width - 24, height: lineHeight),
+                           options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+                return true
+            }
+        }
+    }
+}
+
 private struct DropTarget<S: InsettableShape>: ViewModifier {
     let shape: S
     let action: ([ComparisonDrag]) -> Bool
@@ -1476,7 +1941,7 @@ private struct DropTarget<S: InsettableShape>: ViewModifier {
             }
             .scaleEffect(targeted ? 1.04 : 1)
             .animation(.easeOut(duration: 0.12), value: targeted)
-            .dropDestination(for: ComparisonDrag.self) { items, _ in action(items) } isTargeted: { targeted = $0 }
+            .onComparisonDrop(isTargeted: $targeted, receive: action)
     }
 }
 

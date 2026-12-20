@@ -161,6 +161,7 @@ struct AboutView: View {
         let file: String
     }
 
+    private let repositoryURL = URL(string: "https://github.com/yaneczech/Glyfontix")!
     private let notices = [
         Notice(id: "lucide", name: "Lucide", licence: "ISC", file: "Lucide-LICENSE"),
         Notice(id: "hyperglot", name: "Hyperglot", licence: "Apache 2.0", file: "Hyperglot-LICENSE"),
@@ -199,6 +200,18 @@ struct AboutView: View {
             } footer: {
                 Text(verbatim: "© 2026 Jan Janeček. ") + Text(String(localized: "Glyfontix je svobodný software: můžete ho šířit a upravovat podle licence GNU GPL verze 3. Je poskytován bez jakékoli záruky.", comment: "Settings About: short summary of the GPL v3 licence"))
                     .font(.callout).foregroundStyle(.secondary)
+            }
+            Section {
+                HStack {
+                    Link(destination: repositoryURL) {
+                        Text("Repozitář na GitHubu", comment: "About window link to the source repository")
+                    }
+                    Spacer(minLength: 16)
+                    Link(destination: repositoryURL.appending(path: "issues/new")) {
+                        Text("Nahlásit chybu", comment: "About window link to create a GitHub issue")
+                    }
+                }
+                .foregroundStyle(LibraryTheme.accent(scheme))
             }
             Section(String(localized: "Součásti třetích stran", comment: "Settings About: section with licences of bundled third-party components")) {
                 ForEach(notices) { notice in
@@ -552,9 +565,9 @@ private struct ActivationSettings: View {
 private struct LibrarySettings: View {
     let model: LibraryModel
     @State private var trashed: Int?
+    @State private var showsConflicts = false
 
     var body: some View {
-        let duplicates = model.duplicateFaces
         Form {
             Section {
                 LabeledContent(String(localized: "Umístění", comment: "Settings: where the library files are stored")) {
@@ -581,20 +594,42 @@ private struct LibrarySettings: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                LabeledContent(String(localized: "Duplicitní řezy", comment: "Settings: styles that exist in more than one library file")) {
-                    Text(duplicates.isEmpty ? String(localized: "Žádné", comment: "Settings: there are no damaged items") : "\(duplicates.count)")
-                        .foregroundStyle(.secondary).monospacedDigit()
-                }
-                ForEach(duplicates.prefix(8), id: \.name) { item in
-                    LabeledContent(item.name) {
-                        Text(item.files.joined(separator: ", ")).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+                Button(String(localized: "Zobrazit duplicity a konflikty")) { showsConflicts = true }
+            }
+            Section {
+                ForEach(model.watchedFolders) { folder in
+                    VStack(alignment: .leading, spacing: 5) {
+                        LabeledContent(folder.url.lastPathComponent) {
+                            Button(String(localized: "Přestat sledovat")) { model.removeWatchedFolder(folder.id) }
+                        }
+                        Text(folder.url.path).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        if let issues = model.watchIssues[folder.id] {
+                            DisclosureGroup(String(localized: "Problémy při čtení: \(issues.count)")) {
+                                ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
+                                    Text("\(issue.name) · \(issue.reason)").font(.caption)
+                                }
+                            }.foregroundStyle(.secondary)
+                        }
                     }
-                    .font(.callout)
                 }
+                HStack {
+                    Button(String(localized: "Přidat sledovanou složku…"), action: model.chooseWatchedFolder)
+                    if !model.watchedFolders.isEmpty {
+                        Button(String(localized: "Zkontrolovat teď")) { Task { await model.scanWatchedFolders() } }
+                            .disabled(model.busy || model.scanningFolders)
+                    }
+                }
+                if let error = model.watchError { Text(error).font(.caption).foregroundStyle(.secondary) }
+            } header: {
+                Text(String(localized: "Sledované složky"))
+            } footer: {
+                Text(String(localized: "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně."))
+                    .font(.callout).foregroundStyle(.secondary)
             }
         }
+        .sheet(isPresented: $showsConflicts) { FontConflictSheet(model: model) }
         .formStyle(.grouped)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: 470)
     }
 }
 

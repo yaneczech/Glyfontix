@@ -15,6 +15,7 @@ struct FontPreview: View {
     var size: CGFloat = 72
     /// Alignment, letter case, OpenType features and axes chosen in the card's Aa menu.
     var settings = TypeSettings()
+    var wraps = false
     private var height: CGFloat { (size * 1.55).rounded() }
     @State private var font: CTFont?
     @State private var fallbackSample = ""
@@ -27,9 +28,14 @@ struct FontPreview: View {
             if loadedEntry == entry.id, let font {
                 VStack(alignment: .leading, spacing: 14) {
                     let lineLanguage = text.isEmpty ? fallbackLanguage : language
-                    FontLine(text: settings.transform(text.isEmpty ? fallbackSample : text, language: lineLanguage), language: lineLanguage,
-                             font: settings.apply(to: CTFontCreateCopyWithAttributes(font, size, nil, nil)), height: height, color: color,
-                             alignment: settings.alignment)
+                    let sample = settings.transform(text.isEmpty ? fallbackSample : text, language: lineLanguage)
+                    let previewFont = settings.apply(to: CTFontCreateCopyWithAttributes(font, size, nil, nil))
+                    if wraps {
+                        FontParagraph(text: sample, font: previewFont, height: (size * 3.1).rounded(), color: color,
+                                      language: lineLanguage, alignment: settings.alignment, hyphenates: true)
+                    } else {
+                        FontLine(text: sample, language: lineLanguage, font: previewFont, height: height, color: color, alignment: settings.alignment)
+                    }
                     if let feature, !featureText.isEmpty {
                         // Several requested features are shown switched off and on together.
                         let tags = FeatureTags.parse(feature)
@@ -67,7 +73,12 @@ struct FontPreview: View {
     private func example(_ title: String, font: CTFont) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             SectionLabel(title)
-            FontLine(text: featureText, language: featureLanguage, font: font, height: 56, color: color)
+            if wraps {
+                FontParagraph(text: featureText, font: CTFontCreateCopyWithAttributes(font, min(size, 24), nil, nil),
+                              height: 64, color: color, language: featureLanguage, hyphenates: true)
+            } else {
+                FontLine(text: featureText, language: featureLanguage, font: font, height: 56, color: color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

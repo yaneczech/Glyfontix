@@ -188,6 +188,27 @@ actor FontSearch {
         }
     }
 
+    /// Core Text resolves one file per PostScript name. Inspect registered URLs separately to find
+    /// simultaneous external registrations of the same name.
+    func registeredCopies(in urls: Set<URL>, matching names: Set<String>) async -> [String: [SystemFont]] {
+        var result: [String: [SystemFont]] = [:]
+        for (index, file) in urls.sorted(by: { $0.path < $1.path }).enumerated() {
+            if Task.isCancelled { break }
+            if index.isMultiple(of: 32) { await Task.yield() }
+            let descriptors = CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor] ?? []
+            var seen: Set<String> = []
+            for descriptor in descriptors {
+                guard let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String,
+                      names.contains(name), seen.insert(name).inserted else { continue }
+                let family = CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute) as? String ?? name
+                let style = CTFontDescriptorCopyAttribute(descriptor, kCTFontStyleNameAttribute) as? String ?? name
+                let face = FontFace(family: family, style: style, postScriptName: name)
+                result[name, default: []].append(SystemFont(face: face, file: file))
+            }
+        }
+        return result
+    }
+
     private func coverage(for entry: FontSearchEntry) -> FontCoverage? {
         guard let file = entry.file else {
             if let cached = systemCoverage[entry.face.postScriptName] { return cached }
