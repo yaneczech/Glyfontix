@@ -261,7 +261,7 @@ private struct GeneralSettings: View {
             Section {
                 Toggle(String(localized: "Objevit: načítat písma z Google Fonts", comment: "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews"), isOn: $discover)
             } footer: {
-                Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma.", comment: "Settings footer under the Discover toggle"))
+                Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v Objevit dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma.", comment: "Settings footer under the Discover toggle"))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -380,10 +380,10 @@ private struct SampleSettings: View {
         selection = group.id
     }
 
-    /// An empty group goes at once; one with strings asks first, as there is no undo.
+    /// Always asks first: there is no undo.
     private func askToRemove() {
         guard let group = groups.first(where: { $0.id == selection }) else { return }
-        if group.strings.isEmpty { remove(group.id) } else { removing = group }
+        removing = group
     }
 
     private func remove(_ id: UUID) {
@@ -424,6 +424,7 @@ private struct ActivationSettings: View {
     @AppStorage(LibraryModel.restoreKey) private var restore = true
     @AppStorage(LibraryModel.autoActivationKey) private var automatic = false
     @AppStorage("ShowsMenuBarExtra") private var menuBar = false
+    @AppStorage(AppDelegate.dockActivatesKey) private var dockActivates = true
 
     var body: some View {
         Form {
@@ -435,6 +436,12 @@ private struct ActivationSettings: View {
                 Toggle(String(localized: "Po spuštění znovu aktivovat písma z minula", comment: "Settings toggle: re-activate the fonts that were active last time"), isOn: $restore)
             } footer: {
                 Text(String(localized: "Změna platí pro písma, která aktivujete od teď. Trvale aktivní písma vidí i aplikace spuštěné po restartu, i když Glyfontix neběží.", comment: "Settings footer under the activation scope"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle(String(localized: "Písma přetažená na ikonu v Docku aktivovat", comment: "Settings toggle: fonts and folders dropped on the Dock icon are activated as well as added"), isOn: $dockActivates)
+            } footer: {
+                Text(String(localized: "Písma i složky přetažené na ikonu se přidají do knihovny. „Otevřít v aplikaci“ z Finderu je jen přidá, služba „Aktivovat pomocí Glyfontix“ je vždy i aktivuje.", comment: "Settings footer under the Dock drop toggle"))
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section {
@@ -524,7 +531,14 @@ struct MenuBarContent: View {
         Text(String(localized: "Aktivní z knihovny: \(model.activeLibraryFiles.count)", comment: "Menu bar menu: number of active library font files"))
         Toggle(String(localized: "Automatická aktivace", comment: "Settings toggle: activate library fonts that other apps ask for"), isOn: $automatic)
             .onChange(of: automatic) { _, on in model.setAutoActivation(on) }
-        Button(String(localized: "Deaktivovat všechna písma z knihovny", comment: "Menu bar command")) { Task { await model.deactivateAll() } }
+        Button(String(localized: "Deaktivovat všechna písma z knihovny", comment: "Menu bar command")) {
+            // Open documents in other apps lose these fonts at once: ask, with the count.
+            let count = model.activeLibraryFiles.count
+            guard Confirm.destructive(String(localized: "Deaktivovat všechna písma z knihovny?", comment: "Confirmation title before deactivating every library font"),
+                                      message: String(localized: "Ostatní aplikace přijdou o \(Plural.styles(count)). Otevřené dokumenty je začnou nahrazovat jiným písmem.", comment: "Confirmation message before deactivating every library font. %@ is a counted number of styles"),
+                                      action: String(localized: "Deaktivovat", comment: "Confirms deactivating every library font")) else { return }
+            Task { await model.deactivateAll() }
+        }
             .disabled(model.activeLibraryFiles.isEmpty)
         Divider()
         Button(String(localized: "Otevřít Glyfontix", comment: "Menu bar command that opens the main window")) {
@@ -556,8 +570,8 @@ enum MenuBarIcon {
 }
 
 /// Keeps Glyfontix running with its window closed while the menu bar icon or automatic activation needs it.
-/// Also takes font files from Finder: Open With and the Dock icon add them, the Services menu item
-/// "Activate with Glyfontix" adds and activates them.
+/// Also takes font files and folders from Finder: Open With adds them, the Dock icon adds and (by the setting)
+/// activates them, the Services menu item "Activate with Glyfontix" always adds and activates them.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var model: LibraryModel?
     /// Files that arrive before the model exists, as when Finder launches the app to open them.
@@ -580,8 +594,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSUpdateDynamicServices()
     }
 
+    static let dockActivatesKey = "DockDropActivates"
+
     func application(_ application: NSApplication, open urls: [URL]) {
-        MainActor.assumeIsolated { Self.hand(urls, activate: false) }
+        // The Dock and Finder's Open With send the same open event; only its sender tells them apart.
+        let activate = Self.sentByDock() && (UserDefaults.standard.object(forKey: Self.dockActivatesKey) as? Bool ?? true)
+        MainActor.assumeIsolated { Self.hand(urls, activate: activate) }
+    }
+
+    private static func sentByDock() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              let sender = event.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr)) else { return false }
+        return NSRunningApplication(processIdentifier: pid_t(sender.int32Value))?.bundleIdentifier == "com.apple.dock"
     }
 
     /// The Services entry point named by NSMessage in Info.plist.

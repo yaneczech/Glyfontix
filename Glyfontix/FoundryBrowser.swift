@@ -231,7 +231,9 @@ private struct FoundryTile: View {
         .task(id: sample?.id) {
             guard let sample else { return }
             let source = sample.searchEntry
-            font = await Task.detached(priority: .utility) { FontSearch.font(for: source, size: 46).map(CTFontBox.init) }.value
+            let result = await Task.detached(priority: .utility) { FontSearch.font(for: source, size: 46).map(CTFontBox.init) }.value
+            guard !Task.isCancelled else { return }
+            font = result
         }
     }
 

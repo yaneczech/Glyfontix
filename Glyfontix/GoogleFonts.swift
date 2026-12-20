@@ -286,8 +286,8 @@ actor GooglePreviews {
     }
 
     func data(for family: GoogleFamily, text: String) async -> Data? {
-        var seen = Set<Character>()
-        let characters = String(text.filter { !$0.isWhitespace && seen.insert($0).inserted }.prefix(200))
+        // Sorted, so Google gets the set of characters and not their order: never the text itself.
+        let characters = String(Set(text.filter { !$0.isWhitespace }).sorted().prefix(200))
         guard !characters.isEmpty else { return nil }
         let digest = SHA256.hash(data: Data("\(family.cssFamily)|\(characters)".utf8))
         let key = digest.map { String(format: "%02x", $0) }.joined()

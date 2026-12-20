@@ -221,7 +221,9 @@ struct LibraryFamilyRow: View {
             }
             .task(id: entry.id) {
                 let item = entry.searchEntry
-                axes = await Task.detached(priority: .utility) { SpecimenFont(entry: item)?.axes ?? [] }.value
+                let result = await Task.detached(priority: .utility) { SpecimenFont(entry: item)?.axes ?? [] }.value
+                guard !Task.isCancelled else { return }
+                axes = result
             }
             // The pull of a roller blind: the card opens downwards by its bottom edge.
             .overlay(alignment: .bottom) {
@@ -400,8 +402,9 @@ private struct CardPull: View {
 
     var body: some View {
         let lit = hovering || drag != 0
-        // On hover the arrow leans 2 pt the way the card will go; while dragged it follows the pointer a little.
-        let lean: CGFloat = reduceMotion ? 0 : (drag != 0 ? max(-5, min(5, drag / 3)) : (hovering ? (expanded ? -2 : 2) : 0))
+        // On hover the arrow leans the way the card will go; while dragged it follows the pointer a little.
+        // Downwards only 1 pt (2 pt when dragged), so it never crowds the card's bottom rule.
+        let lean: CGFloat = reduceMotion ? 0 : (drag != 0 ? max(-5, min(2, drag / 3)) : (hovering ? (expanded ? -2 : 1) : 0))
         Button { toggle(to: !expanded) } label: {
             // Stronger than the row's grey so it reads as a control; coral only under the pointer, because
             // coral marks what is current (the selected card, the open tab) and 300 coral arrows would blunt it.
@@ -465,25 +468,33 @@ private struct PullShape: ViewModifier {
                 .frame(height: 16)
                 .background { fill(UnevenRoundedRectangle(bottomLeadingRadius: LibraryTheme.cardRadius,
                                                           bottomTrailingRadius: LibraryTheme.cardRadius, style: .continuous),
-                                   opacity: lit ? 0.08 : 0.035) }
+                                   opacity: lit ? 1 : 0.6) }
                 .contentShape(Rectangle())
         } else {
             content
                 .frame(width: 40, height: 18)
-                .background { fill(Capsule(), opacity: lit ? 0.12 : 0.06) }
+                .background { fill(Capsule(), opacity: lit ? 1 : 0.7) }
                 .offset(y: lean)
                 .frame(width: 96, height: 22)
                 .contentShape(Rectangle())
         }
     }
 
+    /// The pull takes the palette's sage (alabaster), one step darker than the card: on light paper a
+    /// quiet band that belongs with the linen background; on dark paper the same step up from the card.
+    /// Yellow stays for activation and coral for what is current.
+    private var tone: Color {
+        let brightness = NSColor(ink).usingColorSpace(.sRGB)?.brightnessComponent ?? 1
+        return brightness < 0.5 ? LibraryTheme.alabaster(.light) : ink.opacity(0.06)
+    }
+
     /// The travelling shape keeps its identity in the shared namespace; the rail that stays behind on an
     /// open card gets a fresh one, which fades in as the shape leaves.
     @ViewBuilder private func fill(_ shape: some Shape, opacity: Double) -> some View {
         if carries, let space {
-            shape.fill(ink.opacity(opacity)).matchedGeometryEffect(id: "pull", in: space)
+            shape.fill(tone.opacity(opacity)).matchedGeometryEffect(id: "pull", in: space)
         } else {
-            shape.fill(ink.opacity(opacity))
+            shape.fill(tone.opacity(opacity))
         }
     }
 }
@@ -836,7 +847,7 @@ struct FamilyStyles: View {
         }
         .task(id: entries.map(\.id)) {
             let items = entries.map { ($0.id, $0.searchEntry) }
-            order = await Task.detached(priority: .userInitiated) {
+            let result = await Task.detached(priority: .userInitiated) {
                 items.map { id, item -> Order in
                     guard let font = FontSearch.font(for: item, size: 12) else { return Order(id: id, weight: 0, width: 5, italic: false) }
                     let italic = CTFontGetSymbolicTraits(font).contains(.traitItalic)
@@ -856,6 +867,8 @@ struct FamilyStyles: View {
                     return a < b
                 }
             }.value
+            guard !Task.isCancelled else { return }
+            order = result
         }
     }
 }

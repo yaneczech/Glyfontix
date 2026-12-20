@@ -145,7 +145,8 @@ struct GlyphGrid: View {
         }
         .task(id: entry.id) {
             let source = entry.searchEntry
-            loaded = await Task.detached(priority: .userInitiated) { () -> Loaded? in
+            // The detached work outlives a cancelled task: a quick switch must not let an older style's glyphs land.
+            let result = await Task.detached(priority: .userInitiated) { () -> Loaded? in
                 guard let font = FontSearch.font(for: source, size: 26) else { return nil }
                 let set = CTFontCopyCharacterSet(font) as CharacterSet
                 var items: [(Unicode.Scalar, CGGlyph, Filter)] = []
@@ -162,6 +163,8 @@ struct GlyphGrid: View {
                 }
                 return Loaded(font: font, items: items.map { (scalar: $0.0, glyph: $0.1, filter: $0.2) })
             }.value
+            guard !Task.isCancelled else { return }
+            loaded = result
             filter = .all
             selected = nil
         }
@@ -503,6 +506,7 @@ struct FontInfoView: View {
             let libraryFile = entry.file
             let origin = entry.systemSource?.origin
             var read = await Task.detached(priority: .userInitiated) { Self.read(source, fileName: fileName, libraryFile: libraryFile) }.value
+            guard !Task.isCancelled else { return }
             if let origin, let loaded = read {
                 read = Details(rows: [Row(id: "origin", label: String(localized: "Zdroj", comment: "Font info: where an active font comes from, such as Adobe Fonts or macOS"), value: origin)] + loaded.rows, file: loaded.file)
             }

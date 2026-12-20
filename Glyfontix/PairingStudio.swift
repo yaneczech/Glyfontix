@@ -33,7 +33,7 @@ struct WorkspaceTabs: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .keyboardShortcut(key, modifiers: .command)
+        // ⌘1 to ⌘4 live in the View menu, where they can be found.
         .help(Text(verbatim: "\(title) (⌘\(key.character))"))
         .accessibilityAddTraits(current ? [.isSelected, .isButton] : .isButton)
     }
@@ -78,8 +78,15 @@ struct PairingStudio: View {
     }
 
     private var saved: [SavedPair] {
-        get { (try? JSONDecoder().decode([SavedPair].self, from: savedData)) ?? [] }
-        nonmutating set { savedData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+        get { SavedPair.readable(in: savedData).pairs }
+        nonmutating set {
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            // Before the first write over pairs this build could not read, keep the original aside.
+            if !SavedPair.readable(in: savedData).complete {
+                UserDefaults.standard.set(savedData, forKey: "SavedPairs.unreadable")
+            }
+            savedData = data
+        }
     }
 
     private var customShown: PairSuggestion? {
@@ -97,7 +104,9 @@ struct PairingStudio: View {
             if anchor == nil {
                 placeholder(icon: "type", title: String(localized: "Vyberte výchozí písmo", comment: "Pairing Studio empty state title"),
                             detail: String(localized: "Zvolte písmo nahoře, nebo sem přetáhněte kartu ze seznamu písem. Glyfontix k němu najde vhodné dvojice z knihovny i aktivních písem.", comment: "Pairing Studio empty state text"))
-            } else if model.profilingPairs && suggestions.isEmpty {
+            } else if suggestions.isEmpty && customShown == nil
+                        && (model.profilingPairs || anchor.map { model.pairProfiles[$0] == nil } == true) {
+                // Measuring, or about to: without the anchor's profile nothing can be shown yet.
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.small)
                     Text(String(localized: "Měřím proporce písem…", comment: "Pairing Studio: shown while fonts are measured for the first time")).foregroundStyle(secondary)
@@ -105,7 +114,8 @@ struct PairingStudio: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if suggestions.isEmpty && customShown == nil && saved.isEmpty {
                 placeholder(icon: "search", title: String(localized: "Žádná vhodná dvojice", comment: "Pairing Studio: no suggestion found"),
-                            detail: String(localized: "Žádné jiné písmo nepokryje ukázkový text v roli, kterou hledáte. Zkuste druhou roli nebo jiné písmo.", comment: "Pairing Studio: explanation when no suggestion is found"))
+                            detail: String(localized: "Žádné jiné písmo nepokryje ukázkový text v roli, kterou hledáte. Zkuste druhou roli nebo jiné písmo.", comment: "Pairing Studio: explanation when no suggestion is found"),
+                            offersPartner: true)
             } else {
                 HStack(spacing: 0) {
                     specimen
@@ -172,7 +182,12 @@ struct PairingStudio: View {
                     SampleEditor(heading: $sampleHeading, lead: $sampleLead, paragraph: $sampleBody, caption: $sampleCaption, defaults: PairingSample.current)
                 }
                 if model.pairing.hasLearned {
-                    Button { model.forgetPairingRatings() } label: {
+                    Button {
+                        guard Confirm.destructive(String(localized: "Zapomenout všechna hodnocení?", comment: "Confirmation title before forgetting pairing ratings"),
+                                                  message: String(localized: "Smaže všechna 👍 a 👎 i to, co se z nich párování naučilo. Návrhy se vrátí k výchozímu pořadí.", comment: "Confirmation message before forgetting pairing ratings"),
+                                                  action: String(localized: "Zapomenout", comment: "Confirms forgetting pairing ratings")) else { return }
+                        model.forgetPairingRatings()
+                    } label: {
                         IconLabel(icon: "rotate-ccw", title: String(localized: "Zapomenout hodnocení", comment: "Pairing Studio button: forget all thumbs up/down and learned weights"), size: 13)
                     }
                     .buttonStyle(WorkspaceButtonStyle(compact: true))
@@ -245,7 +260,13 @@ struct PairingStudio: View {
             }
             .frame(maxWidth: .infinity)
         } else {
-            Color.clear.frame(maxWidth: .infinity)
+            // Never a blank half: say why nothing is set.
+            VStack(spacing: 8) {
+                Text(shown == nil ? String(localized: "Vyberte dvojici v seznamu vpravo.", comment: "Pairing Studio: no pair chosen yet, the list on the right has saved pairs")
+                                  : String(localized: "Tuto dvojici nejde vysázet: některé písmo nemá řez, který ukázka potřebuje.", comment: "Pairing Studio: the pair cannot be set, e.g. a family with italics only"))
+                    .font(.system(size: 12.5)).foregroundStyle(secondary).multilineTextAlignment(.center).frame(maxWidth: 320)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -357,16 +378,8 @@ struct PairingStudio: View {
                     SectionLabel(role == .text ? String(localized: "Písma pro text", comment: "Pairing Studio: title of the list of suggested text fonts")
                                                : String(localized: "Písma pro nadpis", comment: "Pairing Studio: title of the list of suggested heading fonts"))
                     Spacer()
-                    Button { pickingPartner.toggle() } label: {
+                    partnerButton(prominent: false) {
                         IconLabel(icon: "plus", title: String(localized: "Vlastní", comment: "Pairing Studio: choose any family as the partner"), size: 12)
-                    }
-                    .buttonStyle(WorkspaceButtonStyle(compact: true))
-                    .help(String(localized: "Zkusit libovolné písmo jako partnera", comment: "Tooltip of the custom partner button in Pairing Studio"))
-                    .popover(isPresented: $pickingPartner, arrowEdge: .bottom) {
-                        FamilyPicker(families: model.pairingFamilies.map(\.name).filter { $0 != anchor }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }) { name in
-                            if let anchor { custom = role == .text ? SavedPair(heading: anchor, text: name) : SavedPair(heading: name, text: anchor) }
-                            pickingPartner = false
-                        }
                     }
                 }
                 .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 8)
@@ -386,7 +399,20 @@ struct PairingStudio: View {
         }
     }
 
-    private func placeholder(icon: String, title: String, detail: String) -> some View {
+    /// Any family as the partner: in the suggestion list, and in the empty state, where it matters most.
+    private func partnerButton<Label: View>(prominent: Bool, @ViewBuilder label: () -> Label) -> some View {
+        Button { pickingPartner.toggle() } label: { label() }
+            .buttonStyle(WorkspaceButtonStyle(prominent: prominent, compact: !prominent))
+            .help(String(localized: "Zkusit libovolné písmo jako partnera", comment: "Tooltip of the custom partner button in Pairing Studio"))
+            .popover(isPresented: $pickingPartner, arrowEdge: .bottom) {
+                FamilyPicker(families: model.pairingFamilies.map(\.name).filter { $0 != anchor }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }) { name in
+                    if let anchor { custom = role == .text ? SavedPair(heading: anchor, text: name) : SavedPair(heading: name, text: anchor) }
+                    pickingPartner = false
+                }
+            }
+    }
+
+    private func placeholder(icon: String, title: String, detail: String, offersPartner: Bool = false) -> some View {
         VStack(spacing: 12) {
             LibraryIcon(name: icon, size: 28).foregroundStyle(secondary)
             Text(title).font(LibraryTheme.heading(size: 17))
@@ -395,6 +421,11 @@ struct PairingStudio: View {
                 Button { choosing = true } label: { Text(String(localized: "Vybrat písmo…", comment: "Pairing Studio: button to choose the starting font")) }
                     .buttonStyle(WorkspaceButtonStyle(prominent: true))
                     .padding(.top, 6)
+            } else if offersPartner {
+                partnerButton(prominent: true) {
+                    Text(String(localized: "Vybrat vlastní dvojici…", comment: "Pairing Studio: button in the empty state to choose any family as the partner"))
+                }
+                .padding(.top, 6)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -407,6 +438,19 @@ struct SavedPair: Codable, Hashable, Identifiable {
     let heading: String
     let text: String
     var id: String { "\(heading)|\(text)" }
+
+    private struct Lossy: Decodable {
+        let pair: SavedPair?
+        init(from decoder: Decoder) throws { pair = try? decoder.singleValueContainer().decode(SavedPair.self) }
+    }
+
+    /// Each pair on its own, so one unreadable pair does not empty the list; `complete` is false when any was lost.
+    static func readable(in data: Data) -> (pairs: [SavedPair], complete: Bool) {
+        guard !data.isEmpty else { return ([], true) }
+        guard let stored = try? JSONDecoder().decode([Lossy].self, from: data) else { return ([], false) }
+        let pairs = stored.compactMap(\.pair)
+        return (pairs, pairs.count == stored.count)
+    }
 }
 
 /// A saved pair: the heading family set in its heading face over the text family in its text face.
@@ -648,10 +692,12 @@ private struct PairSpecimen: View {
         }
         .task(id: [pair.heading.id, pair.text.id, pair.italic.id]) {
             let entries = (pair.heading.searchEntry, pair.text.searchEntry, pair.italic.searchEntry)
-            fonts = await Task.detached(priority: .userInitiated) { () -> Loaded? in
+            let result = await Task.detached(priority: .userInitiated) { () -> Loaded? in
                 guard let heading = FontSearch.font(for: entries.0, size: 46), let text = FontSearch.font(for: entries.1, size: 15) else { return nil }
                 return Loaded(heading: heading, text: text, italic: FontSearch.font(for: entries.2, size: 12) ?? text)
             }.value
+            guard !Task.isCancelled else { return }
+            fonts = result
         }
     }
 }

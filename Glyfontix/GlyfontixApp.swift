@@ -47,6 +47,7 @@ struct GlyfontixApp: App {
                     .keyboardShortcut("o")
                     .disabled(model.busy)
             }
+            LibraryMenuCommands()
         }
 
         Settings {
@@ -60,5 +61,50 @@ struct GlyfontixApp: App {
             Image(nsImage: MenuBarIcon.image)
                 .accessibilityLabel(Text(verbatim: "Glyfontix"))
         }
+    }
+}
+
+/// The View menu and Find: every shortcut of the main window, where it can be found.
+struct LibraryMenuCommands: Commands {
+    @FocusedValue(\.libraryCommands) private var library
+
+    var body: some Commands {
+        CommandGroup(after: .textEditing) {
+            Button(String(localized: "Hledat písmo", comment: "Edit menu command that moves the focus to the font search field (⌘F)")) { library?.find() }
+                .keyboardShortcut("f")
+                .disabled(library == nil)
+        }
+        CommandGroup(before: .toolbar) {
+            workspace(.fonts, String(localized: "Písma", comment: "Workspace tab: the list of font cards"), key: "1")
+            workspace(.foundries, String(localized: "Písmolijny", comment: "Workspace tab: fonts organised in folders by foundry"), key: "2")
+            workspace(.pairing, String(localized: "Párování", comment: "Workspace tab: Pairing Studio, which suggests font combinations"), key: "3")
+            workspace(.discover, String(localized: "Objevit", comment: "Workspace tab: browse free fonts from Google Fonts and add them to the library"), key: "4")
+            Divider()
+            Button(String(localized: "Zvětšit náhled", comment: "Button and shortcut that makes the preview text larger")) {
+                library?.previewSize.wrappedValue = min(160, (library?.previewSize.wrappedValue ?? 72) + 8)
+            }
+            .keyboardShortcut("=")
+            .disabled(library == nil)
+            Button(String(localized: "Zmenšit náhled", comment: "Button and shortcut that makes the preview text smaller")) {
+                library?.previewSize.wrappedValue = max(24, (library?.previewSize.wrappedValue ?? 72) - 8)
+            }
+            .keyboardShortcut("-")
+            .disabled(library == nil)
+            Toggle(String(localized: "Negativ", comment: "Preview mode toggle: light text on dark background"),
+                   isOn: Binding(get: { library?.negative ?? false }, set: { _ in library?.toggleNegative() }))
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(library == nil)
+            Toggle(String(localized: "Porovnání", comment: "Title of the comparison shelf where pinned font styles are shown side by side"),
+                   isOn: Binding(get: { library?.comparison.wrappedValue ?? false }, set: { library?.comparison.wrappedValue = $0 }))
+                .keyboardShortcut("p", modifiers: [.command, .shift])
+                .disabled(library == nil)
+            Divider()
+        }
+    }
+
+    private func workspace(_ value: Workspace, _ title: String, key: KeyEquivalent) -> some View {
+        Toggle(title, isOn: Binding(get: { library?.workspace.wrappedValue == value }, set: { if $0 { library?.workspace.wrappedValue = value } }))
+            .keyboardShortcut(key)
+            .disabled(library == nil)
     }
 }

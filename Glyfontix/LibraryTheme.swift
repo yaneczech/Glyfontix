@@ -627,3 +627,17 @@ struct ActivationBolt: View {
         .contentShape(Rectangle())
     }
 }
+
+/// A native confirmation for a step that cannot be undone. Works from menus too, where a SwiftUI dialog has no window.
+@MainActor enum Confirm {
+    static func destructive(_ title: String, message: String, action: String) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: action).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Zrušit", comment: "Cancel button of a confirmation")).keyEquivalent = "\u{1b}"
+        NSApp.activate()
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+}

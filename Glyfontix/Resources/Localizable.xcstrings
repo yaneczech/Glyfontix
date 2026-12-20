@@ -1568,28 +1568,6 @@
         }
       }
     },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
-      "comment" : "Settings footer under the Discover toggle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The catalogue and previews load from Google servers, which therefore see your IP address. Google Fonts are licensed under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font card."
-          }
-        }
-      }
-    },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Vypnout to jde kdykoli v Nastavení." : {
-      "comment" : "Discover consent card: privacy note before anything is requested from Google",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The catalogue and previews load from Google servers, which therefore see your IP address. You can turn this off any time in Settings."
-          }
-        }
-      }
-    },
     "Katalog se nepodařilo načíst" : {
       "comment" : "Discover: the Google Fonts catalogue could not be loaded",
       "localizations" : {
@@ -1889,17 +1867,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS didn’t provide the file path."
-          }
-        }
-      }
-    },
-    "Manažer písem" : {
-      "comment" : "Short descriptor next to the app name in the sidebar: the app is a font manager",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Font manager"
           }
         }
       }
@@ -5989,6 +5956,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a font above or drag a card here from the font list. Glyfontix finds good partners for it among your library and active fonts."
+          }
+        }
+      }
+    },
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu dostane Google jeho znaky, seřazené a bez opakování. Text z knihovny Objevit nepoužívá. Vypnout to jde kdykoli v Nastavení." : {
+      "comment" : "Discover consent card: privacy note before anything is requested from Google",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text, Google receives its characters, sorted and without repeats. Discover never uses the library's text. You can turn this off at any time in Settings."
+          }
+        }
+      }
+    },
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v Objevit dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
+      "comment" : "Settings footer under the Discover toggle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text in Discover, Google receives its characters, sorted and without repeats; the library's preview text is never sent. Google Fonts families are licensed under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font card."
+          }
+        }
+      }
+    },
+    "Po spuštění se nepodařilo znovu aktivovat: %@." : {
+      "comment" : "Error after launch when some remembered fonts could not be activated again. %@ is a counted number of families",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not activate again after launch: %@."
+          }
+        }
+      }
+    },
+    "Deaktivovat všechna písma z knihovny?" : {
+      "comment" : "Confirmation title before deactivating every library font",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate all library fonts?"
+          }
+        }
+      }
+    },
+    "Ostatní aplikace přijdou o %@. Otevřené dokumenty je začnou nahrazovat jiným písmem." : {
+      "comment" : "Confirmation message before deactivating every library font. %@ is a counted number of styles",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other apps will lose %@. Open documents will replace them with another font."
+          }
+        }
+      }
+    },
+    "Smazat sadu %@?" : {
+      "comment" : "Confirmation title before deleting a smart set. %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the set %@?"
+          }
+        }
+      }
+    },
+    "Písma v knihovně zůstanou, smaže se jen uložené hledání." : {
+      "comment" : "Confirmation message before deleting a smart set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fonts stay in the library; only the saved search is deleted."
+          }
+        }
+      }
+    },
+    "Smazat" : {
+      "comment" : "Confirms deleting a smart set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Hledat písmo" : {
+      "comment" : "Edit menu command that moves the focus to the font search field (⌘F)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Font"
+          }
+        }
+      }
+    },
+    "Zapomenout všechna hodnocení?" : {
+      "comment" : "Confirmation title before forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget all ratings?"
+          }
+        }
+      }
+    },
+    "Smaže všechna 👍 a 👎 i to, co se z nich párování naučilo. Návrhy se vrátí k výchozímu pořadí." : {
+      "comment" : "Confirmation message before forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes every 👍 and 👎 and what pairing learned from them. Suggestions return to their default order."
+          }
+        }
+      }
+    },
+    "Zapomenout" : {
+      "comment" : "Confirms forgetting pairing ratings",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget"
+          }
+        }
+      }
+    },
+    "Vyberte dvojici v seznamu vpravo." : {
+      "comment" : "Pairing Studio: no pair chosen yet, the list on the right has saved pairs",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a pair in the list on the right."
+          }
+        }
+      }
+    },
+    "Tuto dvojici nejde vysázet: některé písmo nemá řez, který ukázka potřebuje." : {
+      "comment" : "Pairing Studio: the pair cannot be set, e.g. a family with italics only",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This pair cannot be set: one of the families lacks a style the sample needs."
+          }
+        }
+      }
+    },
+    "Vybrat vlastní dvojici…" : {
+      "comment" : "Pairing Studio: button in the empty state to choose any family as the partner",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Your Own Pair…"
+          }
+        }
+      }
+    },
+    "Písma přetažená na ikonu v Docku aktivovat" : {
+      "comment" : "Settings toggle: fonts and folders dropped on the Dock icon are activated as well as added",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate fonts dropped on the Dock icon"
+          }
+        }
+      }
+    },
+    "Písma i složky přetažené na ikonu se přidají do knihovny. „Otevřít v aplikaci“ z Finderu je jen přidá, služba „Aktivovat pomocí Glyfontix“ je vždy i aktivuje." : {
+      "comment" : "Settings footer under the Dock drop toggle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts and folders dropped on the icon are added to the library. Finder’s Open With only adds them; the “Activate with Glyfontix” service always activates them too."
           }
         }
       }
