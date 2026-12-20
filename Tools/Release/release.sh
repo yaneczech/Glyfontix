@@ -18,7 +18,9 @@ cd "$(dirname "$0")/../.."
 root=$(pwd)
 label="${1:-}"
 profile="${NOTARY_PROFILE:-glyfontix-notary}"
-build="$root/build/release"
+# Outside the repository: a project in iCloud-synced Documents gets Finder/File Provider attributes on the .app,
+# which codesign and notarization reject ("resource fork, Finder information, or similar detritus").
+build="${BUILD_DIR:-${TMPDIR:-/tmp}/glyfontix-release}"
 dist="$root/dist"
 
 fail() { echo "error: $*" >&2; exit 1; }
@@ -49,7 +51,7 @@ echo "→ Building $name with $identity"
 rm -rf "$build"
 xcodebuild -project Glyfontix.xcodeproj -scheme Glyfontix -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$build" \
     ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" ENABLE_HARDENED_RUNTIME=YES \
+    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" ENABLE_HARDENED_RUNTIME=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
     OTHER_CODE_SIGN_FLAGS="--timestamp" build | tail -3
 app="$build/Build/Products/Release/Glyfontix.app"
 [ -d "$app" ] || fail "build produced no app"
@@ -59,7 +61,12 @@ architectures=$(lipo -archs "$app/Contents/MacOS/Glyfontix")
 [[ " $architectures " == *" arm64 "* && " $architectures " == *" x86_64 "* ]] \
     || fail "expected arm64 and x86_64, got $architectures"
 codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
-codesign -dv "$app" 2>&1 | grep -q "flags=.*runtime" || fail "hardened runtime is not set"
+# Not `codesign | grep -q`: grep exits early and pipefail would report a failure for a correct signature.
+details=$(codesign -dv "$app" 2>&1)
+[[ "$details" == *"flags="*"runtime"* ]] || fail "hardened runtime is not set"
+
+entitlements=$(codesign -d --entitlements - "$app" 2>&1 || true)
+[[ "$entitlements" != *get-task-allow* ]] || fail "the app requests com.apple.security.get-task-allow, which notarization rejects"
 
 mkdir -p "$dist"
 upload="$dist/$name-notarize.zip"
