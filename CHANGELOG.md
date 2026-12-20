@@ -36,6 +36,13 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Stale results of cancelled loaders no longer replace newer ones.
 - The OpenType test text also detects features that only move glyphs, such as kerning.
 - Dragging a style that is already in Comparison no longer adds it twice.
+- Security: Google Fonts requests accept only HTTPS and Google's own hosts (exact names, so `evilgstatic.com` is refused), follow redirects only to such hosts, and stop reading at 64 MB. Downloaded file names are reduced to a plain name.
+- Security: a font's own web link opens only as http or https, never another URL scheme.
+- Security: a font file over 256 MB is refused at import.
+- Security: Release builds use the hardened runtime.
+- The drag badge is a small window beside the pointer instead of a view added to the window's content, which SwiftUI warned about.
+- The "variable" mark is a tag hanging from the card's top edge.
+- The Duplicates and Conflicts window uses the app's colours and a centred empty state. The Czech sample sentence about Vlaďka now carries an ň.
 - Dragged cards land where the pointer is: small drop targets such as the Compare button no longer claim drops anywhere in the window, so cards can be dropped on projects, tags and groups.
 - The "variable" mark has its own room above the preview, so it no longer runs into small text.
 - Styles of a variable font show and sort by their own weight and width, not the default's 400.

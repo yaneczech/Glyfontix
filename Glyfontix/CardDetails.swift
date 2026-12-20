@@ -716,7 +716,12 @@ struct FontInfoView: View {
             (CTFontCopyName(font, key) as String?)?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         }
         func url(_ key: CFString) -> URL? {
-            name(key).flatMap { URL(string: $0.hasPrefix("http") ? $0 : "https://\($0)") }.flatMap { $0.host != nil ? $0 : nil }
+            // A font names its own link: only a web address opens, never another scheme a font file could name.
+            guard let raw = name(key) else { return nil }
+            let lower = raw.lowercased()
+            let address = lower.hasPrefix("http://") || lower.hasPrefix("https://") ? raw : "https://\(raw)"
+            guard let link = URL(string: address), ["http", "https"].contains(link.scheme?.lowercased()), link.host() != nil else { return nil }
+            return link
         }
         var rows: [Row] = []
         func add(_ id: String, _ label: String, _ value: String?, link: URL? = nil) {

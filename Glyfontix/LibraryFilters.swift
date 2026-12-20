@@ -230,16 +230,16 @@ struct LibraryFamilyRow: View {
             }
             .padding(.horizontal, isGridCard ? 16 : 28)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Room above the preview for the variable mark, on every card so the previews in a row line up.
+            // Room below the tag, on every card so the previews in a row line up.
             .padding(.top, 34)
-            // A variable font says so, faded, in the corner above the text; the mark opens its axis tester.
+            // A variable font says so on a tag hanging from the top edge; the tag opens its axis tester.
             .overlay(alignment: .topTrailing) {
                 if !axes.isEmpty {
                     VariableMark(axes: axes, ink: ink) {
                         if isGridCard { showsTypography = true }
                         else { tab = .axes; expanded = true }
                     }
-                        .padding(.top, 6).padding(.trailing, 12)
+                        .padding(.trailing, 30)
                 }
             }
             // Room for the rail (16 pt) and 12 pt of air between it and the row above.
@@ -585,7 +585,7 @@ private struct PullShape: ViewModifier {
     }
 }
 
-/// "variable", faded, in a variable font's card corner. OpenType Font Variations has no standard mark;
+/// "variable" on a small tag that hangs from the card's top edge. OpenType Font Variations has no standard mark;
 /// the word is the one type designers use in any language. It opens the axis tester.
 private struct VariableMark: View {
     let axes: [FontAxis]
@@ -597,10 +597,10 @@ private struct VariableMark: View {
         Button(action: open) {
             Text(verbatim: "variable")
                 .font(.system(size: 10.5, weight: .semibold)).tracking(0.3)
-                .foregroundStyle(ink.opacity(hovering ? 0.85 : 0.45))
-                .padding(.horizontal, 6).frame(height: 17)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ink.opacity(hovering ? 0.6 : 0.25), lineWidth: 1))
-                .frame(minWidth: 28, minHeight: 24)
+                .foregroundStyle(ink.opacity(hovering ? 0.95 : 0.7))
+                .padding(.horizontal, 9).frame(height: 21)
+                // Flat at the top, where it meets the card's edge; rounded at the bottom, like a tag hanging from it.
+                .background(ink.opacity(hovering ? 0.2 : 0.11), in: UnevenRoundedRectangle(bottomLeadingRadius: 7, bottomTrailingRadius: 7, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

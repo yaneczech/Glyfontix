@@ -55,12 +55,13 @@ struct LibrarySnapshot: Sendable {
 
 actor FontLibrary {
     private enum ImportError: LocalizedError {
-        case unsupported, invalidFont
+        case unsupported, invalidFont, tooLarge
 
         var errorDescription: String? {
             switch self {
             case .unsupported: String(localized: "Vyberte soubor OTF, TTF nebo složku.", comment: "Import error: the dropped or chosen item is not a font file or folder")
             case .invalidFont: String(localized: "Soubor neobsahuje čitelné písmo OTF nebo TTF.", comment: "Import error: the file has a font extension but no readable font data")
+            case .tooLarge: String(localized: "Soubor je větší než 256 MB, a proto se nenačetl.", comment: "Import error: a font file larger than the import limit")
             }
         }
     }
@@ -333,6 +334,8 @@ actor FontLibrary {
         try files.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? files.removeItem(at: staging) }
 
+        // No real font is this big; the check keeps a disguised file from filling the disk or stalling the import.
+        if let size = try source.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 256 * 1024 * 1024 { throw ImportError.tooLarge }
         let font = staging.appending(path: "font.\(format.rawValue)")
         try files.copyItem(at: source, to: font)
         let id = try fingerprint(of: font)

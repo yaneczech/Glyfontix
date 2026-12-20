@@ -83,34 +83,62 @@ struct GoogleFamily: Identifiable, Hashable, Sendable {
 enum GoogleFontsNetwork {
     static let catalogURL = URL(string: "https://fonts.google.com/metadata/fonts")!
 
+    /// The largest answer Glyfontix reads: a font family file is a few megabytes, the catalogue about as much.
+    static let maxBytes = 64 * 1024 * 1024
+
+    /// Only Google's own hosts, over HTTPS, and exactly: `evilgstatic.com` is not a subdomain of `gstatic.com`.
+    static func isTrusted(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased() else { return false }
+        return host == "fonts.google.com" || host == "fonts.googleapis.com" || host == "gstatic.com" || host.hasSuffix(".gstatic.com")
+    }
+
+    /// A redirect may only lead to another trusted address, so a server cannot send the app somewhere else.
+    private final class RedirectGuard: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(request.url.map(GoogleFontsNetwork.isTrusted) == true ? request : nil)
+        }
+    }
+
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
         // Glyfontix keeps its own copies; the system cache would only hold them twice.
         configuration.urlCache = nil
         configuration.timeoutIntervalForRequest = 30
         configuration.httpMaximumConnectionsPerHost = 6
-        return URLSession(configuration: configuration)
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        return URLSession(configuration: configuration, delegate: RedirectGuard(), delegateQueue: nil)
     }()
 
     /// The CSS API answers this old agent with plain TrueType, which Core Text reads as it is.
     static let truetypeAgent = "Mozilla/4.0"
 
     enum Failure: LocalizedError {
-        case status(Int), unreadable
+        case status(Int), unreadable, tooLarge
 
         var errorDescription: String? {
             switch self {
             case .status(let code): String(localized: "Server Google Fonts odpověděl chybou \(code).", comment: "Error when Google Fonts answers with an HTTP error. %lld is the HTTP status code")
             case .unreadable: String(localized: "Odpověď Google Fonts se nepodařilo přečíst.", comment: "Error when a Google Fonts answer is not in the expected format")
+            case .tooLarge: String(localized: "Odpověď Google Fonts je neobvykle velká, a proto se nestáhla.", comment: "Error when a Google Fonts answer exceeds the size limit")
             }
         }
     }
 
     static func get(_ url: URL, agent: String? = nil) async throws -> Data {
+        guard isTrusted(url) else { throw Failure.unreadable }
         var request = URLRequest(url: url)
         if let agent { request.setValue(agent, forHTTPHeaderField: "User-Agent") }
-        let (data, response) = try await session.data(for: request)
+        let (bytes, response) = try await session.bytes(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { throw Failure.status(http.statusCode) }
+        if response.expectedContentLength > Int64(maxBytes) { throw Failure.tooLarge }
+        // Read on, but stop at the limit instead of trusting the announced length.
+        var data = Data()
+        for try await byte in bytes {
+            data.append(byte)
+            if data.count > maxBytes { throw Failure.tooLarge }
+        }
         return data
     }
 
@@ -258,10 +286,13 @@ enum GoogleFontsNetwork {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         do {
             try await withThrowingTaskGroup(of: Void.self) { group in
-                for file in chosen where file.url.host()?.hasSuffix("gstatic.com") == true {
+                for file in chosen where GoogleFontsNetwork.isTrusted(file.url) {
+                    // Only the file's own name, never a path the answer chose.
+                    let name = (file.filename as NSString).lastPathComponent
+                    guard !name.isEmpty, !name.hasPrefix(".") else { continue }
                     group.addTask {
                         let bytes = try await GoogleFontsNetwork.get(file.url)
-                        try bytes.write(to: folder.appending(path: (file.filename as NSString).lastPathComponent))
+                        try bytes.write(to: folder.appending(path: name, directoryHint: .notDirectory))
                     }
                 }
                 try await group.waitForAll()
@@ -316,7 +347,7 @@ actor GooglePreviews {
     private static func fontURL(in css: String) -> URL? {
         guard let start = css.range(of: "url(")?.upperBound, let end = css[start...].firstIndex(of: ")") else { return nil }
         let url = URL(string: String(css[start..<end]).trimmingCharacters(in: CharacterSet(charactersIn: "'\"")))
-        return url?.host()?.hasSuffix("gstatic.com") == true ? url : nil
+        return url.flatMap { GoogleFontsNetwork.isTrusted($0) ? $0 : nil }
     }
 
     /// Removes every preview font from the disk.

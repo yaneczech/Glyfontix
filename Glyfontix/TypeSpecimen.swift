@@ -63,7 +63,7 @@ struct FamilySpecimen: View {
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 specimenLabel(String(localized: "Česká diakritika", comment: "Specimen section label for the Czech diacritics sample line"))
-                                FontLine(text: "Vlaďka s taťkou míří z Kóbe domů", language: "cs", font: source.font(at: 29, values: values.wrappedValue), height: 46)
+                                FontLine(text: "Vlaďka s taťkou míří z Kóbe domů pro koně", language: "cs", font: source.font(at: 29, values: values.wrappedValue), height: 46)
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 specimenLabel(String(localized: "Číslice a interpunkce", comment: "Specimen section label: figures and punctuation"))
