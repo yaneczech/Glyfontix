@@ -86,7 +86,7 @@ enum SampleText {
 
     /// Further sentences per language: shorter pangrams, then ordinary copy with figures and punctuation.
     private static let alternativePreviews: [Sample] = [
-        Sample(language: "cs", text: "Vlaďka s taťkou míří z Kóbe domů pro koně"),
+        Sample(language: "cs", text: "Vlaďka s taťkou míří z Kóbe domů a čtou rýmovanou báseň"),
         Sample(language: "cs", text: "Příliš žluťoučký kůň úpěl ďábelské ódy"),
         Sample(language: "cs", text: "Ve čtvrtek 14. 3. v 18:30 začíná přednáška „Písmo ve městě“; vstupné 120 Kč."),
         Sample(language: "en", text: "Sphinx of black quartz, judge my vow."),

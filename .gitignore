@@ -3,3 +3,5 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 .hyperglot-cache
+build/
+dist/

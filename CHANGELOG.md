@@ -40,6 +40,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Security: a font's own web link opens only as http or https, never another URL scheme.
 - Security: a font file over 256 MB is refused at import.
 - Security: Release builds use the hardened runtime.
+- Tooling: `Tools/Release/release.sh` builds, signs with Developer ID, notarizes and zips a release; `Tools/run-checks.sh` runs the automated checks (feature filter, activation filter, Google hosts).
 - The drag badge is a small window beside the pointer instead of a view added to the window's content, which SwiftUI warned about.
 - The "variable" mark is a tag hanging from the card's top edge.
 - The Duplicates and Conflicts window uses the app's colours and a centred empty state. The Czech sample sentence about Vlaďka now carries an ň.

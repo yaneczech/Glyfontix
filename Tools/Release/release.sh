@@ -1,0 +1,75 @@
+#!/bin/bash
+# Builds, signs with Developer ID, notarizes and zips Glyfontix for distribution.
+#
+#   Tools/Release/release.sh [label]      e.g.  Tools/Release/release.sh beta.1
+#
+# One-time setup (see README.md in this folder):
+#   1. A "Developer ID Application" certificate in your login keychain.
+#   2. Notary credentials stored under a profile name:
+#        xcrun notarytool store-credentials glyfontix-notary --apple-id <id> --team-id <team> --password <app-specific password>
+#
+# Environment:
+#   DEVELOPER_ID    signing identity (default: the first "Developer ID Application" in the keychain)
+#   NOTARY_PROFILE  notarytool keychain profile (default: glyfontix-notary)
+#   SKIP_CHECKS=1   do not run Tools/run-checks.sh first
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+root=$(pwd)
+label="${1:-}"
+profile="${NOTARY_PROFILE:-glyfontix-notary}"
+build="$root/build/release"
+dist="$root/dist"
+
+fail() { echo "error: $*" >&2; exit 1; }
+
+identity="${DEVELOPER_ID:-}"
+if [ -z "$identity" ]; then
+    identity=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -1)
+fi
+[ -n "$identity" ] || fail "no 'Developer ID Application' certificate in the keychain. Create one in Xcode → Settings → Accounts → Manage Certificates."
+
+xcrun notarytool history --keychain-profile "$profile" >/dev/null 2>&1 \
+    || fail "notary profile '$profile' not found or not valid. Run: xcrun notarytool store-credentials $profile --apple-id <id> --team-id <team> --password <app-specific password>"
+
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "warning: the working tree has uncommitted changes; the build will include them." >&2
+fi
+
+if [ "${SKIP_CHECKS:-0}" != 1 ]; then
+    echo "→ Running checks"
+    Tools/run-checks.sh
+fi
+
+version=$(xcodebuild -project Glyfontix.xcodeproj -scheme Glyfontix -configuration Release -showBuildSettings 2>/dev/null \
+    | sed -n 's/^ *MARKETING_VERSION = //p' | head -1)
+name="Glyfontix-${version}${label:+-$label}"
+
+echo "→ Building $name with $identity"
+rm -rf "$build"
+xcodebuild -project Glyfontix.xcodeproj -scheme Glyfontix -configuration Release -derivedDataPath "$build" \
+    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" ENABLE_HARDENED_RUNTIME=YES \
+    OTHER_CODE_SIGN_FLAGS="--timestamp" build | tail -3
+app="$build/Build/Products/Release/Glyfontix.app"
+[ -d "$app" ] || fail "build produced no app"
+
+echo "→ Verifying signature"
+codesign --verify --deep --strict --verbose=2 "$app"
+codesign -dv "$app" 2>&1 | grep -q "flags=.*runtime" || fail "hardened runtime is not set"
+
+mkdir -p "$dist"
+upload="$dist/$name-notarize.zip"
+rm -f "$upload"
+ditto -c -k --keepParent "$app" "$upload"
+
+echo "→ Notarizing (this takes a few minutes)"
+xcrun notarytool submit "$upload" --keychain-profile "$profile" --wait
+xcrun stapler staple "$app"
+xcrun stapler validate "$app"
+spctl --assess --type execute --verbose=2 "$app"
+
+final="$dist/$name.zip"
+rm -f "$final" "$upload"
+ditto -c -k --keepParent "$app" "$final"
+shasum -a 256 "$final" | tee "$final.sha256"
+echo "✓ $final"
