@@ -1,69 +1,69 @@
-# Překlady Glyfontixu
+# Translating Glyfontix
 
-Všechny texty rozhraní jsou v jednom souboru: [`Glyfontix/Resources/Localizable.xcstrings`](Glyfontix/Resources/Localizable.xcstrings) (String Catalog). Zdrojovým jazykem je čeština. Klíčem každého textu je jeho české znění a každý text má poznámku pro překladatele, která říká, kde se v aplikaci objeví a co znamenají zástupné symboly.
+All interface strings live in one file: [`Glyfontix/Resources/Localizable.xcstrings`](Glyfontix/Resources/Localizable.xcstrings) (a String Catalog). The source language is Czech. The key of every string is its Czech wording, and every string carries a comment for translators that says where it appears in the app and what the placeholders mean.
 
-Teď jsou hotové jazyky **čeština** a **angličtina**.
+Finished languages: **Czech** and **English**.
 
-## Pro překladatele
+## For translators
 
-### Přidání jazyka v Xcode
+### Adding a language in Xcode
 
-1. Otevřete `Glyfontix.xcodeproj` a v navigátoru vyberte `Localizable.xcstrings`.
-2. Dole klikněte na **+** a vyberte jazyk.
-3. Projděte texty. Sloupec **Comment** popisuje kontext. Stav každého textu (nový, přeložený, potřebuje kontrolu) ukazuje Xcode.
-4. Ověřte vzhled: **Product → Scheme → Edit Scheme… → Run → Options → App Language**.
+1. Open `Glyfontix.xcodeproj` and select `Localizable.xcstrings` in the navigator.
+2. Click **+** at the bottom and choose a language.
+3. Go through the strings. The **Comment** column describes the context. Xcode shows each string's state (new, translated, needs review).
+4. Check how it looks: **Product → Scheme → Edit Scheme… → Run → Options → App Language**.
 
-### Přidání jazyka bez Xcode (XLIFF)
+### Adding a language without Xcode (XLIFF)
 
-Překladatelský nástroj (Crowdin, Lokalise, Poedit, memoQ…) dostane standardní soubor XLIFF:
+A translation tool (Crowdin, Lokalise, Poedit, memoQ…) takes a standard XLIFF file:
 
 ```sh
 xcodebuild -exportLocalizations -project Glyfontix.xcodeproj -localizationPath Localizations -exportLanguage de
 ```
 
-Hotový překlad vrátíte zpět:
+Bring the finished translation back with:
 
 ```sh
 xcodebuild -importLocalizations -project Glyfontix.xcodeproj -localizationPath Localizations/de.xcloc
 ```
 
-Nový jazyk pak ještě přidejte do `knownRegions` v projektu. V Xcode to udělá tlačítko **+** v kroku 2.
+Then add the new language to `knownRegions` in the project. In Xcode the **+** button in step 2 does that for you.
 
-### Na co dát pozor
+### Things to watch
 
-- **Zástupné symboly** `%@` (text) a `%lld` (číslo) musí v překladu zůstat. Jejich pořadí můžete změnit, pokud to jazyk vyžaduje (`%1$@`, `%2$lld`).
-- **Počty** („%lld rodin“, „%lld řezů“, „%lld souborů“) mají tvary podle čísla. V Xcode zvolte **Vary by Plural** a vyplňte tvary, které jazyk má. Čeština potřebuje tři tvary (1 rodina · 2 rodiny · 5 rodin) a „many“ pro desetinná čísla (1,5 rodiny).
-- **Odborné názvy** OpenType, Unicode, Core Text, OTF, TTF a kódy funkcí jako `liga` nebo `ss01` nechte beze změny. Poznámka u textu na to upozorní.
-- **Příklady v polích** (třeba „ď ť ů €“) nahraďte znaky typickými pro váš jazyk.
-- **Název aplikace** Glyfontix se nepřekládá.
+- **Placeholders** `%@` (text) and `%lld` (number) must stay in the translation. You may reorder them if your language needs it (`%1$@`, `%2$lld`).
+- **Counts** ("%lld families", "%lld styles", "%lld files") have forms that depend on the number. In Xcode choose **Vary by Plural** and fill in the forms your language has. Czech needs three forms (1 rodina · 2 rodiny · 5 rodin) plus "many" for decimals (1,5 rodiny).
+- **Technical terms** such as OpenType, Unicode, Core Text, OTF, TTF and feature codes like `liga` or `ss01` stay as they are. The string's comment says so.
+- **Examples in fields** (for instance "ď ť ů €") should be replaced with characters typical for your language.
+- **The app name** Glyfontix is not translated.
 
-## Pro vývojáře
+## For developers
 
-Pravidlo je jedno: **každý text, který uvidí uživatel, se zapisuje jako**
+There is one rule: **every string a user can see is written as**
 
 ```swift
-String(localized: "České znění", comment: "Kde se text objeví a co znamenají %@ / %lld")
+String(localized: "Czech wording", comment: "Where the text appears and what %@ / %lld mean")
 ```
 
-- Komentář píšeme anglicky, aby mu rozuměl každý překladatel.
-- Text, který se nepřekládá (čísla, názvy písem, technické hodnoty), patří do `Text(verbatim:)`.
-- Počty nikdy nesestavujte z čísla a pevného slova. Přidejte funkci do `Plural` v [`LibraryTheme.swift`](Glyfontix/LibraryTheme.swift) a v katalogu jí dejte plurálové tvary.
-- Nový text se do katalogu dostane sám při sestavení v Xcode. Z příkazové řádky katalog obnovíte skriptem:
+- Comments are written in English so that any translator can read them.
+- Text that is not translated (numbers, font names, technical values) goes in `Text(verbatim:)`.
+- Never build counts from a number and a fixed word. Add a function to `Plural` in [`LibraryTheme.swift`](Glyfontix/LibraryTheme.swift) and give it plural forms in the catalog.
+- A new string reaches the catalog by itself when you build in Xcode. From the command line, refresh the catalog with:
 
   ```sh
   Tools/Localization/sync.sh
   ```
 
-  Existující překlady skript zachová. Texty, které z kódu zmizely, označí jako zastaralé.
+  The script keeps existing translations and marks strings that disappeared from the code as stale.
 
-## Ukázkové věty v náhledu
+## Sample sentences in previews
 
-Pokud uživatel nezadá vlastní text náhledu, každá karta vybere první větu z [`SampleText.swift`](Glyfontix/SampleText.swift), kterou dané písmo **celou** pokrývá. Přednost mají jazyky nastavené v macOS, pak zbytek seznamu. Když písmo nepokryje žádnou větu, zobrazí se řada znaků, které písmo skutečně obsahuje. Ukázka tak nikdy nepotřebuje náhradní písmo.
+When the user has not typed a preview text, each card picks the first sentence from [`SampleText.swift`](Glyfontix/SampleText.swift) that the font covers **completely**. Languages set in macOS come first, then the rest of the list. If the font covers no sentence, a run of characters the font really contains is shown. A preview therefore never needs a fallback font.
 
-### Jazyk sazby
+### Typesetting language
 
-Každá ukázková věta nese kód jazyka a náhled ho předá Core Textu (`kCTLanguageAttributeName`). Díky tomu se použijí lokalizované tvary písma (OpenType `locl`). Jde například o srbskou a bulharskou cyrilici, rumunské ș ț s čárkou, turecké i, nizozemské IJ, katalánské l·l a japonské nebo čínské tvary znaků Han. Složité skripty (arabské napojování, indické ligatury, thajská diakritika) a obousměrný text sází Core Text sám. Pravolevé jazyky se zarovnají doprava.
+Every sample sentence carries a language code, and the preview passes it to Core Text (`kCTLanguageAttributeName`). That selects localized glyph forms (OpenType `locl`), for example Serbian and Bulgarian Cyrillic, Romanian ș ț with a comma, the Turkish i, the Dutch IJ, the Catalan l·l and Japanese or Chinese forms of Han characters. Complex scripts (Arabic joining, Indic ligatures, Thai marks) and bidirectional text are handled by Core Text itself. Right-to-left languages are aligned to the right.
 
-U vlastního textu se jazyk rozpozná automaticky (`TextLanguage.detect`). Když si rozpoznávání není jisté, jazyk se nenastaví a použijí se výchozí tvary. Špatně zvolený jazyk by byl horší než žádný. Jazyk jde nastavit i ručně v nabídce na konci pole pro text náhledu.
+For custom text the language is detected automatically (`TextLanguage.detect`). When detection is unsure, no language is set and the default forms are used, because a wrong language would be worse than none. The language can also be set by hand in the menu at the end of the preview text field.
 
-Ukázkové věty jsou obsah, ne texty rozhraní, takže se nepřekládají. Pro nový jazyk stačí do seznamu přidat jeho větu s kódem jazyka. Volba jazyka v nabídce pole pro text náhledu zároveň vloží jeho ukázkovou větu, pokud pole neobsahuje vlastní text.
+Sample sentences are content, not interface text, so they are not translated. To add a language, add its sentence with a language code to the list. Choosing a language in the preview field's menu also inserts its sample sentence, provided the field holds no custom text.

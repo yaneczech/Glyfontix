@@ -13,4 +13,4 @@ for file in "$derived"/Build/Intermediates.noindex/Glyfontix.build/**/*.stringsd
   args+=(--stringsdata "$file")
 done
 xcrun xcstringstool sync "$root/Glyfontix/Resources/Localizable.xcstrings" "${args[@]}"
-echo "Katalog je aktuální: Glyfontix/Resources/Localizable.xcstrings"
+echo "Catalogue is up to date: Glyfontix/Resources/Localizable.xcstrings"

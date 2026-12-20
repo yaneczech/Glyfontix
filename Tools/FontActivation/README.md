@@ -1,10 +1,10 @@
-# Ověření aktivace písem v Illustratoru
+# Verifying font activation in Illustrator
 
-`probe.swift` registruje soubor OTF nebo TTF přes Core Text v rozsahu aktuálního přihlášení. `illustrator.applescript` zkontroluje seznam písem v Illustratoru a v režimu `apply` použije řez v novém dočasném dokumentu, který zavře bez uložení.
+`probe.swift` registers an OTF or TTF file through Core Text for the current login session. `illustrator.applescript` checks Illustrator's font list and, in `apply` mode, uses the style in a new temporary document that it closes without saving.
 
-## Postup
+## Procedure
 
-Začni s otevřeným Illustratorem a místní kopií zkušebního písma, které zatím není aktivní. Použij jeho PostScript název, například `SourceSerif4-Bold` pro `SourceSerif4-Bold.otf`. Po registraci přepni z jiné aplikace zpět do Illustratoru, aby obnovil seznam písem.
+Start with Illustrator open and a local copy of a test font that is not active yet. Use its PostScript name, for example `SourceSerif4-Bold` for `SourceSerif4-Bold.otf`. After registering, switch to Illustrator from another app so that it refreshes its font list.
 
 ```zsh
 cd Tools/FontActivation
@@ -19,26 +19,26 @@ font_name='SourceSerif4-Bold'
 osascript illustrator.applescript lookup "$font_name"
 "$probe" activate "$font_file"
 "$probe" visible "$font_name"
-# Vrať se z jiné aplikace do Illustratoru.
+# Switch back to Illustrator from another app.
 osascript illustrator.applescript apply "$font_name"
 "$probe" deactivate "$font_file"
-# Vrať se z jiné aplikace do Illustratoru.
+# Switch back to Illustrator from another app.
 osascript illustrator.applescript lookup "$font_name"
 ```
 
-První a poslední dotaz v Illustratoru mají vrátit `missing`. Příkaz `apply` má vrátit PostScript název použitého řezu. Pro ověření konkrétního původu řezu vypisuje `visible` také cestu k souboru, když ji Core Text poskytne.
+The first and last Illustrator lookups should return `missing`. `apply` should return the PostScript name of the style it used. To confirm where a style came from, `visible` also prints the file path when Core Text provides one.
 
-## Výsledky
+## Results
 
-Na Apple Silicon (Mac14,5, macOS 27.3, Illustrator 31.0.1) se po návratu do již otevřeného Illustratoru podařilo použít statický OTF Source Serif 4 Bold, syntetický statický TTF a variabilní TTF Source Serif 4. Proces, který písmo registroval, už v okamžiku použití skončil a Illustrator zůstal ve stejném procesu. Po deaktivaci písmo zmizelo z Core Text hned a z Illustratoru po dalším přepnutí do aplikace. [Zdroj testovacích písem Adobe](https://github.com/adobe-fonts/source-serif/releases)
+On Apple Silicon (Mac14,5, macOS 27.3, Illustrator 31.0.1), after switching back to an already open Illustrator, it was possible to use the static OTF Source Serif 4 Bold, a synthetic static TTF and the variable TTF Source Serif 4. The process that registered the font had already exited when the font was used, and Illustrator stayed in the same process. After deactivation the font disappeared from Core Text at once and from Illustrator after the next switch into the app. [Adobe's test fonts](https://github.com/adobe-fonts/source-serif/releases)
 
-Při kolizi Core Text přijal dva soubory se stejným PostScript názvem. Kresbu nejprve poskytoval původní soubor a po jeho deaktivaci druhý. Úspěch volání registrace tedy sám o sobě nepotvrzuje, že systém vybral požadovanou verzi. Produkční aktivace má při zjištěné kolizi ověřit zdroj vybraného řezu a existující registrace automaticky neměnit.
+On a collision Core Text accepted two files with the same PostScript name. The original file supplied the drawing first, and after it was deactivated the second one did. A successful registration call therefore does not by itself confirm that the system chose the requested version. When production activation detects a collision, it should check the source of the selected style and must not change existing registrations automatically.
 
-Ověřeno je i sestavení univerzálního programu pro `arm64` a `x86_64` s minimální verzí macOS 14. Zbývá zopakovat průchod na fyzickém Intelu, ověřit macOS 14 a potvrdit zmizení aktivovaných písem po odhlášení a opětovném přihlášení.
+Building a universal binary for `arm64` and `x86_64` with a minimum of macOS 14 was verified as well. Still to do: repeat the run on a physical Intel Mac, verify macOS 14, and confirm that activated fonts disappear after logging out and back in.
 
-## Regrese hromadné deaktivace
+## Bulk deactivation regression
 
-Test vkládá chybu na třetím souboru a kontroluje obnovení předchozích registrací v jejich původních rozsazích. Používá zkušební registr v paměti. Spouští se z kořene projektu v Zsh.
+The test injects a failure on the third file and checks that the previous registrations are restored in their original scopes. It uses an in-memory test registry. Run it from the project root in Zsh.
 
 ```zsh
 test_dir=$(mktemp -d)

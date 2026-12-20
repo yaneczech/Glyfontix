@@ -1,138 +1,138 @@
-# Glyfontix: plán funkcí a rozvržení
+# Glyfontix: feature and layout plan
 
-Prosinec 2026, revize 19. 12. 2026 po vizuálním a grafickém auditu ([DESIGN-AUDIT.md](DESIGN-AUDIT.md)). Vychází z [AUDIT.md](AUDIT.md), [COMPETITION.md](COMPETITION.md) a tvých požadavků. Úplný seznam funkcí v angličtině je ve [FEATURES.md](FEATURES.md).
+December 2026, revised 19 Dec 2026 after the visual and graphic audit ([DESIGN-AUDIT.md](DESIGN-AUDIT.md)). Based on [AUDIT.md](AUDIT.md), [COMPETITION.md](COMPETITION.md) and the owner's requirements. The full feature list is in [FEATURES.md](FEATURES.md).
 
-**Hlavní pravidlo:** okno ukazuje písma, nastavení ukazuje volby. Každá funkce má jedno místo a nepřidává do hlavičky další řádek.
+**Main rule:** the window shows fonts, settings show options. Every feature has one place and does not add another row to the header.
 
-## Rozvržení
+## Layout
 
 ```
 ┌──────────────┬──────────────────────────────────────────────┐
-│ Symbol       │  Písma | Písmolijny | Párování | Objevit  ⌘1–4 │
-│ Glyfontix    │  Nadpis · počty                               │
-│              │  Hledat   Text náhledu · jazyk   Filtry        │
-│ Knihovna     │                  Velikost   Porovnání          │
-│ Aktivní      ├──────────────────────────────────────────────┤
-│              │  Karta písma                                  │
-│ Skupiny      │   ├ náhled                                    │
-│ Chytré sady  │   ├ lišta: ⚡ rodina · řez · ⌄ · skupina · Aa │
-│ Tagy         │   └ rozbalená rodina:  Řezy | Glyfy | Info    │
+│ Symbol       │  Fonts | Foundries | Pairing | Discover  ⌘1–4 │
+│ Glyfontix    │  Title · counts                               │
+│              │  Search   Preview text · language   Filters    │
+│ Library      │                  Size       Compare            │
+│ Active       ├──────────────────────────────────────────────┤
+│              │  Font card                                    │
+│ Groups       │   ├ preview                                   │
+│ Smart sets   │   ├ bar: ⚡ family · style · ⌄ · group · Aa    │
+│ Tags         │   └ expanded family:  Styles | Glyphs | Info   │
 │              ├──────────────────────────────────────────────┤
-│ + Přidat     │  Porovnání (police) · Paleta a kontrast        │
+│ + Add        │  Compare (shelf) · Palette and contrast        │
 └──────────────┴──────────────────────────────────────────────┘
-     Nastavení (⌘,): Obecné · Aktivace · Knihovna · O aplikaci
-         Řádek nabídek: ikona s počtem aktivních písem
+     Settings (⌘,): General · Activation · Library · About
+         Menu bar: icon with the number of active fonts
 ```
 
-### Taby pracovišť (hotovo)
-- **Písma (⌘1):** seznam karet z knihovny nebo z písem aktivních v macOS.
-- **Písmolijny (⌘2):** dlaždice písmolijen se vzorkem, složky s drobečkovou navigací (zpět ⌘[), vlastní loga přetažením.
-- **Párování (⌘3):** Pairing Studio, viz níže.
-- **Objevit (⌘4):** veřejný katalog Google Fonts, viz níže.
+### Workspace tabs (done)
+- **Fonts (⌘1):** a list of cards from the library or from the fonts active in macOS.
+- **Foundries (⌘2):** foundry tiles with a sample, folders with breadcrumb navigation (back ⌘[), custom logos by drag and drop.
+- **Pairing (⌘3):** Pairing Studio, see below.
+- **Discover (⌘4):** the public Google Fonts catalogue, see below.
 
-Porovnání zůstává jako police pod pracovištěm, protože se do ní přetahuje přímo ze seznamu. Panel Paleta a kontrast má 20 barevných předvoleb v pěti skupinách (popover), prohození barev a hodnocení AA/AAA.
+Compare stays a shelf below the workspace, because fonts are dragged onto it straight from the list. The Palette and contrast panel has 20 colour presets in five groups (popover), a colour swap and AA/AAA ratings.
 
-### Karta písma (hotovo)
-Detail písma je rozbalení karty, ne samostatné okno. Kartu rozbalí tlačítko u počtu řezů nebo mezerník. Uvnitř jsou tři taby:
-- **Řezy:** všechny řezy pod sebou, seřazené podle šířky, pak tloušťky, kurzíva za stojatým řezem. Klik na řez ho nastaví na kartě. Pojmenované instance variabilních písem se zatím zvlášť neukazují.
-- **Glyfy:** mřížka znaků podle skupin. Klik otevře detail znaku s metrikami (vodorovné korálově, svislé modře), názvem, Unicode, glyfem, HTML a UTF-8. Kopírování je v detailu a v kontextové nabídce, tažení vloží znak do jiné aplikace.
-- **Info:** výrobce, designér, licence, verze, počty glyfů, funkce, osy, soubor s odhalením ve Finderu.
+### Font card (done)
+Font detail is an expansion of the card, not a separate window. The button next to the style count, or the space bar, expands the card. Inside are three tabs:
+- **Styles:** all styles one under another, sorted by width, then weight, with the italic after the upright. A click sets the style on the card. Named instances of variable fonts are not shown separately yet.
+- **Glyphs:** a grid of characters by group. A click opens the character detail with metrics (horizontal in coral, vertical in blue), name, Unicode, glyph, HTML and UTF-8. Copying is in the detail and in the context menu; dragging inserts the character into another app.
+- **Info:** foundry, designer, licence, version, glyph counts, features, axes, and the file with reveal in Finder.
 
-**Aktivace:** blesk před názvem rodiny. Vyplněný žlutě = aktivní v macOS, šedý obrys = neaktivní, klik přepne. Stejný blesk je na kartách v Objevit.
+**Activation:** the bolt before the family name. Filled yellow = active in macOS, grey outline = inactive, a click toggles it. The same bolt is on the cards in Discover.
 
-**Nabídka typografie „Aa“:** zarovnání, velikost písmen, kapitálky, funkce OpenType, které písmo má, osy variabilního písma, negativ. Tečka u „Aa“ ukazuje změnu proti výchozímu stavu.
+**The "Aa" typography menu:** alignment, letter case, small caps, the OpenType features the font has, variable font axes, negative. A dot on "Aa" shows a change from the default.
 
-### Postranní panel (hotovo)
-- **Zdroj:** Knihovna, nebo Aktivní v macOS.
-- **Skupiny:** devět automatických skupin s učením z oprav. Rodinu jde do skupiny přetáhnout.
-- **Chytré sady:** uložená hledání (zdroj, název, tag, skupina, písmolijna, znaky, OpenType, jazyk), přejmenování, smazání, uložení změn zpět.
-- **Tagy:** přiřazení přetažením na štítek.
+### Sidebar (done)
+- **Source:** Library, or Active in macOS.
+- **Groups:** nine automatic groups that learn from corrections. A family can be dragged into a group.
+- **Smart sets:** saved searches (source, name, tag, group, foundry, characters, OpenType, language), rename, delete, save changes back.
+- **Tags:** assigned by dragging onto a label.
 
-### Objevit (hotovo, fáze 1–3)
-Veřejný katalog Google Fonts (fonts.google.com/metadata/fonts, bez API klíče). Zapíná se souhlasem, nic se nestahuje předem. Katalog se ukládá do Application Support; při otevření se obnoví, je-li starší než den. Náhledy jsou malé podmnožiny přes CSS API `text=` v mezipaměti Caches. Blesk před názvem přidá a aktivuje, Přidat jen stáhne do knihovny. Filtry skupina, latin-ext, variabilní; řazení oblíbenost, trend, nejnovější, název.
+### Discover (done, phases 1–3)
+The public Google Fonts catalogue (fonts.google.com/metadata/fonts, no API key). It is switched on with consent and nothing is downloaded in advance. The catalogue is stored in Application Support and refreshed on opening if it is older than a day. Previews are small subsets through the CSS API `text=` in the Caches cache. The bolt before a name adds and activates; Add only downloads into the library. Filters: group, latin-ext, variable; sorting: popularity, trending, newest, name.
 
-Zbývá: rozbalená karta s řezy, upozornění na nové verze, Fontshare. Text souhlasu musí říct, že se do Googlu posílají i znaky textu náhledu (až 200 různých).
+Still to do: an expanded card with styles, notices about new versions, Fontshare. The consent text must say that the characters of the preview text (up to 200 different ones) are also sent to Google.
 
-### Nastavení (⌘,) (hotovo)
-- **Obecné:** vzhled, jazyk aplikace (systém / čeština / angličtina), výchozí text a velikost náhledu, Objevit.
-- **Aktivace:** rozsah (dokud běží Glyfontix / do odhlášení / trvale), obnovení aktivních písem po spuštění, automatická aktivace s posledními událostmi, ikona v řádku nabídek.
-- **Knihovna:** umístění s odhalením ve Finderu, poškozené položky do koše, přehled duplicit (prvních 8 skupin).
-- **O aplikaci:** verze, licence GPL, poznámky k Lucide, Hyperglot a CLDR.
+### Settings (⌘,) (done)
+- **General:** appearance, app language (system / Czech / English), default preview text and size, Discover.
+- **Activation:** scope (while Glyfontix runs / until logout / permanent), restoring active fonts at launch, automatic activation with recent events, menu bar icon.
+- **Library:** location with reveal in Finder, damaged items to the Trash, a duplicates overview (first 8 groups).
+- **About:** version, GPL licence, notes on Lucide, Hyperglot and CLDR.
 
-Zbývá: změna umístění knihovny, sledované složky, řešení duplicit (dnes jen přehled).
+Still to do: changing the library location, watched folders, resolving duplicates (today only an overview).
 
-## Párování písem (Pairing Studio)
+## Font pairing (Pairing Studio)
 
-**Stav:** hotovo (prosinec 2026): pracoviště (⌘3), profily, skóre, zdůvodnění, učení z 👍/👎, vlastní dvojice (libovolný partner, prohození nadpisu a textu), uložené dvojice (tab Uložené v pravém sloupci) a vlastní text ukázky. Jazyk ukázky se zatím bere z jazyka systému, volba jazyka v editoru ukázky chybí.
+**Status:** done (December 2026): the workspace (⌘3), profiles, scores, explanations, learning from 👍/👎, custom pairs (any partner, swapping heading and text), saved pairs (the Saved tab in the right column) and custom sample text. The sample language is still taken from the system language; choosing a language in the sample editor is missing.
 
-### Pracoviště
-- **Vlevo:** výchozí písmo (vybraná karta nebo přetažené písmo) a role, kterou hledám: k nadpisu hledám text, nebo k textu nadpis.
-- **Uprostřed:** živá ukázka: nadpis, perex, odstavec, popisek. Vlastní text a jazyk sazby.
-- **Vpravo:** návrhy seřazené podle skóre, každý s krátkým zdůvodněním („Kontrast: serif × grotesk“, „Shodná x‑výška ±2 %“, „Stejný designér“).
-- **Ovládání návrhů:** 👍 a 👎 u návrhu, uložení dvojice do knihovny a přetažení do porovnání.
+### Workspace
+- **Left:** the starting font (the selected card or a dragged font) and the role I am looking for: a text font for a heading, or a heading for a text.
+- **Middle:** a live sample: heading, lead, paragraph, caption. Custom text and typesetting language.
+- **Right:** suggestions sorted by score, each with a short reason ("Contrast: serif × grotesque", "Matching x-height ±2 %", "Same designer").
+- **Suggestion controls:** 👍 and 👎 on a suggestion, saving the pair to the library and dragging it into Compare.
 
-### Algoritmus
-Každá rodina dostane profil. Většinu údajů už počítá klasifikace a čte se jednou na pozadí:
+### Algorithm
+Every family gets a profile. Most values are already computed by the classifier and read once in the background:
 
-| Údaj | Zdroj |
+| Value | Source |
 |---|---|
-| Skupina, patky, kontrast, sklon, spojitost | `FontClassifier` |
-| x‑výška / výška verzálek, výška verzálek / em | `CTFontGetXHeight`, `CTFontGetCapHeight` |
-| Šířka (průměrná šířka a–z proti výšce x) | glyfy |
-| Tmavost (podíl inkoustu v „nadh“) | glyfy, stejně jako měření patek |
-| Rozsah řezů (tloušťky, kurzívy, variabilní osy) | `usWeightClass`, rodina |
-| Pokrytí jazyků a funkce OpenType | `FontCoverage` |
-| Písmolijna, designér, rok | tabulka `name` |
+| Group, serifs, contrast, slant, continuity | `FontClassifier` |
+| x-height / cap height, cap height / em | `CTFontGetXHeight`, `CTFontGetCapHeight` |
+| Width (average width of a–z against x-height) | glyphs |
+| Darkness (share of ink in "nadh") | glyphs, as in the serif measurement |
+| Range of styles (weights, italics, variable axes) | `usWeightClass`, family |
+| Language coverage and OpenType features | `FontCoverage` |
+| Foundry, designer, year | the `name` table |
 
-**Skóre dvojice (nadpis H, text T)** je vážený součet:
+**The score of a pair (heading H, text T)** is a weighted sum:
 
-1. **Vhodnost pro text (T):**
-   - středně velká x‑výška (0,48–0,56 em);
-   - nízký až střední kontrast, normální šířka;
-   - má Regular, Italic a Bold;
-   - pokrývá jazyk ukázky.
+1. **Fitness for text (T):**
+   - a medium x-height (0.48–0.56 em);
+   - low to medium contrast, normal width;
+   - has Regular, Italic and Bold;
+   - covers the sample language.
 
-   Skript, lomená písma, emoji a dekorativní písma jsou vyloučené.
-2. **Vhodnost pro nadpis (H):** výraznost (odchylka od průměru knihovny v kontrastu, šířce a tmavosti). Nadpis smí být cokoli kromě emoji.
-3. **Harmonie proporcí:** podobná x‑výška a výška verzálek, aby se v jednom řádku nerozjížděly, a příbuzná šířka.
-4. **Kontrast, nebo shoda, ale ne konflikt:** to je jádro. Vzdálenost tvarů *d* (stejná metrika jako u učení skupin):
-   - malá *d* znamená shodu: stejná rodina nebo superrodina, dobré;
-   - velká *d* s jinou skupinou znamená kontrast: serif × grotesk, dobré;
-   - střední *d* (dvě skoro stejné grotesky) znamená konflikt a dostane penalizaci.
+   Scripts, blackletter, emoji and decorative fonts are excluded.
+2. **Fitness for a heading (H):** distinctiveness (deviation from the library average in contrast, width and darkness). A heading may be anything except emoji.
+3. **Harmony of proportions:** similar x-height and cap height, so that they do not drift apart in one line, and related width.
+4. **Contrast or match, but not conflict:** this is the core. A shape distance *d* (the same metric as for group learning):
+   - a small *d* means a match: the same family or superfamily, good;
+   - a large *d* with a different group means contrast: serif × grotesque, good;
+   - a medium *d* (two almost identical grotesques) means conflict and is penalised.
 
-   Křivka skóre má tvar „U“.
-5. **Příbuznost:** bonus za stejnou písmolijnu, designéra nebo superrodinu (Sans + Serif se stejným kmenem jména). (Bonus za podobný rok vzniku zatím není.)
-6. **Pokrytí:** obě písma musí pokrýt text ukázky. Jinak se dvojice nenabídne, ne jen sníží v pořadí.
-7. **Učení:** 👍 a 👎 posunou váhy kritérií 1–5 pro tohoto uživatele (jednoduchá online logistická regrese s malým krokem a stropem). Navíc si zapamatují konkrétní dvojice.
+   The score curve is U-shaped.
+5. **Relationship:** a bonus for the same foundry, designer or superfamily (Sans + Serif with the same name stem). (A bonus for a similar year of origin does not exist yet.)
+6. **Coverage:** both fonts must cover the sample text. Otherwise the pair is not offered at all, not just ranked lower.
+7. **Learning:** 👍 and 👎 shift the weights of criteria 1–5 for this user (a simple online logistic regression with a small step and a cap). They also remember specific pairs.
 
-Hledá se jen v knihovně a aktivních písmech, jedna rodina proti všem předpočítaným profilům. Výsledkem je nejvýš 30 návrhů, z jednoho designového kmene nejvýš 2. Předvýběr kandidátů pro tisíce rodin zatím není; až bude knihovna takhle velká, je potřeba změřit čas.
+Only the library and active fonts are searched, one family against all precomputed profiles. The result is at most 30 suggestions, at most 2 from one design stem. There is no candidate pre-selection for thousands of families yet; once a library is that large, the time needs to be measured.
 
-## Cesta k verzi 1.0
+## The road to version 1.0
 
-Revize 19. 12. 2026. Původní body 1–6 jsou hotové (ikona a logo, rozbalení rodiny a „Aa“, nastavení a rozsahy aktivace, glyfy a info, párování, chytré sady, písmolijny, automatická aktivace, Objevit). Zbývá dotáhnout spolehlivost a konzistenci.
+Revised 19 Dec 2026. The original points 1–6 are done (icon and logo, family expansion and "Aa", settings and activation scopes, glyphs and info, pairing, smart sets, foundries, automatic activation, Discover). What remains is reliability and consistency.
 
-1. ✅ **Aktivace bez překvapení** (hotovo 19. 12. 2026).
-   - Blesk pracuje s celou rodinou, i když hledání ukazuje jen některé řezy.
-   - Tři stavy: zapnuto, částečně (spodní polovina blesku), vypnuto. Klik na částečný stav zapne celou rodinu.
-   - Zapnutí je všechno, nebo nic: když jeden soubor selže, už zapnuté se zase uvolní.
-   - Po spuštění se zapamatovaná písma přečtou dřív, než je cokoli přepíše.
-   - Písma zapnutá s rozsahem „Dokud běží Glyfontix“ (i automatickou aktivací) se evidují zvlášť a při ukončení se uvolní právě ona, ať je nastavení mezitím jakékoli.
-   - Soubory z Finderu čekají ve frontě, dokud aplikace startuje nebo importuje.
-   - Blesk má plochu 28 pt, VoiceOver ho čte podle akce (Aktivovat, Deaktivovat, Přidat a aktivovat, Probíhá…) a bublina říká zvolený rozsah.
-2. **Úplný život písma v knihovně.**
-   - Odebrání písma z knihovny (s deaktivací a odebráním z porovnání).
-   - Import do obsazeného, ale nečitelného místa; jasné hlášení „nic k importu“.
-   - Přehled duplicit s identitou souborů a možností vybrat, co ponechat.
-3. **Konzistentní prohlížení.**
-   - Typografická stupnice, rádiusy a mezery jako tokeny v `LibraryTheme` (DESIGN-AUDIT B).
-   - Seznam zůstává při pokročilém hledání, viditelný fokus, návrat fokusu z inspektoru.
-   - Znak přetečení u vzorků, jedno pojmenování „Detail“, správně vybraný tab u jednořezové rodiny.
-   - Akcentový text s kontrastem 4,5 : 1 i na světlé ploše a v postranním panelu.
-4. **Objevit a porovnání.**
-   - Náhled vázaný na text, viditelná chyba obnovení, „V knihovně“ vs. „V macOS“, přesnější text souhlasu.
-   - Porovnání: stejná pravidla pro duplicity u tlačítka i přetažení, osy svázané s kartou i po přeřazení.
-5. **Ověření před vydáním.** Čeština i angličtina, světlý i tmavý režim, nejmenší okno, Objevit offline, restart a odhlášení, služba Finderu, řádek nabídek, VoiceOver. Pak aktualizovat COMPETITION.md.
+1. ✅ **Activation without surprises** (done 19 Dec 2026).
+   - The bolt works with the whole family, even when a search shows only some styles.
+   - Three states: on, partial (the lower half of the bolt), off. A click on the partial state switches the whole family on.
+   - Switching on is all or nothing: when one file fails, those already switched on are released again.
+   - After launch, the remembered fonts are read before anything overwrites them.
+   - Fonts switched on with the scope "While Glyfontix runs" (including automatic activation) are tracked separately and exactly those are released on quit, whatever the setting is in the meantime.
+   - Files from Finder wait in a queue while the app is starting or importing.
+   - The bolt has a 28 pt hit area, VoiceOver reads it by action (Activate, Deactivate, Add and activate, In progress…) and the tooltip states the chosen scope.
+2. **The whole life of a font in the library.**
+   - Removing a font from the library (with deactivation and removal from Compare).
+   - Import into an occupied but unreadable place; a clear "nothing to import" message.
+   - A duplicates overview with file identity and a way to choose what to keep.
+3. **Consistent browsing.**
+   - Type scale, radii and spacing as tokens in `LibraryTheme` (DESIGN-AUDIT B).
+   - The list stays during an advanced search, visible focus, focus returns from the inspector.
+   - An overflow mark on samples, one name "Detail", the right tab selected for a single-style family.
+   - Accent text with a 4.5 : 1 contrast on a light surface and in the sidebar too.
+4. **Discover and Compare.**
+   - A preview tied to the text, a visible refresh error, "In library" vs. "In macOS", a more precise consent text.
+   - Compare: the same duplicate rules for the button and for dragging, axes tied to the card even after reordering.
+5. **Verification before release.** Czech and English, light and dark mode, the smallest window, Discover offline, restart and logout, the Finder service, the menu bar, VoiceOver. Then update COMPETITION.md.
 
-**Hotovo mimo pořadí:** Podobná písma (tlačítko na kartě a klávesa S, 40 nejbližších rodin podle tvaru). Filtr podle tvaru (tloušťka, šířka, výška x, kontrast; i v chytrých sadách). Kompaktní řádek karty v úzkém okně.
+**Done out of order:** Similar fonts (a button on the card and the S key, the 40 nearest families by shape). A shape filter (weight, width, x-height, contrast; in smart sets too). A compact card row in a narrow window.
 
-**Po verzi 1.0:** sledované složky a indexování na místě, Fontshare, upozornění na nové verze v Objevit, rozbalená karta katalogu, tabulkový pohled, export glyfů, kontrola dokumentů, synchronizace a týmy. Samostatný vzorník `FamilySpecimen` nemá v aplikaci žádný vstup: buď ho odstranit, nebo mu dát konkrétní úlohu.
+**After 1.0:** watched folders and indexing in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, document checking, sync and teams. The standalone `FamilySpecimen` specimen has no entry point in the app: either remove it or give it a concrete job.

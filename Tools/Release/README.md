@@ -1,28 +1,28 @@
-# Vydání Glyfontixu
+# Releasing Glyfontix
 
-`release.sh` sestaví aplikaci v konfiguraci Release, podepíše ji certifikátem Developer ID s Hardened Runtime, pošle ji k notarizaci Applu, přilepí k ní notarizační lístek a zabalí ji do `dist/Glyfontix-<verze>[-<štítek>].zip` se souborem `.sha256`. Předtím spustí `Tools/run-checks.sh`.
+`release.sh` builds the app in the Release configuration, signs it with a Developer ID certificate and the hardened runtime, submits it to Apple for notarization, staples the ticket, and zips the result to `dist/Glyfontix-<version>[-<label>].zip` with a `.sha256` file. It runs `Tools/run-checks.sh` first.
 
-## Jednorázová příprava
+## One-time setup
 
-1. **Certifikát** „Developer ID Application“ v přihlašovacím klíčence: Xcode → Settings → Accounts → tým → Manage Certificates → + → Developer ID Application. Skript najde první takový certifikát, nebo použij `DEVELOPER_ID="Developer ID Application: …"`.
-2. **Notarizační přístup** pod názvem profilu (výchozí `glyfontix-notary`). Heslo je heslo pro konkrétní aplikaci z appleid.apple.com, ne heslo k Apple ID:
+1. **A "Developer ID Application" certificate** in your login keychain: Xcode → Settings → Accounts → your team → Manage Certificates → + → Developer ID Application. The script picks the first such certificate, or set `DEVELOPER_ID="Developer ID Application: …"`.
+2. **Notary credentials** stored under a profile name (default `glyfontix-notary`). The password is an app-specific password from appleid.apple.com, not your Apple ID password:
 
    ```zsh
-   xcrun notarytool store-credentials glyfontix-notary --apple-id <apple id> --team-id <team id> --password <heslo pro aplikaci>
+   xcrun notarytool store-credentials glyfontix-notary --apple-id <apple id> --team-id <team id> --password <app-specific password>
    ```
 
-## Vydání
+## Releasing
 
 ```zsh
 Tools/Release/release.sh beta.1
 ```
 
-Číslo verze se bere z `MARKETING_VERSION` v projektu; štítek se jen přidá k názvu souboru. Před novou verzí zvedni `MARKETING_VERSION` a `CURRENT_PROJECT_VERSION` a doplň `CHANGELOG.md`.
+The version comes from `MARKETING_VERSION` in the project; the label is only added to the file name. Before a new version, raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` and update `CHANGELOG.md`.
 
-Výsledek ověř na jiném Macu (nebo v jiném uživatelském účtu): stažený zip rozbal, otevři aplikaci a Gatekeeper ji má pustit bez varování.
+Verify the result on another Mac (or in another user account): unzip the download and open the app. Gatekeeper should let it run without a warning.
 
-## Poznámky
+## Notes
 
-- Tento Mac zatím nemá žádný certifikát Developer ID v klíčence, proto skript tady nebyl spuštěn. Syntaxe je ověřená (`bash -n`) a Release build s Hardened Runtime byl sestaven a spuštěn nad izolovanou knihovnou.
-- Notarizace trvá obvykle několik minut. Při odmítnutí vypíše `xcrun notarytool log <id> --keychain-profile glyfontix-notary` důvod.
-- Aplikace není v sandboxu a nepotřebuje žádná entitlements.
+- The Mac this was written on had no Developer ID certificate in its keychain, so the script has not been run end to end. Its syntax is checked (`bash -n`), and a hardened-runtime Release build was built and launched against an isolated library.
+- Notarization usually takes a few minutes. If Apple rejects the build, `xcrun notarytool log <id> --keychain-profile glyfontix-notary` prints the reason.
+- The app is not sandboxed and needs no entitlements.

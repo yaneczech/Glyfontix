@@ -1,112 +1,112 @@
-# Vizuální a grafický audit Glyfontixu
+# Visual and graphic audit of Glyfontix
 
-Prosinec 2026. Audit udělal Codex (GPT‑6.2, vysoká úroveň uvažování) ve dvou kolech: nejdřív jen z devíti snímků aplikace (světlý a tmavý režim), pak nad celým zdrojovým kódem. Nálezy jsem prošel. Ty, které rozhodují o pořadí práce, jsem ověřil přímo v kódu.
+December 2026. The audit was done by Codex (GPT-6.2, high reasoning effort) in two rounds: first from nine screenshots of the app only (light and dark mode), then over the whole source code. I went through the findings. Those that decide the order of work I verified directly in the code.
 
-Stav nálezu:
-- **Ověřeno:** viděl jsem to v kódu nebo v běžící aplikaci.
-- **Codex:** Codex to doložil odkazem do kódu, já jsem to znovu nekontroloval.
+Finding status:
+- **Verified:** I saw it in the code or in the running app.
+- **Codex:** Codex backed it with a code reference; I did not check it again.
 
-Závažnost: **V** vysoká, **S** střední, **N** nízká. Funkční chyby, které už má [AUDIT.md](AUDIT.md), tu nejsou rozepsané znovu, jen odkázané.
+Severity: **H** high, **M** medium, **L** low. Functional bugs already in [AUDIT.md](AUDIT.md) are not described again here, only referenced.
 
-## Shrnutí
+## Summary
 
-Značka drží: lněný papír, slunečný výběr v postranním panelu, korál jen jako akcent a logo. Nejlépe vypadají obrazovky, kde vládne jeden vzorek písma (seznam aktivních písem, písmolijny, párování). Obecný dojem dělají ovládací prvky pod vzorkem. Systémové pickery, vlastní pilulky, textová menu a samotné ikony působí jako čtyři různé systémy.
+The brand holds: linen paper, a sunny selection in the sidebar, coral only as an accent and in the logo. The best-looking screens are those where one font sample rules (the list of active fonts, foundries, pairing). The general impression comes from the controls below the sample. System pickers, custom pills, text menus and the icons themselves feel like four different systems.
 
-Tři nejdůležitější věci:
+The three most important things:
 
-1. **Blesk ukazuje a mění jen odfiltrované řezy (V, Ověřeno).** Když hledáte „Bold“, seznam dostane rodinu zúženou na tučné řezy ([LibraryModel.swift](Glyfontix/LibraryModel.swift) `families(matching:)`). Blesk pak ukáže stav jen pro ně a jen je aktivuje. Je to nález F2 z AUDIT.md, nový blesk ho zdědil.
-2. **Obnovení aktivních písem po odhlášení nefunguje (V, Ověřeno).** Při startu `load()` nejdřív zavolá `refresh()` a ten přes `refreshActivation()` uloží seznam aktuálně aktivních souborů. Po odhlášení je ten seznam prázdný, takže přepíše zapamatovaná písma dřív, než je `restoreActiveFonts()` přečte.
-3. **Typografie rozhraní má 17 velikostí písma (S, Codex).** V malém pásmu se tlačí 10, 10,5, 11, 11,5, 12 a 12,5 pt. Ovládací prvky a pasivní popisky se proto od sebe těžko rozlišují.
+1. **The bolt shows and changes only the filtered styles (H, Verified).** When you search for "Bold", the list receives the family narrowed to the bold styles ([LibraryModel.swift](Glyfontix/LibraryModel.swift) `families(matching:)`). The bolt then shows the state for those only and activates only them. This is finding F2 of AUDIT.md; the new bolt inherited it.
+2. **Restoring active fonts after logout does not work (H, Verified).** At start `load()` first calls `refresh()`, which through `refreshActivation()` saves the list of currently active files. After a logout that list is empty, so it overwrites the remembered fonts before `restoreActiveFonts()` reads them.
+3. **The interface typography has 17 font sizes (M, Codex).** The small range is crowded with 10, 10.5, 11, 11.5, 12 and 12.5 pt. Controls and passive labels are therefore hard to tell apart.
 
-## A. Vizuální audit (co vidí uživatel)
+## A. Visual audit (what the user sees)
 
-| # | Záv. | Stav | Obrazovka | Nález | Oprava |
+| # | Sev. | Status | Screen | Finding | Fix |
 |---|---|---|---|---|---|
-| A1 | V | Ověřeno | Karta, Objevit | Blesk má jen 18 × 18 pt plochu pro klik. VoiceOver ho vždy čte jako „Aktivovat v macOS“, i když klik písmo vypne. U Objevit klik přidá a aktivuje, ale VoiceOver to neřekne. | Plocha 28 pt. Popisek podle akce: Aktivovat / Deaktivovat / Přidat a aktivovat. Bublina podle zvoleného rozsahu aktivace, ne vždy „do odhlášení“. `LibraryTheme.swift › ActivationBolt` |
-| A2 | S | Codex | Karta | Vzorek uřízne slovo i glyf uprostřed. Výška řádku navíc může zmenšit písmo pod 55 %, takže dva vzorky stejné velikosti vypadají různě velké. | Na pravém okraji krátké vyblednutí jako znak přetečení. V rozbalené kartě zalomený text. `FontPreview.swift › FontLine` |
-| A3 | S | Ověřeno | Karta | U rodiny s jedním řezem se karta otevře na Glyfech, ale žádný tab není označený jako vybraný. Tlačítko rozbalení se jednou jmenuje „31 řezů“ a jindy „Detail“, i když otevírá totéž. | Vázat vybraný tab na skutečně zobrazený. Jedno pojmenování „Detail ⌄“, počet řezů jako běžný údaj vedle. `LibraryFilters.swift › LibraryFamilyRow.body, metadata` |
-| A4 | S | Codex | Glyfy | Najetí myší i výběr znaku mají stejnou 10% výplň, výběr navíc korálový okraj. Klávesnicí se po glyfech pohybovat nedá. | Najetí jen jemná výplň, výběr výplň s okrajem, zvlášť kroužek pro fokus klávesnice, šipky pro pohyb. `CardDetails.swift › GlyphCell` |
-| A5 | S | Codex | Detail glyfu | Po zklidnění barev mají vodítka metrik vůči pozadí jen 1,9–2,7 : 1. Ve světlém režimu skoro mizí (ověřeno na snímku). | Zesílit vodorovná vodítka asi na 3 : 1, účaří nechat nejsilnější. `CardDetails.swift › GlyphDetail.horizontalColor, verticalColor` |
-| A6 | S | Codex | Hlavička Písma | Velikost písma a Porovnání stojí jen 10 pt od sebe a čtou se jako jedna skupina. Porovnání vypadá stejně otevřené i zavřené. | Mezi skupinami 16 pt. Otevřené Porovnání zvýraznit stejně jako vybraný stav jinde. `LibraryView.swift › sizeControl, compareToggle` |
-| A7 | S | Codex | Písmolijny | Název písmolijny má jeden řádek a zkrátí se („SCREEN Graphic Solutio…“). Bublina celý název neukáže. | Dva řádky pro název, celý název v bublině. `FoundryBrowser.swift › FoundryTile` |
-| A8 | S | Codex | Párování | Lišta „Text Arial Narrow ⌄ · Hledám · Text · Nadpis“ se čte těžko: slovo „Text“ je tam dvakrát v jiném významu. Při minimální šířce okna zbude na ukázku asi 214 pt. | Popisky „Výchozí písmo“ a „Hledám písmo pro: Text / Nadpis“. Pro úzké okno sloupec návrhů zúžit nebo přesunout pod ukázku. `PairingStudio.swift › anchorButton, rolePicker` |
-| A9 | S | Codex | Objevit | Po změně textu náhledu zůstane starý náhled a chyba načtení se neukáže. Neúspěšné obnovení katalogu (když už nějaký je) nic neohlásí. „V knihovně“ se ukazuje i u písma, které je jen v systému. | Náhled vázat na konkrétní text. Chybu obnovení ukázat vedle data aktualizace. Rozlišit „V knihovně“ a „V macOS“. `DiscoverView.swift › DiscoverCard`, `GoogleFonts.swift › load` |
-| A10 | S | Codex | Seznam | Fokus klávesnice není vidět (`focusEffectDisabled`). Výběr karty má stejný 2pt okraj, ať má seznam fokus, nebo ne. Inspektor po zavření nevrací fokus. | Odlišit fokus od výběru. Po zavření inspektoru vrátit fokus na tlačítko, které ho otevřelo. `LibraryView.swift › results, inspector` |
-| A11 | N | Codex | Postranní panel | Pomlčka u „Aktivní v macOS“ znamená „ještě nenačteno“, ale čte se jako nula. Rada u Chytrých sad odkazuje na tlačítko, které se ukáže až po zúžení výběru. | Místo pomlčky malý ukazatel načítání. Radu ukázat, jen když jde sadu uložit. `LibraryView.swift › SourceBlock, smartSetList` |
-| A12 | N | Codex | Negativ, náhled | Poznámka o chybějících znacích na negativní kartě v tmavém okně má jen asi 4,2 : 1. Text chyby náhledu má pevných 55 % (3,5 : 1 na světlé kartě). | Brát barvu textu karty (ink a průhlednost sekundárního textu) i pro tyto stavy. `FontPreview.swift › FontLine, FontPreview` |
-| A13 | N | Codex | Dlouhé názvy | Nadpis, počty a dlouhý tag v postranním panelu se nezkracují a umí přetéct sloupec. | Zkrácení se slovy v bublině. Omezit šířku položek ve `FlowLayout`. `LibraryView.swift › titleText, TagPill`, `LibraryTheme.swift › FlowLayout` |
+| A1 | H | Verified | Card, Discover | The bolt has only an 18 × 18 pt click area. VoiceOver always reads it as "Activate in macOS", even when a click switches the font off. In Discover a click adds and activates, but VoiceOver does not say so. | A 28 pt area. A label by action: Activate / Deactivate / Add and activate. A tooltip by the chosen activation scope, not always "until logout". `LibraryTheme.swift › ActivationBolt` |
+| A2 | M | Codex | Card | The sample cuts a word and a glyph in the middle. Line height can also shrink the type below 55 %, so two samples of the same size look different. | A short fade on the right edge as an overflow mark. Wrapped text in the expanded card. `FontPreview.swift › FontLine` |
+| A3 | M | Verified | Card | For a one-style family the card opens on Glyphs, but no tab is marked as selected. The expand button is once called "31 styles" and once "Detail", though it opens the same thing. | Bind the selected tab to the one actually shown. One name "Detail ⌄", the style count as an ordinary value next to it. `LibraryFilters.swift › LibraryFamilyRow.body, metadata` |
+| A4 | M | Codex | Glyphs | Hover and selection of a character have the same 10 % fill, selection adds a coral border. You cannot move between glyphs with the keyboard. | Hover only a light fill, selection a fill with a border, a separate ring for keyboard focus, arrow keys to move. `CardDetails.swift › GlyphCell` |
+| A5 | M | Codex | Glyph detail | After the colours were calmed, the metric guides have only 1.9–2.7 : 1 against the background. In light mode they almost vanish (verified on a screenshot). | Strengthen the horizontal guides to about 3 : 1, keep the baseline the strongest. `CardDetails.swift › GlyphDetail.horizontalColor, verticalColor` |
+| A6 | M | Codex | Fonts header | The font size and Compare are only 10 pt apart and read as one group. Compare looks equally open when closed and open. | 16 pt between groups. Highlight an open Compare like a selected state elsewhere. `LibraryView.swift › sizeControl, compareToggle` |
+| A7 | M | Codex | Foundries | A foundry name has one line and gets truncated ("SCREEN Graphic Solutio…"). The tooltip does not show the full name. | Two lines for the name, the full name in the tooltip. `FoundryBrowser.swift › FoundryTile` |
+| A8 | M | Codex | Pairing | The bar "Text Arial Narrow ⌄ · Looking for · Text · Heading" is hard to read: the word "Text" appears twice with different meanings. At the minimum window width only about 214 pt is left for the sample. | Labels "Starting font" and "Looking for a font for: Text / Heading". For a narrow window, narrow the suggestions column or move it below the sample. `PairingStudio.swift › anchorButton, rolePicker` |
+| A9 | M | Codex | Discover | After the preview text changes, the old preview stays and a load error is not shown. A failed catalogue refresh (when one exists already) reports nothing. "In library" is shown even for a font that is only in the system. | Bind the preview to the specific text. Show the refresh error next to the update date. Distinguish "In library" from "In macOS". `DiscoverView.swift › DiscoverCard`, `GoogleFonts.swift › load` |
+| A10 | M | Codex | List | Keyboard focus is not visible (`focusEffectDisabled`). A selected card has the same 2 pt border whether the list has focus or not. The inspector does not return focus when closed. | Distinguish focus from selection. After the inspector closes, return focus to the button that opened it. `LibraryView.swift › results, inspector` |
+| A11 | L | Codex | Sidebar | The dash next to "Active in macOS" means "not loaded yet" but reads as zero. The hint under Smart sets refers to a button that appears only after the selection is narrowed. | A small loading indicator instead of the dash. Show the hint only when the set can be saved. `LibraryView.swift › SourceBlock, smartSetList` |
+| A12 | L | Codex | Negative, preview | The note about missing characters on a negative card in a dark window has only about 4.2 : 1. The preview error text has a fixed 55 % (3.5 : 1 on a light card). | Use the card's text colour (ink and the opacity of secondary text) for these states too. `FontPreview.swift › FontLine, FontPreview` |
+| A13 | L | Codex | Long names | The heading, the counts and a long tag in the sidebar are not truncated and can overflow the column. | Truncate, with the full words in the tooltip. Limit the width of items in `FlowLayout`. `LibraryView.swift › titleText, TagPill`, `LibraryTheme.swift › FlowLayout` |
 
-## B. Grafický systém
+## B. Graphic system
 
-### Typografie rozhraní
+### Interface typography
 
-Codex napočítal 118 pevných velikostí písma v kódu, k tomu 7× `.caption`, 13× `.callout` a 1× `.headline`.
+Codex counted 118 fixed font sizes in the code, plus 7× `.caption`, 13× `.callout` and 1× `.headline`.
 
-| Velikost (pt) | Výskytů | Kde hlavně |
+| Size (pt) | Occurrences | Mostly where |
 |---:|---:|---|
-| 10 | 4 | sekční popisky, licence |
-| 10,5 | 3 | postranní panel, kódy OpenType |
-| 11 | 8 | filtry, menu jazyka |
-| **11,5** | **31** | metadata karet, metriky, počty, tagy |
-| **12** | **22** | příkazy, pole, Párování |
-| 12,5 | 9 | Info, prázdné stavy |
-| **13** | **12** | názvy rodin, pole |
-| 14 / 15 | 1 / 6 | malé nadpisy |
-| 17 / 19 / 20 | 5 / 1 / 3 | nadpisy panelů |
-| 22 / 24 | 4 / 3 | počty v hlavičkách, značka |
-| 32 / 34 | 4 / 1 | nadpisy pracovišť |
-| 44 | 1 | otazník u neznámé písmolijny |
+| 10 | 4 | section labels, licence |
+| 10.5 | 3 | sidebar, OpenType codes |
+| 11 | 8 | filters, language menu |
+| **11.5** | **31** | card metadata, metrics, counts, tags |
+| **12** | **22** | commands, fields, Pairing |
+| 12.5 | 9 | Info, empty states |
+| **13** | **12** | family names, fields |
+| 14 / 15 | 1 / 6 | small headings |
+| 17 / 19 / 20 | 5 / 1 / 3 | panel headings |
+| 22 / 24 | 4 / 3 | counts in headers, brand mark |
+| 32 / 34 | 4 / 1 | workspace headings |
+| 44 | 1 | the question mark for an unknown foundry |
 
-Návrh stupnice: **11** (sekční popisky, tagy), **12** (metadata, metriky, příkazy), **13** (názvy, pole), **15** (malé nadpisy), **20** (nadpisy panelů), **22** (počty), **24** (značka), **32** (nadpisy pracovišť). Výjimky: 10 pt neproporcionální písmo pro licenci a 44 pt otazník. Vzorky písem mají vlastní stupnici a do téhle nepatří.
+A proposed scale: **11** (section labels, tags), **12** (metadata, metrics, commands), **13** (names, fields), **15** (small headings), **20** (panel headings), **22** (counts), **24** (brand mark), **32** (workspace headings). Exceptions: 10 pt monospaced type for the licence and the 44 pt question mark. Font samples have their own scale and do not belong in this one.
 
-### Rádiusy, tahy, mezery, ikony
+### Radii, strokes, spacing, icons
 
-| Vlastnost | Dnes | Návrh |
+| Property | Today | Proposal |
 |---|---|---|
-| Rádius rohů | 5, 6, 7, 9, 10, 11, 12, 18, 24, 26, 100 | **6** buňky a vzorníky, **10** ovládací prvky a vnitřní panely, **18** karty, **24** překryvy, kapsle místo 100 |
-| Tah | 1; 1,25; 1,5; 2; 3 pt | **1** hranice, **2** fokus a aktivní stav, přerušovaný tah jen pro cíl přetažení |
-| Mezery | v jednom souboru až 24 různých hodnot (−14 až 40) | **2 / 4 / 8 / 12 / 16 / 24 / 32**, okraj obsahu 24 pt, odsazení vzorku 32 pt, 40 pt hlavička |
-| Ikony | 10–18 pt v devíti velikostech, prázdné stavy 22–30 | **12** drobné, **14** běžné akce, **18** navigace, **24/28** prázdné stavy; plocha pro klik 28 pt nezávisle na kresbě |
+| Corner radius | 5, 6, 7, 9, 10, 11, 12, 18, 24, 26, 100 | **6** cells and swatches, **10** controls and inner panels, **18** cards, **24** overlays, a capsule instead of 100 |
+| Stroke | 1; 1.25; 1.5; 2; 3 pt | **1** borders, **2** focus and active state, a dashed stroke only for a drop target |
+| Spacing | up to 24 different values in one file (−14 to 40) | **2 / 4 / 8 / 12 / 16 / 24 / 32**, content margin 24 pt, sample inset 32 pt, 40 pt header |
+| Icons | 10–18 pt in nine sizes, empty states 22–30 | **12** small, **14** ordinary actions, **18** navigation, **24/28** empty states; a 28 pt click area regardless of the drawing |
 
-Hlavičky a dlaždice písmolijen začínají na 32 pt, karty v Písmech a Objevit na 24 pt, police Porovnání na 22 pt. Proto se okraje mezi obrazovkami mírně rozjíždějí. Pole hledání v Písmolijnách má vnitřní odsazení dvakrát (14 + 14 pt).
+Headers and foundry tiles start at 32 pt, cards in Fonts and Discover at 24 pt, the Compare shelf at 22 pt. That is why the margins between screens drift slightly. The search field in Foundries has its inner padding twice (14 + 14 pt).
 
-### Barvy a kontrast (WCAG, spočteno z hodnot v `LibraryTheme.swift`)
+### Colours and contrast (WCAG, computed from the values in `LibraryTheme.swift`)
 
-| Popředí | Světlá plocha E8EDDF | Světlá karta F4F6EF | Světlý panel CFDBD5 | Tmavá plocha 242423 | Tmavá karta 333533 | Tmavý panel 2C2E2D |
+| Foreground | Light surface E8EDDF | Light card F4F6EF | Light panel CFDBD5 | Dark surface 242423 | Dark card 333533 | Dark panel 2C2E2D |
 |---|---:|---:|---:|---:|---:|---:|
-| Text (carbon / len) | 13,0 | 14,3 | 10,9 | 13,0 | 10,4 | 11,5 |
-| Sekundární text (68 % / 60 %) | 5,0 | 5,2 | 4,6 | 5,6 | 4,8 | 5,2 |
-| Hranice ovládacích prvků (55 % / 42 %) | 3,4 | 3,5 | 3,2 | 3,5 | 3,2 | 3,3 |
-| Akcent (C2461F / FF7247) | **4,2** | 4,6 | **3,5** | 5,7 | 4,6 | 5,0 |
-| Slunce F5CB5C | 1,3 | 1,4 | 1,1 | 10,0 | 8,0 | 8,8 |
+| Text (carbon / linen) | 13.0 | 14.3 | 10.9 | 13.0 | 10.4 | 11.5 |
+| Secondary text (68 % / 60 %) | 5.0 | 5.2 | 4.6 | 5.6 | 4.8 | 5.2 |
+| Control borders (55 % / 42 %) | 3.4 | 3.5 | 3.2 | 3.5 | 3.2 | 3.3 |
+| Accent (C2461F / FF7247) | **4.2** | 4.6 | **3.5** | 5.7 | 4.6 | 5.0 |
+| Sun F5CB5C | 1.3 | 1.4 | 1.1 | 10.0 | 8.0 | 8.8 |
 
-- Korálový text na světlé ploše (4,2) a v postranním panelu (3,5) nesplní 4,5 : 1 pro malý text. Návrh: zvláštní role „akcentový text“ s tmavším korálem pro malé popisky na světlých plochách.
-- Žlutý blesk má ve světlém režimu tmavý obrys, takže nízký kontrast slunce (1,3) mu nevadí.
-- Sekundární text i hranice ovládacích prvků splňují WCAG na všech plochách.
+- Coral text on a light surface (4.2) and in the sidebar (3.5) does not meet 4.5 : 1 for small text. Proposal: a separate "accent text" role with a darker coral for small labels on light surfaces.
+- The yellow bolt has a dark outline in light mode, so the low contrast of the sun (1.3) does not matter to it.
+- Secondary text and control borders meet WCAG on all surfaces.
 
-### Barevné předvolby porovnání (hotovo)
+### Compare colour presets (done)
 
-Čtyři předvolby (Papír, Inkoust, Mech, Švestka) měly kontrast 10–14 : 1, ale pokrývaly hlavně tlumené tmavé na světlém. Chyběl novinový papír, kraftový karton, plochy aplikace, výrazné barvy, značení a schválně slabý kontrast. Codex navrhl 20 dvojic v pěti skupinách. Kontrast všech jsem přepočítal a sedí. Všech 16 běžných dvojic splňuje AAA (≥ 7 : 1). Skupina Zátěžové testy je pod ním schválně, ukazuje, kde se tenké tahy ztrácejí.
+The four presets (Paper, Ink, Moss, Plum) had a contrast of 10–14 : 1, but mostly covered muted dark-on-light. Newsprint, kraft board, the app's surfaces, vivid colours, signage and deliberately weak contrast were missing. Codex proposed 20 pairs in five groups. I recomputed the contrast of all of them and it holds. All 16 ordinary pairs meet AAA (≥ 7 : 1). The Stress tests group is deliberately below it and shows where thin strokes get lost.
 
-| Skupina | Předvolby |
+| Group | Presets |
 |---|---|
-| Papír a tisk | Papír 10,32 · Noviny 8,08 · Karton 7,92 · Rubín 8,32 |
-| Tmavé plochy | Inkoust 14,17 · Břidlice 8,58 · Uhel 13,03 · Terminál 10,34 |
-| Barvy a značka | Len 13,03 · Švestka 10,73 · Mech 11,15 · Slunce 10,05 |
-| Vysoký kontrast | Saze 21,00 · Reflektor 19,46 · Smalt 10,16 · Laguna 10,93 |
-| Zátěžové testy | Korál 5,73 · Prach 3,85 · Mlha 2,47 · Jíl 1,62 |
+| Paper and print | Paper 10.32 · Newsprint 8.08 · Kraft 7.92 · Ruby 8.32 |
+| Dark surfaces | Ink 14.17 · Slate 8.58 · Charcoal 13.03 · Terminal 10.34 |
+| Colours and brand | Linen 13.03 · Plum 10.73 · Moss 11.15 · Sun 10.05 |
+| High contrast | Soot 21.00 · Spotlight 19.46 · Enamel 10.16 · Lagoon 10.93 |
+| Stress tests | Coral 5.73 · Dust 3.85 · Mist 2.47 · Clay 1.62 |
 
-V panelu je místo mřížky jeden řádek s aktuální dvojicí. Předvolby se otevírají v popoveru po skupinách, název a kontrast se ukáže při najetí myší. Přibylo tlačítko Prohodit barvy a řádek „AAA běžný text“.
+Instead of a grid, the panel has one row with the current pair. Presets open in a popover by group, and the name and contrast appear on hover. A Swap colours button and an "AAA body text" row were added.
 
-## 10 oprav s nejlepším poměrem účinku a práce
+## 10 fixes with the best ratio of effect to effort
 
-1. **Blesk pracuje s celou rodinou** a umí stav „částečně aktivní“. `LibraryView.swift › results`, `LibraryModel.swift › isActive, setActive`
-2. **Přečíst zapamatovaná aktivní písma dřív, než je `refresh()` přepíše.** `LibraryModel.swift › load, refreshActivation, restoreActiveFonts`
-3. **Blesk: plocha 28 pt a popisky podle akce** (Aktivovat, Deaktivovat, Přidat a aktivovat, probíhá). `LibraryTheme.swift › ActivationBolt`
-4. **Při pokročilém hledání nechat seznam na místě** a průběh ukázat u Filtrů. `LibraryView.swift › results`
-5. **Opravit vybraný tab u rodiny s jedním řezem, jeden popisek „Detail“, viditelný stav Porovnání.** `LibraryFilters.swift`, `LibraryView.swift › compareToggle`
-6. **Objevit: náhled vázaný na text a viditelná chyba obnovení katalogu.** `DiscoverView.swift`, `GoogleFonts.swift`
-7. **Viditelný fokus klávesnice a návrat fokusu z inspektoru.** `LibraryView.swift`
-8. **Znak přetečení u vzorku a barva karty i pro chybové stavy náhledu.** `FontPreview.swift`
-9. **Zkracování dlouhých názvů a dva řádky pro název písmolijny.** `LibraryView.swift`, `FoundryBrowser.swift`
-10. **Typografická stupnice a mezery jako tokeny v `LibraryTheme`**, převést obrazovku po obrazovce.
+1. **The bolt works with the whole family** and has a "partially active" state. `LibraryView.swift › results`, `LibraryModel.swift › isActive, setActive`
+2. **Read the remembered active fonts before `refresh()` overwrites them.** `LibraryModel.swift › load, refreshActivation, restoreActiveFonts`
+3. **The bolt: a 28 pt area and labels by action** (Activate, Deactivate, Add and activate, in progress). `LibraryTheme.swift › ActivationBolt`
+4. **During an advanced search, keep the list in place** and show progress at Filters. `LibraryView.swift › results`
+5. **Fix the selected tab for a one-style family, one label "Detail", a visible Compare state.** `LibraryFilters.swift`, `LibraryView.swift › compareToggle`
+6. **Discover: a preview tied to the text and a visible catalogue refresh error.** `DiscoverView.swift`, `GoogleFonts.swift`
+7. **Visible keyboard focus and focus returning from the inspector.** `LibraryView.swift`
+8. **An overflow mark on a sample and the card colour for preview error states too.** `FontPreview.swift`
+9. **Truncating long names and two lines for a foundry name.** `LibraryView.swift`, `FoundryBrowser.swift`
+10. **A type scale and spacing as tokens in `LibraryTheme`**, converted screen by screen.

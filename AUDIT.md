@@ -1,186 +1,186 @@
-# Audit Glyfontixu: design, výkon a funkce
+# Glyfontix audit: design, performance and features
 
-Prosinec 2026. Tři samostatné audity udělal Codex (GPT‑6.2, vysoká úroveň uvažování) nad celým zdrojovým kódem a zadáním designu. Nálezy jsem pak prošel v kódu a přidal vlastní měření.
+December 2026. Three separate audits were done by Codex (GPT-6.2, high reasoning effort) over the whole source code and the design brief. I then went through the findings in the code and added my own measurements.
 
-U každého nálezu je stav (**Opraveno** znamená, že oprava je už v kódu):
-- **Ověřeno**: chybu vidím přímo v kódu.
-- **K ověření**: záleží na chování macOS nebo běžící aplikace, ze zdrojového kódu se to rozhodnout nedá.
-- **Zmírněno**: problém existuje, ale je menší, než jak ho Codex ohodnotil. Důvod je uveden.
+Each finding has a status (**Fixed** means the fix is already in the code):
+- **Verified**: I can see the bug directly in the code.
+- **To verify**: it depends on macOS behaviour or the running app; it cannot be decided from the source code.
+- **Mitigated**: the problem exists but is smaller than Codex rated it. The reason is given.
 
-Závažnost: **V** vysoká, **S** střední, **N** nízká.
+Severity: **H** high, **M** medium, **L** low.
 
-## Shrnutí
+## Summary
 
-Aplikace je v dobrém stavu a měřené operace jsou rychlé. Nejvážnější problémy jsou čtyři:
+The app is in good shape and the measured operations are fast. The four most serious problems:
 
-1. **Porovnání porušuje pravidlo „nikdy náhradní písmo“.** Odstavec v kartě porovnání se kreslí přes `CTFrameDraw`, který vykreslí i znaky z náhradního písma.
-2. **Přepínač Aktivní pracuje jen s odfiltrovanými řezy.** Když hledáš „Bold“, přepínač aktivuje jen tučné řezy a stav ukazuje jen pro ně.
-3. **Částečná aktivace vypadá jako vypnutá.** Když selže druhý soubor rodiny, první zůstane aktivní, ale přepínač ukazuje „vypnuto“.
-4. **Při hledání podle znaků zmizí seznam.** Po dobu hledání (až 0,5 s) se celý seznam nahradí ukazatelem průběhu. Ztratí se pozice posunu, výběr a načtené náhledy.
+1. **Compare breaks the rule "never a fallback font".** The paragraph in a compare card is drawn through `CTFrameDraw`, which also renders characters from a fallback font.
+2. **The Active switch works only with the filtered styles.** When you search for "Bold", the switch activates only the bold styles and shows the state only for them.
+3. **Partial activation looks like off.** When the second file of a family fails, the first stays active, but the switch shows "off".
+4. **The list disappears when searching by characters.** For the duration of the search (up to 0.5 s) the whole list is replaced by a progress indicator. The scroll position, the selection and the loaded previews are lost.
 
-## Měření (1 478 řezů, 329 rodin, macOS 27.3)
+## Measurements (1,478 styles, 329 families, macOS 27.3)
 
-| Operace | Čas |
+| Operation | Time |
 |---|---|
-| Seznam písem aktivních v macOS | 16 ms |
-| Hledání znaků, poprvé / podruhé | 445 ms / 6 ms |
-| Náhled jedné karty (načtení, vzorek, chybějící znaky) | asi 0,8 ms |
-| Zařazení 329 rodin do skupin (na pozadí) | 0,3 s |
-| Rozpoznání jazyka textu | 1,25 ms na volání |
-| Paměť | asi 170 MB |
+| The list of fonts active in macOS | 16 ms |
+| Character search, first / second time | 445 ms / 6 ms |
+| Preview of one card (loading, sample, missing characters) | about 0.8 ms |
+| Sorting 329 families into groups (in the background) | 0.3 s |
+| Detecting the language of a text | 1.25 ms per call |
+| Memory | about 170 MB |
 
-V měření není vykreslování SwiftUI. To by šlo změřit jen v Instruments při skutečném používání.
+The measurement excludes SwiftUI rendering. That could only be measured in Instruments during real use.
 
 ---
 
-## 1. Funkčnost a správnost
+## 1. Functionality and correctness
 
-### Aktivace písem
+### Font activation
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| F1 | V | Ověřeno | **Přepínač Aktivní dostává odfiltrovanou rodinu** (`LibraryView.results`, `model.setActive(family, …)`, `model.isActive(family)`). Při hledání nebo filtru znaků se aktivují a ukazují jen viditelné řezy. | Stav i akci počítat z celé rodiny v knihovně (podle jména z `model.families`), ne z výsledku filtru. |
-| F2 | V | Ověřeno | **Při chybě zůstane rodina zčásti aktivní a přepínač ukazuje vypnuto** (`FontActivation.setActive`, `isActive` vrací `isSubset`). Kontrola konfliktů navíc nevidí dva soubory téže dávky se stejným PostScript názvem. | Tři stavy: nic, část, vše. U části nabídnout „Aktivovat zbytek“ a „Deaktivovat vše“. Při chybě vrátit už provedené registrace. Konflikty kontrolovat i uvnitř dávky. |
-| F3 | S | Ověřeno | **Aktivace dvou různých rodin může běžet souběžně.** Obě projdou kontrolou konfliktů dřív, než se cokoli zaregistruje. | Řadit aktivace za sebou v jednom actoru. |
-| F4 | S | K ověření | Za „aktivní z Glyfontixu“ se považuje každá URL ze `CTFontManagerCopyAvailableFontURLs`. Dnes to platí, protože soubory knihovny leží v naší složce, ale nevíme, který soubor Core Text pro daný název skutečně použije. | Po změně ověřit, že název vede na náš soubor. |
+| F1 | H | Verified | **The Active switch receives a filtered family** (`LibraryView.results`, `model.setActive(family, …)`, `model.isActive(family)`). During a search or a character filter, only the visible styles are activated and shown. | Compute both state and action from the whole family in the library (by name from `model.families`), not from the filter result. |
+| F2 | H | Verified | **On an error the family stays partly active and the switch shows off** (`FontActivation.setActive`, `isActive` returns `isSubset`). The conflict check also does not see two files of the same batch with the same PostScript name. | Three states: none, part, all. For "part" offer "Activate the rest" and "Deactivate all". On an error roll back the registrations already made. Check conflicts inside the batch as well. |
+| F3 | M | Verified | **Activating two different families can run concurrently.** Both pass the conflict check before anything is registered. | Queue activations one after another in a single actor. |
+| F4 | M | To verify | Every URL from `CTFontManagerCopyAvailableFontURLs` counts as "active from Glyfontix". That holds today because the library files live in our folder, but we do not know which file Core Text really uses for a given name. | After a change, verify that the name leads to our file. |
 
-### Náhledy a pokrytí znaků
+### Previews and character coverage
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| F5 | V | Opraveno | **Porovnání kreslí znaky z náhradního písma** (`TypeSpecimen.swift:146`, `CTFrameDraw`). Varování se ukáže až potom. | Odstavec kreslit po řádcích a bězích stejně jako `FontLine`: běhy jiného písma nahradit přeškrtnutým obdélníkem. Jeden společný kreslicí kód pro seznam i porovnání. |
-| F6 | S | Zčásti opraveno (glyf .notdef a znaky bez šířky; text „Chybí“ zatím bez jazyka) | Běh v požadovaném písmu se kreslí bez kontroly glyfu 0 (`.notdef`). Obdélníky se kreslí jen pro glyfy s nenulovou šířkou, takže kombinující znaky mohou uniknout. Text „Chybí …“ se počítá zvlášť a bez jazyka, takže se může od obdélníků lišit. | Jeden průchod sazbou s jazykem, z něj odvodit obdélníky i text „Chybí“. Kontrolovat glyf 0. |
-| F7 | N | Zmírněno | Pokrytí se ukládá pro soubor podle prvního řezu. Codex dal S, ale knihovna bere jen samostatné OTF/TTF. Více řezů v jednom souboru mají jen pojmenované instance proměnného písma a ty sdílejí stejnou tabulku znaků. | Až přibudou kolekce TTC/OTC (F13), ukládat pokrytí po řezech a zvýšit verzi cache. |
-| F8 | S | Ověřeno | Ověření funkce OpenType porovnává jen čísla glyfů. Funkce, které mění jen polohu (kerning, umístění diakritiky), neprojdou. Ověření navíc běží bez jazyka sazby. | Porovnávat i polohy a šířky a použít stejný jazyk jako náhled. |
-| F9 | S | Ověřeno | Posuvník osy zaokrouhluje na 0,01, takže úzký rozsah os se zaokrouhlí na nulu. Textové pole uloží zaokrouhlenou hodnotu i bez úpravy. | Držet plnou přesnost a zobrazovat ji podle rozsahu osy. Uložit jen upravený text. |
-| F10 | N | Ověřeno | Filtr jazyka pokrývá jen latinku, ale nadpis zní obecně „Jazyk“. | Přejmenovat na „Jazyk (latinka)“, nebo doplnit další písma. |
+| F5 | H | Fixed | **Compare draws characters from a fallback font** (`TypeSpecimen.swift:146`, `CTFrameDraw`). The warning appears only afterwards. | Draw the paragraph by lines and runs like `FontLine`: replace runs of another font with a crossed-out rectangle. One shared drawing code for the list and Compare. |
+| F6 | M | Partly fixed (the .notdef glyph and zero-width characters; the "Missing" text is still without a language) | A run in the requested font is drawn without checking glyph 0 (`.notdef`). Rectangles are drawn only for glyphs with a non-zero width, so combining characters can slip through. The text "Missing …" is computed separately and without a language, so it may differ from the rectangles. | One typesetting pass with the language, derive both the rectangles and the "Missing" text from it. Check glyph 0. |
+| F7 | L | Mitigated | Coverage is stored per file, by the first style. Codex rated it M, but the library takes only standalone OTF/TTF. Only named instances of a variable font have several styles in one file, and they share the same character table. | When TTC/OTC collections arrive (F13), store coverage per style and raise the cache version. |
+| F8 | M | Verified | The OpenType feature check compares only glyph numbers. Features that change only position (kerning, mark placement) do not pass. The check also runs without a typesetting language. | Compare positions and widths too, and use the same language as the preview. |
+| F9 | M | Verified | The axis slider rounds to 0.01, so a narrow axis range rounds to zero. The text field stores the rounded value even without an edit. | Keep full precision and display it by the axis range. Store only edited text. |
+| F10 | L | Verified | The language filter covers only Latin script, yet the heading says generally "Language". | Rename to "Language (Latin)", or add more scripts. |
 
-### Import a integrita knihovny
+### Import and library integrity
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| F11 | V | Ověřeno | **Poškozená složka v knihovně zablokuje opětovný import** (`FontLibrary.store`). Neplatný záznam neprojde kontrolou duplicity, ale složka cíl stále zabírá a přesun selže. | Rozlišit platný duplikát a obsazený neplatný cíl. Neplatný cíl atomicky nahradit novým. |
-| F12 | S | Ověřeno | Kolekce `.ttc` a `.otc` nejde importovat. Výběr souborů je nenabízí a kontrola hlavičky odmítne `ttcf`. | Podporovat kolekce a vysvětlit, že aktivace kolekce zapne všechny řezy v ní. |
-| F13 | N | Ověřeno | Prázdná složka skončí jako úspěch: fajfka, 0 přidáno, 0 duplicit. | Samostatná hláška „Nenalezeny žádné soubory písem“. |
-| F14 | S | Ověřeno | Soubory přetažené z Finderu: když `loadObject` selže, nezkusí se náhradní cesta. Zrušení importu nezastaví načítání. | Zkusit záložní reprezentaci a uchovat `Progress` kvůli zrušení. |
+| F11 | H | Verified | **A damaged folder in the library blocks re-import** (`FontLibrary.store`). An invalid entry does not pass the duplicate check, but the folder still occupies the target and the move fails. | Distinguish a valid duplicate from an occupied invalid target. Atomically replace an invalid target with the new one. |
+| F12 | M | Verified | `.ttc` and `.otc` collections cannot be imported. The file picker does not offer them and the header check rejects `ttcf`. | Support collections and explain that activating a collection switches on all its styles. |
+| F13 | L | Verified | An empty folder ends as a success: a checkmark, 0 added, 0 duplicates. | A separate message "No font files found". |
+| F14 | M | Verified | Files dragged from Finder: when `loadObject` fails, no fallback path is tried. Cancelling the import does not stop loading. | Try a fallback representation and keep the `Progress` for cancelling. |
 
-### Stav, výběr a porovnání
+### State, selection and Compare
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| F15 | S | Ověřeno | **Skupiny a ruční zařazení jsou podle jména rodiny.** Rodina v knihovně a jiná rodina v macOS se stejným jménem sdílejí analýzu i ruční přeřazení. | Klíč doplnit o zdroj (knihovna/macOS). |
-| F16 | S | Opraveno | Při startu se může zařazení dopočítat dřív, než se načtou ruční opravy. Po jejich načtení se naučené skupiny nepřepočítají (`LibraryModel.load`). | Načíst opravy před klasifikací, nebo po načtení zavolat `decideCategories()`. Oprava na jeden řádek. |
-| F17 | S | Ověřeno | Výběr přežívá filtrování. Odznak u tažení počítá i skryté karty („+4“, ale přenese se 1). ⌘‑klik na zrušení výběru nechá kotvu na odznačené kartě, takže šipky ←→ mění řez karty, která není vybraná. | Výběr i počet u tažení odvozovat z viditelných karet. Po ⌘‑odznačení přesunout kotvu. |
-| F18 | S | Ověřeno | Karty v porovnání jsou snímek. Po odebrání nebo změně písma se nesmíří s knihovnou. | Uchovávat identitu řezu a při změně knihovny je zkontrolovat a nedostupné označit. |
-| F19 | S | Ověřeno | Panel os se váže na index karty v porovnání. Když se karty mezitím přeskládají, úprava může jít do jiné karty. | Vazbu řešit podle UUID karty a panel zavřít, když karta zmizí. |
-| F20 | S | Ověřeno | Tlačítko Porovnat a klávesa P nepřidají stejný řez dvakrát, ale přetažení ano. | Jedno pravidlo pro všechny cesty. |
-| F21 | S | Opraveno | **Tlačítko Porovnání zmizí v prázdném zdroji** (`if !currentFamilies.isEmpty { toolbar; secondaryBar }`). V prázdné knihovně se nedá otevřít porovnání s písmy z macOS. | Tlačítko porovnání nechat viditelné, když je v porovnání aspoň jedna karta. |
-| F22 | N | Opraveno | Přepnutí zdroje ponechá vybranou skupinu, která v novém zdroji nemusí existovat. Seznam je pak prázdný a ve stranovém panelu chybí řádek, kterým by se filtr zrušil. | Skupinu při přepnutí zdroje zrušit, nebo si ji pamatovat pro každý zdroj zvlášť. |
+| F15 | M | Verified | **Groups and manual assignments are keyed by family name.** A family in the library and another family in macOS with the same name share the analysis and the manual reassignment. | Add the source (library/macOS) to the key. |
+| F16 | M | Fixed | At start the classification may be computed before the manual corrections are loaded. After they load, the learned groups are not recomputed (`LibraryModel.load`). | Load the corrections before classification, or call `decideCategories()` after loading. A one-line fix. |
+| F17 | M | Verified | The selection survives filtering. The drag badge also counts hidden cards ("+4", but 1 is carried). A ⌘-click that deselects leaves the anchor on the deselected card, so the ←→ arrows change the style of a card that is not selected. | Derive both the selection and the drag count from the visible cards. Move the anchor after a ⌘-deselect. |
+| F18 | M | Verified | Cards in Compare are a snapshot. After a font is removed or changed, they do not reconcile with the library. | Keep the style's identity, check it when the library changes, and mark unavailable ones. |
+| F19 | M | Verified | The axes panel is bound to a card's index in Compare. If the cards are reordered in the meantime, an edit may go to another card. | Bind by the card's UUID and close the panel when the card disappears. |
+| F20 | M | Verified | The Compare button and the P key do not add the same style twice, but dragging does. | One rule for all paths. |
+| F21 | M | Fixed | **The Compare button disappears in an empty source** (`if !currentFamilies.isEmpty { toolbar; secondaryBar }`). In an empty library you cannot open Compare with macOS fonts. | Keep the Compare button visible when there is at least one card in Compare. |
+| F22 | L | Fixed | Switching the source keeps the selected group, which may not exist in the new source. The list is then empty and the sidebar lacks a row to clear the filter. | Clear the group when switching the source, or remember it per source. |
 
-### Ukládání dat a souběh
+### Data storage and concurrency
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| F23 | S | Ověřeno | Poškozený `tags.json` nebo `categories.json` zablokuje všechny další úpravy. Chyby skupin se navíc hlásí jako „Změnu tagů nelze uložit“. | Při chybě čtení soubor zazálohovat a začít znovu. Oddělit chyby tagů a skupin. |
-| F24 | S | Ověřeno | Migrace ze starého názvu Glyfontic přeskočí, když cílová složka už existuje (i prázdná). Chyba přesunu se nikde neukáže. | Slučovat obsah a chyby hlásit. |
-| F25 | N | Ověřeno | Hromadné přetažení na tag nebo skupinu zapíše soubor jednou za každou rodinu. Výsledky souběžných zápisů se mohou propsat v opačném pořadí. | Dávková metoda v actoru: jeden zápis na celé přetažení. |
-| F26 | N | Opraveno | Uložená velikost náhledu se nekontroluje na rozsah 24–160. | Hodnotu při čtení omezit na tento rozsah. |
+| F23 | M | Verified | A damaged `tags.json` or `categories.json` blocks all further edits. Group errors are also reported as "The tag change cannot be saved". | On a read error, back the file up and start again. Separate tag and group errors. |
+| F24 | M | Verified | The migration from the old Glyfontic name is skipped when the target folder already exists (even empty). A move error is not shown anywhere. | Merge the contents and report errors. |
+| F25 | L | Verified | A bulk drop on a tag or group writes the file once per family. The results of concurrent writes may land in the opposite order. | A batch method in the actor: one write for the whole drop. |
+| F26 | L | Fixed | The stored preview size is not checked against the range 24–160. | Clamp the value to that range when reading. |
 
-### Chybějící funkce správce písem
+### Missing font manager features
 
-| # | Záv. | Nález |
+| # | Sev. | Finding |
 |---|---|---|
-| F27 | S | **Nejde odebrat písmo z knihovny, exportovat ho ani zobrazit ve Finderu.** |
-| F28 | S | **Hotový pohled `FamilySpecimen` (všechny řezy, osy, velké vzorky) se nikde nezobrazuje.** Kód existuje, ale z knihovny k němu nevede žádná cesta. |
-| F29 | N | Obsah porovnání se po ukončení aplikace ztratí, ale text a barvy porovnání zůstanou uložené. |
-| F30 | – | Už navržené: automatická aktivace, volba rozsahu aktivace (dokud běží aplikace / do restartu / trvale), pohled podle písmolijen. |
+| F27 | M | **A font cannot be removed from the library, exported or shown in Finder.** |
+| F28 | M | **The finished `FamilySpecimen` view (all styles, axes, large samples) is not shown anywhere.** The code exists, but there is no path to it from the library. |
+| F29 | L | The Compare contents are lost when the app quits, but the Compare text and colours stay saved. |
+| F30 | – | Already proposed: automatic activation, a choice of activation scope (while the app runs / until restart / permanent), a foundry view. |
 
 ---
 
-## 2. Výkon
+## 2. Performance
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| P1 | V | Ověřeno | **Při hledání podle znaků se seznam nahradí ukazatelem průběhu** (`advancedResult?.request != current`). Seznam zmizí na 130 ms odkladu a celé hledání (studené hledání trvá 445 ms). Ztratí se posun, fokus i načtené náhledy, které se pak načítají znovu. | Nechat poslední výsledek zobrazený s malým ukazatelem „hledám“ a nový výsledek vyměnit na místě. |
-| P2 | S | Ověřeno | Filtrování (`model.families(matching:)`) a počty skupin v postranním panelu se počítají při každém vyhodnocení těla `LibraryView`. To se děje i při tažení posuvníku velikosti, změně výběru nebo změně výšky porovnání. | Výsledek filtru a počty uložit jako stav a přepočítat jen při změně vstupů. Rozdělit `LibraryView` na menší pohledy. |
-| P3 | S | Ověřeno | `TextLanguage.detect` běží dvakrát při každém vyhodnocení výsledků, asi 2,5 ms. Komentář v kódu tvrdí, že běží jen při změně textu. | Uložit výsledek podle textu (`onChange`). |
-| P4 | S | Ověřeno | Každý náhled sází text dvakrát: jednou kvůli „Chybí …“ a jednou ke kreslení. Při každém vyhodnocení se navíc znovu vytváří písmo v nové velikosti a obě varianty funkce OpenType. | Jedna připravená řádka (`CTLine`) na kombinaci text + písmo + velikost, z ní kreslit i počítat chybějící znaky. |
-| P5 | S | Ověřeno | Úlohy `Task.detached` pro načtení písma běží dál i po zrušení (rychlé posouvání). Mezi seznamem a porovnáním se načtená písma nesdílejí. | Sdílená cache načtených písem s omezenou velikostí, která spojuje opakované požadavky na stejný řez. |
-| P6 | S | Ověřeno | Odstavec v porovnání sestavuje `CTFramesetter` při každém kreslení a zvlášť ještě sází text kvůli varování. | Připravit jednou na změnu textu nebo písma. Souvisí s F5. |
-| P7 | S | Opraveno | **Náhradní vzorek prochází celý rozsah U+21–U+2FFFF**, i když už má 24 znaků (`where` neukončí smyčku). To je asi 196 000 iterací na písmo bez jazykového vzorku. | `break` po 24 znacích. Oprava na jeden řádek. |
-| P8 | V | Ověřeno | **Každý import znovu načte celou knihovnu**, i když nic nepřidal (jen duplicity nebo zrušení): projde všechny záznamy, seskupí a seřadí je. U 10 000 řezů to bude znát. | Vracet jen nově přidané záznamy a sloučit je. Bez změny nic nepřepočítávat. |
-| P9 | S | Ověřeno | `refreshActivation()` prochází všechna písma macOS a rozlišuje symbolické odkazy na hlavním vlákně, a to při každé aktivaci okna a každé změně registrovaných písem. | Přesunout mimo hlavní vlákno a sloučit rychle po sobě jdoucí upozornění. |
-| P10 | S | Ověřeno | Import zkopíruje každý soubor ještě před kontrolou duplicity a pak ho celý přečte kvůli otisku. Kopii velkého souboru nejde přerušit. | Počítat otisk během kopírování, nebo nejdřív ze zdroje. |
-| P11 | V | Ověřeno | **Cache pokrytí písem macOS se smaže při každém obnovení seznamu**, i když se nic nezměnilo. Hledání se tak vrací ze 6 ms na 445 ms po každém přepnutí do aplikace. Cache nemá žádnou horní mez. | Mazat jen u řezů, které zmizely, a nastavit rozumný limit. |
-| P12 | S | Ověřeno | Hledání podle znaků se spouští znovu při každé změně jména v hledání a nezohledňuje vybranou skupinu, takže prohledává víc písem, než je třeba. Přidání tagu nezmění požadavek, takže výsledek zůstane neaktuální. | Výsledky pokrytí ukládat podle dotazu a jméno, tag a skupinu aplikovat až na ně. |
-| P13 | N | Ověřeno | `model.tags` se při každém čtení sestavuje a řadí. `lookup(entryID:)` spojuje dvě pole a prochází je lineárně. | Ukládat hotové hodnoty, mapu ID → řez. |
-| P14 | N | Ověřeno | Seznam potíží při importu není líný (`VStack`). U tisíců chyb se celý vytvoří najednou. | `LazyVStack`. |
+| P1 | H | Verified | **During a character search the list is replaced by a progress indicator** (`advancedResult?.request != current`). The list disappears for the 130 ms delay and for the whole search (a cold search takes 445 ms). The scroll position, focus and loaded previews are lost and then load again. | Keep the last result displayed with a small "searching" indicator and swap the new result in place. |
+| P2 | M | Verified | Filtering (`model.families(matching:)`) and the group counts in the sidebar are computed on every evaluation of the `LibraryView` body. That happens while dragging the size slider, changing the selection or changing the height of Compare. | Store the filter result and the counts as state and recompute only when the inputs change. Split `LibraryView` into smaller views. |
+| P3 | M | Verified | `TextLanguage.detect` runs twice on every evaluation of results, about 2.5 ms. A comment in the code claims it runs only when the text changes. | Store the result by text (`onChange`). |
+| P4 | M | Verified | Each preview typesets the text twice: once for "Missing …" and once for drawing. On every evaluation the font is also recreated at the new size, with both OpenType feature variants. | One prepared line (`CTLine`) per combination of text + font + size, used both for drawing and for counting missing characters. |
+| P5 | M | Verified | `Task.detached` tasks that load a font keep running after cancellation (fast scrolling). Loaded fonts are not shared between the list and Compare. | A shared size-limited cache of loaded fonts that merges repeated requests for the same style. |
+| P6 | M | Verified | The paragraph in Compare builds a `CTFramesetter` on every draw and separately typesets the text again for the warning. | Prepare once per text or font change. Related to F5. |
+| P7 | M | Fixed | **The fallback sample walks the whole range U+21–U+2FFFF** even when it already has 24 characters (`where` does not end the loop). That is about 196,000 iterations per font without a language sample. | `break` after 24 characters. A one-line fix. |
+| P8 | H | Verified | **Every import reloads the whole library** even when it added nothing (only duplicates or a cancel): it walks all entries, groups and sorts them. At 10,000 styles this will be noticeable. | Return only the newly added entries and merge them. Recompute nothing when nothing changed. |
+| P9 | M | Verified | `refreshActivation()` walks all macOS fonts and resolves symbolic links on the main thread, on every window activation and every change of registered fonts. | Move it off the main thread and coalesce notifications that arrive in quick succession. |
+| P10 | M | Verified | Import copies every file before the duplicate check and then reads it whole for the hash. Copying a large file cannot be interrupted. | Compute the hash while copying, or first from the source. |
+| P11 | H | Verified | **The coverage cache of macOS fonts is cleared on every refresh of the list**, even when nothing changed. Searching therefore goes from 6 ms back to 445 ms after every switch into the app. The cache has no upper bound. | Clear only the styles that disappeared and set a reasonable limit. |
+| P12 | M | Verified | The character search restarts on every change of the name in the search and ignores the selected group, so it searches more fonts than necessary. Adding a tag does not change the request, so the result stays stale. | Store coverage results by query and apply the name, tag and group to them afterwards. |
+| P13 | L | Verified | `model.tags` is built and sorted on every read. `lookup(entryID:)` joins two arrays and walks them linearly. | Store ready values and an ID → style map. |
+| P14 | L | Verified | The list of problems at import is not lazy (`VStack`). With thousands of errors it is all created at once. | `LazyVStack`. |
 
 ---
 
-## 3. Design a UX
+## 3. Design and UX
 
-### Věrnost náhledu
+### Fidelity of the preview
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| D1 | V | Opraveno | Porovnání ukazuje náhradní písmo. Stejný nález jako F5. | – |
-| D2 | S | Ověřeno | **Náhled se zmenšuje, aby se vešel** (až na 55 %), a pak se ořízne. Při stejném nastavení velikosti je tak široké písmo menší než úzké a uživatel nepozná, že něco chybí. | Držet zvolenou velikost a oříznutí naznačit přechodem do ztracena, nebo nabídnout režim „přizpůsobit šířce“ jako samostatnou volbu. |
-| D3 | S | Ověřeno | Odstavec v porovnání může tiše oříznout text a různá písma pak ukazují různé množství textu. | Ukázat, že text pokračuje. |
-| D4 | S | Ověřeno | Po smazání textu náhledu zůstane v nabídce jazyk (např. CS), ale karty mají vlastní automatický vzorek v jiném jazyce. | Při vymazání textu vrátit jazyk na Auto, nebo místo prázdného textu vložit vzorek zvoleného jazyka. |
+| D1 | H | Fixed | Compare shows a fallback font. The same finding as F5. | – |
+| D2 | M | Verified | **The preview shrinks to fit** (down to 55 %) and is then clipped. With the same size setting a wide font is therefore smaller than a narrow one, and the user cannot tell that something is missing. | Keep the chosen size and hint at clipping with a fade-out, or offer a "fit to width" mode as a separate option. |
+| D3 | M | Verified | The paragraph in Compare can silently clip text, so different fonts show different amounts of text. | Show that the text continues. |
+| D4 | M | Verified | After the preview text is cleared, the menu keeps a language (e.g. CS), but the cards have their own automatic sample in another language. | When the text is cleared, return the language to Auto, or insert the sample of the chosen language instead of empty text. |
 
-### Rozložení a hierarchie
+### Layout and hierarchy
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| D5 | V | Ověřeno | **Dlouhý název tagu jako nadpis přeteče** (`fixedSize()` i v záložním rozložení na dva řádky). Řádek filtrů sdílí místo s velikostí a porovnáním a při dlouhém tagu nebo dotazu na znaky se nevejde. | Nadpis zkracovat a celý ho ukázat v nápovědě. Filtry dát do vlastního řádku, který se zalamuje. |
-| D6 | S | Ověřeno | Dlouhý tag v postranním panelu přeteče šířku, protože `FlowLayout` měří s `.unspecified`. | Omezit šířku položky na šířku řádku a zkracovat. |
-| D7 | S | K ověření | Lišta pod náhledem (jméno, řez, skupina, původ, 4 ovládací prvky) nemá záložní rozložení pro dlouhé názvy řezů ani pro angličtinu a češtinu („Neproporcionální“). | Přizpůsobivé rozložení na dva řádky a určit, co se zkracuje dřív. |
-| D8 | S | Ověřeno | Panel vpravo (348 bodů) při nejmenší šířce okna (920) zakryje víc než polovinu hlavního sloupce. | Při malé šířce otevírat panel jako popover nebo pro něj odsunout obsah. |
-| D9 | S | Ověřeno | Mez výšky porovnání počítá s pevnou rezervou 300 bodů a nezohledňuje skutečnou výšku hlavičky. | Počítat z naměřené výšky hlavičky a stavového řádku. |
-| D10 | N | Ověřeno | **Mřížka se rozjíždí:** hlavička má okraj 32 bodů, karty 24 a obsah karty dalších 28, porovnání 22. Rádiusy 9–12 bodů a ikony 10–16 bodů se u podobných prvků liší. | Zavést jednu vodicí linku hlavního sloupce a malou sadu hodnot pro mezery, rádiusy a ikony. To je hlavní krok ke švýcarské mřížce. |
-| D11 | N | Zmírněno | Počty mají podle Codexu příliš velké písmo (22 a 28 bodů) proti malým popiskům sekcí (10 bodů). Velikost počtů jsi ale nastavoval záměrně, takže to beru jen jako podnět: popisky sekcí 10 bodů jsou na hranici čitelnosti. | Popisky sekcí zvětšit na 11 bodů. |
+| D5 | H | Verified | **A long tag name as a heading overflows** (`fixedSize()` even in the two-line fallback layout). The filter row shares space with the size and Compare and does not fit with a long tag or a character query. | Truncate the heading and show it in full in the tooltip. Put the filters in their own row that wraps. |
+| D6 | M | Verified | A long tag in the sidebar overflows the width, because `FlowLayout` measures with `.unspecified`. | Limit the item's width to the row width and truncate. |
+| D7 | M | To verify | The bar below the preview (name, style, group, origin, 4 controls) has no fallback layout for long style names or for English and Czech ("Neproporcionální"). | An adaptive two-line layout and a decision of what is truncated first. |
+| D8 | M | Verified | The right panel (348 points) at the smallest window width (920) covers more than half of the main column. | At a small width open the panel as a popover or push the content aside. |
+| D9 | M | Verified | The height limit of Compare uses a fixed reserve of 300 points and ignores the real height of the header. | Compute it from the measured height of the header and the status row. |
+| D10 | L | Verified | **The grid drifts:** the header has a 32-point margin, cards 24 and the card content a further 28, Compare 22. Radii of 9–12 points and icons of 10–16 points differ across similar elements. | Introduce one guide line of the main column and a small set of values for spacing, radii and icons. This is the main step towards a Swiss grid. |
+| D11 | L | Mitigated | According to Codex the counts have type that is too large (22 and 28 points) against the small section labels (10 points). You set the size of the counts deliberately, so I take this only as a prompt: 10-point section labels are at the edge of legibility. | Enlarge section labels to 11 points. |
 
-### Výběr, tažení a macOS
+### Selection, dragging and macOS
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| D12 | S | Ověřeno | Kotva klávesnice po ⌘‑odznačení. Stejný nález jako F17. | – |
-| D13 | S | Ověřeno | Při přetažení na kartu v porovnání se zvýrazní celý okraj, ale karta se vloží před ni. Přetažení na tag nedá žádné potvrzení, kolik rodin se změnilo. Prázdné skupiny ve stranovém panelu chybí, takže na ně nejde nic přetáhnout. | Ukazovat značku místa vložení. Krátké potvrzení „Přidáno 3 rodinám“. Během tažení zobrazit všechny skupiny. |
-| D14 | S | Zčásti opraveno (text nápovědy; zapnutý stav tlačítka zbývá) | **Tlačítko Porovnání nemá viditelný zapnutý stav.** Nápověda u prázdného porovnání mluví o tlačítku „Připnout“, které neexistuje (na kartě je ikona Porovnat). | Zapnutý stav vyznačit výplní. Opravit text nápovědy. |
-| D15 | S | Ověřeno | Hledání, porovnání ani akce s výběrem nejsou v nabídce aplikace. Chybí ⌘F. Klávesy N a P nikde nejsou uvedené. | Nabídka Zobrazení (Porovnání, velikost náhledu), ⌘F pro hledání, zkratky uvést v nápovědě. |
-| D16 | N | K ověření | Skrytý titulek okna: každá část si sama přidává horní odsazení (54, 40 a 38 bodů). | Zkontrolovat semafor okna, celou obrazovku a tažení okna. |
+| D12 | M | Verified | The keyboard anchor after a ⌘-deselect. The same finding as F17. | – |
+| D13 | M | Verified | When dropping onto a card in Compare, the whole border is highlighted, but the card is inserted before it. A drop on a tag gives no confirmation of how many families changed. Empty groups are missing in the sidebar, so nothing can be dropped on them. | Show an insertion marker. A short confirmation "Added to 3 families". Show all groups while dragging. |
+| D14 | M | Partly fixed (the hint text; the on state of the button remains) | **The Compare button has no visible on state.** The hint for an empty Compare talks about a "Pin" button that does not exist (the card has a Compare icon). | Mark the on state with a fill. Fix the hint text. |
+| D15 | M | Verified | Search, Compare and actions on a selection are not in the app menu. ⌘F is missing. The N and P keys are not listed anywhere. | A View menu (Compare, preview size), ⌘F for search, list the shortcuts in the help. |
+| D16 | L | To verify | The hidden window title: each part adds its own top padding (54, 40 and 38 points). | Check the traffic lights, full screen and window dragging. |
 
-### Přístupnost a tmavý režim
+### Accessibility and dark mode
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| D17 | S | Opraveno | **Ikona úspěchu importu ve světlém režimu není vidět.** Má barvu `ink` (uhel) na uhlovém pozadí stavového řádku. | Ikonu vybarvit lnem (úspěch) nebo slunečnicí (varování). |
-| D18 | S | Ověřeno | Seznam vypíná efekt fokusu (`focusEffectDisabled`) a nic ho nenahrazuje, takže uživatel klávesnice neví, kde je fokus. | Vlastní indikátor fokusu na kartě. Přidat ⇧↑/⇧↓ pro rozšíření výběru. |
-| D19 | S | K ověření | Karta se vybírá gestem klepnutí. VoiceOver pro výběr nemá pojmenovanou akci. | `accessibilityAction(named: "Vybrat")`. |
-| D20 | S | Ověřeno | Otevřený panel nepřebírá fokus a po zavření ho nevrací. Escape obsluhuje okno i panel současně. | Předat fokus do panelu a po zavření ho vrátit. |
-| D21 | S | Ověřeno | Omezení pohybu (Reduce Motion) se respektuje jen u ikony kontrastu. Nerespektují ho animace negativu karty, vysunutí panelu a porovnání, posun šipkami ani zvětšení cíle přetažení. | Kontrolovat `accessibilityReduceMotion` u každé animace. |
-| D22 | S | Ověřeno | Posuvník osy (19 bodů) a úchyt porovnání (18 bodů) jsou pod vlastní minimální velikostí cíle 24 bodů a nejde je ovládat klávesnicí. | Pro osy použít nativní `Slider`, úchyt zvětšit a umožnit na něj fokus. |
-| D23 | S | Opraveno | V tmavém režimu má negativní karta druhotný text s průhledností pro tmavé pozadí, ale na světlé ploše. Kontrast může být pod 4,5 : 1. | Průhlednost odvozovat od barvy plochy karty. |
-| D24 | N | Ověřeno | Vybraný tag se liší jen barvou výplně. Předvolby funkcí OpenType nemají vlastnost „vybráno“ pro VoiceOver. | Přidat fajfku nebo jiný tvar a vlastnost `.isSelected`. |
-| D25 | N | Ověřeno | VoiceOver přečte „0 rodin“, dokud se písma macOS nenačtou (na obrazovce je pomlčka). Ukazatele načítání nemají popisek. | Přidat popisek „Načítám“. |
-| D26 | N | Ověřeno | Výchozí vzhled aplikace je Světlý, ne Podle macOS. | Záměr? Pokud ne, nastavit `.system`. |
+| D17 | M | Fixed | **The import success icon is not visible in light mode.** It has the colour `ink` (charcoal) on the charcoal background of the status row. | Colour the icon linen (success) or sunflower (warning). |
+| D18 | M | Verified | The list switches off the focus effect (`focusEffectDisabled`) and nothing replaces it, so a keyboard user does not know where the focus is. | A custom focus indicator on the card. Add ⇧↑/⇧↓ to extend the selection. |
+| D19 | M | To verify | A card is selected with a tap gesture. VoiceOver has no named action for selecting. | `accessibilityAction(named: "Select")`. |
+| D20 | M | Verified | An open panel does not take focus and does not return it when closed. Escape is handled by the window and the panel at once. | Hand focus to the panel and return it on close. |
+| D21 | M | Verified | Reduce Motion is respected only for the contrast icon. The negative card animations, the sliding of the panel and Compare, arrow-key scrolling and the enlarging of the drop target do not respect it. | Check `accessibilityReduceMotion` for every animation. |
+| D22 | M | Verified | The axis slider (19 points) and the Compare handle (18 points) are below the app's own minimum target size of 24 points and cannot be operated with the keyboard. | Use a native `Slider` for axes, enlarge the handle and make it focusable. |
+| D23 | M | Fixed | In dark mode the negative card has secondary text with an opacity meant for a dark background, but on a light surface. The contrast may be below 4.5 : 1. | Derive the opacity from the card's surface colour. |
+| D24 | L | Verified | A selected tag differs only by fill colour. OpenType feature presets have no "selected" property for VoiceOver. | Add a checkmark or another shape and the `.isSelected` trait. |
+| D25 | L | Verified | VoiceOver reads "0 families" until the macOS fonts load (the screen shows a dash). Loading indicators have no label. | Add the label "Loading". |
+| D26 | L | Verified | The app's default appearance is Light, not Follow macOS. | Intentional? If not, set `.system`. |
 
-### Lokalizace a vstupy
+### Localization and inputs
 
-| # | Záv. | Stav | Nález | Oprava |
+| # | Sev. | Status | Finding | Fix |
 |---|---|---|---|---|
-| D27 | S | Ověřeno | Neplatný hex v paletě nebo neplatná hodnota osy se tiše vrátí na předchozí hodnotu. Osa parsuje čárku nahrazením, ne podle národního prostředí. | Nechat chybný text v poli s chybovou hláškou. Parsovat přes `NumberFormatter`. |
-| D28 | N | Ověřeno | Některé popisky pro VoiceOver se skládají mimo katalog překladů („\(title), \(count)“, „\(size) pt“). | Celé věty dát do katalogu. |
-| – | – | Ověřeno | Codex označil tvary množného čísla jako „k ověření“, protože neviděl katalog. Katalog je má (cs: one/few/many/other, en: one/other), takže tenhle nález odpadá. | – |
+| D27 | M | Verified | An invalid hex in the palette or an invalid axis value silently reverts to the previous value. The axis parses the comma by replacement, not by locale. | Leave the faulty text in the field with an error message. Parse through `NumberFormatter`. |
+| D28 | L | Verified | Some VoiceOver labels are assembled outside the translation catalogue ("\(title), \(count)", "\(size) pt"). | Put whole sentences in the catalogue. |
+| – | – | Verified | Codex marked the plural forms as "to verify", because it did not see the catalogue. The catalogue has them (cs: one/few/many/other, en: one/other), so this finding drops. | – |
 
 ---
 
-## Doporučené pořadí
+## Recommended order
 
-1. **Rychlé opravy** (každá na jeden až tři řádky): F16 opravy po startu, P7 `break` ve vzorku, D17 ikona ve stavovém řádku, D14 text nápovědy porovnání, F21 tlačítko porovnání v prázdném zdroji, F22 a F26.
-2. **Pravidlo „nikdy náhradní písmo“ všude:** F5/D1, F6 a P4/P6. Jeden společný kreslicí kód pro řádek i odstavec.
-3. **Aktivace:** F1–F3. Celá rodina, tři stavy, aktivace za sebou. Hodí se udělat spolu s novým rozsahem aktivace a automatickou aktivací.
-4. **Plynulost seznamu:** P1, P2, P3, P11 a P8.
-5. **Správa knihovny:** F27 odebrat, exportovat a zobrazit ve Finderu, F28 detail rodiny, F11 a F12.
-6. **Přístupnost a mřížka:** D10, D18, D20–D22 a D5–D8.
+1. **Quick fixes** (each one to three lines): F16 corrections after start, P7 the `break` in the sample, D17 the icon in the status row, D14 the Compare hint text, F21 the Compare button in an empty source, F22 and F26.
+2. **The rule "never a fallback font" everywhere:** F5/D1, F6 and P4/P6. One shared drawing code for a line and a paragraph.
+3. **Activation:** F1–F3. The whole family, three states, activation one after another. It makes sense to do it together with the new activation scope and automatic activation.
+4. **A smooth list:** P1, P2, P3, P11 and P8.
+5. **Library management:** F27 remove, export and show in Finder, F28 family detail, F11 and F12.
+6. **Accessibility and the grid:** D10, D18, D20–D22 and D5–D8.

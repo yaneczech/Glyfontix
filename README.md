@@ -12,7 +12,7 @@
   </picture>
 </p>
 
-<h3 align="center">Find the right typeface in seconds, switch it on with one click.</h3>
+<h3 align="center">Find the right typeface in seconds, switch it on with one move.<br>No subscription, no freemium, no catch. Just free.</h3>
 
 <p align="center">
 Glyfontix is a native, free and open font manager for macOS, made for designers, typographers and anyone with too many fonts.<br>
