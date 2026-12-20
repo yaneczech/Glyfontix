@@ -7154,6 +7154,39 @@
           }
         }
       }
+    },
+    "Každý řez má v knihovně i v macOS jedinou kopii. Až se objeví další, najdete je tady." : {
+      "comment" : "Explanation under the empty state of the duplicates and conflicts window",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every style has a single copy in the library and in macOS. If more turn up, you’ll find them here."
+          }
+        }
+      }
+    },
+    "Odpověď Google Fonts je neobvykle velká, a proto se nestáhla." : {
+      "comment" : "Error when a Google Fonts answer exceeds the size limit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Google Fonts answer is unusually large, so it was not downloaded."
+          }
+        }
+      }
+    },
+    "Soubor je větší než 256 MB, a proto se nenačetl." : {
+      "comment" : "Import error: a font file larger than the import limit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is larger than 256 MB, so it was not imported."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

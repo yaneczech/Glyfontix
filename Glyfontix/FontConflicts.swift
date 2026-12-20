@@ -42,6 +42,7 @@ struct FontConflict: Identifiable {
 struct FontConflictSheet: View {
     let model: LibraryModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var selected: String?
     @State private var query = ""
     @State private var error: String?
@@ -70,7 +71,16 @@ struct FontConflictSheet: View {
             if conflicts.isEmpty && loading {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if conflicts.isEmpty {
-                ContentUnavailableView(String(localized: "Žádné konflikty", comment: "Empty state of the duplicates and conflicts sheet"), systemImage: "checkmark.circle")
+                // The same quiet empty state as the library's, centred in the room the window leaves.
+                VStack(spacing: 10) {
+                    LibraryIcon(name: "check", size: 30).foregroundStyle(LibraryTheme.accent(scheme))
+                    Text(String(localized: "Žádné konflikty", comment: "Empty state of the duplicates and conflicts sheet")).font(LibraryTheme.heading(size: 22))
+                    Text(String(localized: "Každý řez má v knihovně i v macOS jedinou kopii. Až se objeví další, najdete je tady.", comment: "Explanation under the empty state of the duplicates and conflicts window"))
+                        .font(.callout).foregroundStyle(LibraryTheme.secondary(scheme)).frame(maxWidth: 360)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, 40)
             } else {
                 HStack(spacing: 0) {
                     VStack(spacing: 6) {
@@ -104,6 +114,8 @@ struct FontConflictSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(20)
         .frame(minWidth: 680, idealWidth: 805, minHeight: 420, idealHeight: 525)
+        .background(LibraryTheme.surface(scheme))
+        .foregroundStyle(LibraryTheme.ink(scheme))
         .task(id: ScanRequest(revision: revision, libraryRevision: model.libraryRevision)) {
             model.refreshActivation()
             await model.refreshSystem()
@@ -206,7 +218,7 @@ struct FontConflictSheet: View {
         }
         .font(.callout)
         .padding(12)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 9))
+        .background(LibraryTheme.card(scheme), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func perform(_ action: @escaping () async throws -> Void) {

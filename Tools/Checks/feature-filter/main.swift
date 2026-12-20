@@ -1,7 +1,7 @@
 // Checks the OpenType filter: several tags, all or any, layout test by positions, smart set compatibility.
 // Run from the repository root (zsh):
 //   sources=(Glyfontix/*.swift); sources=("${(@)sources:#Glyfontix/GlyfontixApp.swift}")
-//   xcrun swiftc -swift-version 6 "${sources[@]}" Tools/FeatureFilter/main.swift -o /tmp/feature-filter-check && /tmp/feature-filter-check
+//   xcrun swiftc -swift-version 6 "${sources[@]}" Tools/Checks/feature-filter/main.swift -o /tmp/feature-filter-check && /tmp/feature-filter-check
 import CoreText
 import Foundation
 var failures = 0

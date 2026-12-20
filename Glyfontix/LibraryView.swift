@@ -1850,8 +1850,21 @@ struct FamilyDragSurface: NSViewRepresentable {
     }
 
     final class Surface: NSView {
-        private final class DragBadge: NSImageView {
-            override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        /// The badge lives in a small borderless child window that ignores the mouse. Adding it as a subview of the
+        /// window's content view is not supported when that view belongs to a hosting controller.
+        private final class BadgeWindow: NSPanel {
+            init(image: NSImage) {
+                super.init(contentRect: NSRect(origin: .zero, size: image.size), styleMask: [.borderless, .nonactivatingPanel],
+                           backing: .buffered, defer: false)
+                isOpaque = false
+                backgroundColor = .clear
+                hasShadow = false
+                ignoresMouseEvents = true
+                isReleasedWhenClosed = false
+                contentView = NSImageView(image: image)
+            }
+            override var canBecomeKey: Bool { false }
+            override var canBecomeMain: Bool { false }
         }
 
         var item: (() -> ComparisonDrag)?
@@ -1859,7 +1872,7 @@ struct FamilyDragSurface: NSViewRepresentable {
         var select: (() -> Void)?
         private var start: NSPoint?
         private var payload: ComparisonDrag?
-        private var badge: NSImageView?
+        private var badge: BadgeWindow?
         private var targets: [FamilyDropSurface.Target] = []
         private weak var target: FamilyDropSurface.Target?
         private var escapeMonitor: Any?
@@ -1875,11 +1888,9 @@ struct FamilyDragSurface: NSViewRepresentable {
                 guard hypot(point.x - start.x, point.y - start.y) >= 4,
                       let item = item?(), let title = title?() else { return }
                 payload = item
-                let image = Self.badge(title)
-                let badge = DragBadge(image: image)
-                badge.setFrameSize(image.size)
+                let badge = BadgeWindow(image: Self.badge(title))
                 self.badge = badge
-                root.addSubview(badge, positioned: .above, relativeTo: nil)
+                window?.addChildWindow(badge, ordered: .above)
                 targets = FamilyDropSurface.Target.all(in: root)
                 escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                     guard event.keyCode == 53, self?.payload != nil else { return event }
@@ -1887,8 +1898,8 @@ struct FamilyDragSurface: NSViewRepresentable {
                     return nil
                 }
             }
-            let cursor = root.convert(point, from: nil)
-            if let badge {
+            if let badge, let window {
+                let cursor = window.convertPoint(toScreen: point)
                 badge.setFrameOrigin(NSPoint(x: cursor.x + 10, y: cursor.y - badge.frame.height / 2))
             }
             updateTarget(at: point)
@@ -1926,7 +1937,10 @@ struct FamilyDragSurface: NSViewRepresentable {
             target?.highlight?(false)
             target = nil
             targets = []
-            badge?.removeFromSuperview()
+            if let badge {
+                badge.parent?.removeChildWindow(badge)
+                badge.orderOut(nil)
+            }
             badge = nil
             payload = nil
             start = nil

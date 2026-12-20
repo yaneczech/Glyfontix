@@ -63,7 +63,9 @@ struct FamilySpecimen: View {
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 specimenLabel(String(localized: "Česká diakritika", comment: "Specimen section label for the Czech diacritics sample line"))
-                                FontLine(text: "Vlaďka s taťkou míří z Kóbe domů", language: "cs", font: source.font(at: 29, values: values.wrappedValue), height: 46)
+                                // A paragraph, not a line: the sentence is long enough to wrap at this size instead of being cut off.
+                                FontParagraph(text: "Vlaďka s taťkou míří z Kóbe domů a čtou rýmovanou báseň", font: source.font(at: 29, values: values.wrappedValue), height: 84, language: "cs")
+                                    .frame(maxWidth: 680, alignment: .leading)
                             }
                             VStack(alignment: .leading, spacing: 8) {
                                 specimenLabel(String(localized: "Číslice a interpunkce", comment: "Specimen section label: figures and punctuation"))
