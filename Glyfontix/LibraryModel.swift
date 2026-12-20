@@ -59,6 +59,8 @@ final class LibraryModel {
     /// The whole family by name, for activation: a search may hand over a family narrowed to some styles.
     private var familiesByName: [String: LibraryFamily] = [:]
     private var pendingOpens: [(urls: [URL], activate: Bool)] = []
+    /// Downloads waiting for the library to be free; woken whenever an import or the launch finishes.
+    private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     /// Off while launching, until the fonts of the last run are restored.
     private var remembersActivation = false
     private(set) var systemFamilies: [LibraryFamily] = []
@@ -125,6 +127,7 @@ final class LibraryModel {
             MainActor.assumeIsolated { self?.releaseOnQuit() }
         }
         busy = false
+        wakeIdleWaiters()
         openPending()
     }
 
@@ -424,11 +427,14 @@ final class LibraryModel {
     /// Fonts switched on with the "while Glyfontix runs" scope are released on quit, by the scope they were
     /// registered with, not the one set now. The remembered list keeps them, so they can come back next time.
     private func releaseOnQuit() {
-        let active = activeFiles
-        for file in FontActivation.whileRunningFiles where active.contains(FontActivation.normalized(file)) {
-            try? FontActivation.unregister(file)
+        // Read macOS now, not the cached list: another app may have had a font activated a moment ago.
+        FontActivation.serialized {
+            let active = FontActivation.activeFiles()
+            for file in FontActivation.whileRunningFiles where active.contains(FontActivation.normalized(file)) {
+                try? FontActivation.unregister(file)
+            }
+            UserDefaults.standard.removeObject(forKey: FontActivation.whileRunningKey)
         }
-        UserDefaults.standard.removeObject(forKey: FontActivation.whileRunningKey)
     }
 
     func deactivateAll() async {
@@ -602,8 +608,10 @@ final class LibraryModel {
     }
 
     /// Files Discover downloaded: waits for the import, so the caller can remove them afterwards.
+    /// While another import runs, it waits its turn instead of dropping the files.
     func importDownloaded(_ urls: [URL], activate: Bool) async {
-        guard !busy, !urls.isEmpty else { return }
+        guard !urls.isEmpty else { return }
+        while busy { await withCheckedContinuation { idleWaiters.append($0) } }
         beginImport()
         let task = Task { await importAndActivate(urls, activate: activate) }
         operation = task
@@ -662,6 +670,13 @@ final class LibraryModel {
         report = nil
     }
 
+    /// Waiters run after the caller, so a queued Finder open that starts right away keeps its place.
+    private func wakeIdleWaiters() {
+        let waiters = idleWaiters
+        idleWaiters = []
+        for waiter in waiters { waiter.resume() }
+    }
+
     private func beginImport() {
         busy = true
         importing = true
@@ -678,6 +693,7 @@ final class LibraryModel {
             progress = nil
             importID = nil
             operation = nil
+            wakeIdleWaiters()
         }
         do {
             var result = try await library.importItems(urls) { [weak self] value in

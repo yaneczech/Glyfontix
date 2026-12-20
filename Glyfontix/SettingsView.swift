@@ -46,6 +46,18 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Which pangram languages the Samples menu offers first.
+enum SampleShelf {
+    /// Languages with pangrams that the user reads: the macOS language order, then the interface language.
+    static var preferredLanguages: [String] {
+        let codes = (Locale.preferredLanguages + Bundle.main.preferredLocalizations)
+            .compactMap { Locale(identifier: $0).language.languageCode?.identifier }
+        var seen = Set<String>()
+        let available = Set(SampleText.languages)
+        return codes.filter { available.contains($0) && seen.insert($0).inserted }
+    }
+}
+
 /// Quits and opens the app again, for changes that only apply at launch.
 @MainActor enum Relaunch {
     static func now() {
@@ -58,18 +70,19 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-/// Settings (⌘,): General, Activation, Library, About.
+/// Settings (⌘,): General, Activation, Library, Samples, About.
 /// The tabs are the app's own: Lucide icons, the current one on a Tuscan Sun label with dark text,
 /// like the selected source in the sidebar.
 struct SettingsView: View {
     enum Tab: String, CaseIterable, Identifiable {
-        case general, activation, library, about
+        case general, activation, library, samples, about
         var id: String { rawValue }
         var title: String {
             switch self {
             case .general: String(localized: "Obecné", comment: "Settings tab: general preferences")
             case .activation: String(localized: "Aktivace", comment: "Settings tab: font activation")
             case .library: String(localized: "Knihovna", comment: "Settings tab: the font library")
+            case .samples: String(localized: "Ukázky", comment: "Settings tab: groups of proof strings shown in the Samples menu")
             case .about: String(localized: "O aplikaci", comment: "Settings tab: version and licences")
             }
         }
@@ -78,6 +91,7 @@ struct SettingsView: View {
             case .general: "sliders-horizontal"
             case .activation: "zap"
             case .library: "library"
+            case .samples: "type"
             case .about: "info"
             }
         }
@@ -91,7 +105,6 @@ struct SettingsView: View {
             HStack(spacing: 4) {
                 ForEach(Tab.allCases) { value in SettingsTabButton(tab: value, selected: tab == value) { tab = value } }
             }
-            .padding(.top, 2)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             Divider()
@@ -100,6 +113,7 @@ struct SettingsView: View {
                 case .general: GeneralSettings()
                 case .activation: ActivationSettings(model: model)
                 case .library: LibrarySettings(model: model)
+                case .samples: SampleSettings()
                 case .about: AboutSettings()
                 }
             }
@@ -125,13 +139,15 @@ private struct SettingsTabButton: View {
             // Carbon on Tuscan Sun keeps 10 : 1; the resting tabs use the system's secondary text.
             .foregroundStyle(selected ? LibraryTheme.carbon : Color.secondary)
             .frame(minWidth: 66)
-            .padding(.vertical, 7)
+            .padding(.top, 9)
+            .padding(.bottom, 7)
             .padding(.horizontal, 6)
+            // Square at the top: the label hangs from the title bar, like the tab of a folder.
             .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10, style: .continuous)
                     .fill(selected ? LibraryTheme.sun : Color.primary.opacity(hovering ? 0.06 : 0))
             }
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -216,8 +232,6 @@ private struct AboutSettings: View {
 
 private struct GeneralSettings: View {
     @AppStorage("LibraryAppearance") private var appearance: LibraryAppearance = .light
-    @AppStorage("PreviewText") private var previewText = ""
-    @AppStorage("PreviewSize") private var previewSize = 72.0
     @AppStorage(GoogleFontsCatalog.enabledKey) private var discover = false
     @State private var language = AppLanguage.current
     private let startLanguage = AppLanguage.current
@@ -229,13 +243,9 @@ private struct GeneralSettings: View {
                     ForEach(LibraryAppearance.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                // English is the development fallback, so turning localisation off means English.
-                Toggle(String(localized: "Vypnout lokalizaci", comment: "Settings toggle: ignore translations and show the app in English, its default language"),
-                       isOn: Binding(get: { language == .en }, set: { language = $0 ? .en : .system }))
-                if language != .en {
-                    Picker(String(localized: "Jazyk aplikace", comment: "Settings: language of the app's interface"), selection: $language) {
-                        ForEach(AppLanguage.allCases.filter { $0 != .en }) { Text($0.title).tag($0) }
-                    }
+                // One choice instead of a switch: each language by its own name, so it can be found in any language.
+                Picker(String(localized: "Jazyk aplikace", comment: "Settings: language of the app's interface"), selection: $language) {
+                    ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
                 }
                 if language != startLanguage {
                     HStack {
@@ -249,19 +259,6 @@ private struct GeneralSettings: View {
             }
             .onChange(of: language) { _, value in value.apply() }
             Section {
-                TextField(String(localized: "Text náhledu", comment: "Settings: the preview text shown on font cards"), text: $previewText,
-                          prompt: Text(String(localized: "Ukázka podle jazyka písma", comment: "Settings placeholder: when empty, a sample in a language the font covers is used")))
-                HStack {
-                    Slider(value: Binding(get: { previewSize }, set: { previewSize = $0.rounded() }), in: 24...160) {
-                        Text(String(localized: "Velikost náhledu", comment: "VoiceOver label of the preview size slider"))
-                    }
-                    Text(verbatim: "\(Int(previewSize)) pt").monospacedDigit().frame(width: 52, alignment: .trailing)
-                }
-            } footer: {
-                Text(String(localized: "Prázdný text znamená ukázku v jazyce, který písmo celé pokrývá.", comment: "Settings footer under the preview text field"))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            Section {
                 Toggle(String(localized: "Objevit: načítat písma z Google Fonts", comment: "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews"), isOn: $discover)
             } footer: {
                 Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma.", comment: "Settings footer under the Discover toggle"))
@@ -270,6 +267,154 @@ private struct GeneralSettings: View {
         }
         .formStyle(.grouped)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Settings → Samples: groups of proof strings, one string per line, each a submenu of the Samples menu.
+/// Groups on the left, the selected one's name and text on the right; every command is a visible button.
+private struct SampleSettings: View {
+    @AppStorage(TestStrings.key) private var stored = ""
+    @State private var selection: UUID?
+    @State private var confirmsReset = false
+    @State private var removing: TestStrings.Group?
+    @State private var problem: String?
+
+    private var groups: [TestStrings.Group] { TestStrings.decode(stored) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                List(selection: $selection) {
+                    ForEach(groups) { group in
+                        Text(group.title.isEmpty ? String(localized: "Bez názvu", comment: "A sample group whose name is empty") : group.title)
+                            .lineLimit(1)
+                            .tag(group.id)
+                    }
+                    .onMove { from, to in var list = groups; list.move(fromOffsets: from, toOffset: to); save(list) }
+                }
+                .listStyle(.sidebar)
+                .frame(width: 170)
+                Divider()
+                editor
+            }
+            .frame(height: 320)
+            Divider()
+            HStack(spacing: 6) {
+                Button { add() } label: { Image(systemName: "plus").frame(width: 14, height: 14) }
+                    .help(String(localized: "Přidat skupinu", comment: "Settings button that adds a sample group"))
+                    .accessibilityLabel(String(localized: "Přidat skupinu", comment: "Settings button that adds a sample group"))
+                Button { askToRemove() } label: { Image(systemName: "minus").frame(width: 14, height: 14) }
+                    .disabled(selection == nil)
+                    .help(String(localized: "Odebrat skupinu", comment: "Settings button that removes the selected sample group"))
+                    .accessibilityLabel(String(localized: "Odebrat skupinu", comment: "Settings button that removes the selected sample group"))
+                Spacer()
+                Button(String(localized: "Importovat…", comment: "Settings button that adds sample groups from a JSON file")) { importGroups() }
+                Button(String(localized: "Exportovat…", comment: "Settings button that saves the sample groups to a JSON file")) { exportGroups() }
+                Button(String(localized: "Obnovit výchozí", comment: "Settings button that replaces the sample groups with the built-in ones")) { confirmsReset = true }
+            }
+            .controlSize(.small)
+            .padding(10)
+        }
+        .onAppear {
+            // The first visit stores what the menu has shown so far, the older own sentences included.
+            if stored.isEmpty { save(groups) }
+            if selection == nil { selection = groups.first?.id }
+        }
+        .confirmationDialog(String(localized: "Obnovit výchozí ukázky?", comment: "Title of the dialog before the sample groups are reset"), isPresented: $confirmsReset) {
+            Button(String(localized: "Obnovit", comment: "Confirms resetting the sample groups"), role: .destructive) {
+                save(TestStrings.defaults)
+                selection = groups.first?.id
+            }
+        } message: {
+            Text(String(localized: "Vaše skupiny a změny se nahradí vestavěnými. Pokud o ně nechcete přijít, nejdřív je exportujte.", comment: "Message of the dialog before the sample groups are reset"))
+        }
+        .confirmationDialog(String(localized: "Odebrat skupinu \(removing?.title ?? "")?", comment: "Title of the dialog before a sample group with text is removed. %@ is its name"),
+                            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
+            Button(String(localized: "Odebrat", comment: "Confirms removing a sample group"), role: .destructive) {
+                if let removing { remove(removing.id) }
+                removing = nil
+            }
+        }
+        .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
+    }
+
+    @ViewBuilder private var editor: some View {
+        if let index = groups.firstIndex(where: { $0.id == selection }) {
+            VStack(alignment: .leading, spacing: 8) {
+                TextField(String(localized: "Název skupiny", comment: "Settings field: the name of a sample group, shown in the Samples menu"),
+                          text: field(index, \.title))
+                    .textFieldStyle(.roundedBorder)
+                TextEditor(text: field(index, \.text))
+                    .font(.system(size: 13))
+                    .scrollContentBackground(.hidden)
+                    .padding(6)
+                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.12)))
+                    .accessibilityLabel(String(localized: "Řetězce skupiny", comment: "VoiceOver label of the text of a sample group"))
+                Text(String(localized: "Jeden řetězec na řádek. Každá skupina je v nabídce Ukázky jako podnabídka.", comment: "Settings hint under the text of a sample group"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .padding(14)
+        } else {
+            Text(String(localized: "Vyberte skupinu, nebo přidejte novou tlačítkem +.", comment: "Settings: shown when no sample group is selected"))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func field(_ index: Int, _ path: WritableKeyPath<TestStrings.Group, String>) -> Binding<String> {
+        Binding(get: { groups.indices.contains(index) ? groups[index][keyPath: path] : "" },
+                set: { value in
+                    var list = groups
+                    guard list.indices.contains(index) else { return }
+                    list[index][keyPath: path] = value
+                    save(list)
+                })
+    }
+
+    private func save(_ list: [TestStrings.Group]) { stored = TestStrings.encode(list) }
+
+    private func add() {
+        let group = TestStrings.Group(title: String(localized: "Nová skupina", comment: "Name of a newly added sample group"), text: "")
+        save(groups + [group])
+        selection = group.id
+    }
+
+    /// An empty group goes at once; one with strings asks first, as there is no undo.
+    private func askToRemove() {
+        guard let group = groups.first(where: { $0.id == selection }) else { return }
+        if group.strings.isEmpty { remove(group.id) } else { removing = group }
+    }
+
+    private func remove(_ id: UUID) {
+        let list = groups
+        let index = list.firstIndex { $0.id == id } ?? 0
+        let rest = list.filter { $0.id != id }
+        save(rest)
+        selection = rest.isEmpty ? nil : rest[min(index, rest.count - 1)].id
+    }
+
+    private func importGroups() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let added = try TestStrings.importGroups(from: Data(contentsOf: url))
+            save(groups + added)
+            selection = added.first?.id ?? selection
+        } catch {
+            problem = String(localized: "Soubor se nepodařilo načíst. Ukázky se importují ze souboru JSON, který Glyfontix exportoval.", comment: "Alert when a sample groups file cannot be read")
+        }
+    }
+
+    private func exportGroups() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = String(localized: "Ukázky Glyfontix.json", comment: "Default file name of exported sample groups")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try TestStrings.exportData(groups).write(to: url, options: .atomic) }
+        catch { problem = String(localized: "Soubor se nepodařilo uložit.", comment: "Alert when the sample groups cannot be exported") }
     }
 }
 

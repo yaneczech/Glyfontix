@@ -47,7 +47,10 @@ struct LibraryView: View {
     @State private var panel: Panel?
     @State private var specimen: SpecimenSelection?
     @State private var selectedFaces: [String: String] = [:]
+    /// Cards whose preview differs from `allNegative`: N flips single cards, the header switch sets every card.
     @State private var negativeFamilies: Set<String> = []
+    @State private var allNegative = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expandedFamilies: Set<String> = []
     @State private var typeSettings: [String: TypeSettings] = [:]
     @State private var headerHeight: CGFloat = 150
@@ -77,6 +80,9 @@ struct LibraryView: View {
     @AppStorage("PreviewSize") private var previewSize = 72.0
     /// Language the preview text is set in; empty means detected from the text.
     @AppStorage("PreviewLanguage") private var previewLanguage = ""
+    @AppStorage(TestStrings.key) private var sampleGroups = ""
+    @AppStorage("SettingsTab") private var settingsTab = SettingsView.Tab.general
+    @Environment(\.openSettings) private var openSettings
     @AppStorage("ComparisonText") private var comparisonText = ""
     @AppStorage("ComparisonInk") private var comparisonInk = ""
     @AppStorage("ComparisonPaper") private var comparisonPaper = ""
@@ -209,6 +215,10 @@ struct LibraryView: View {
         .onChange(of: categories) { similarTo = nil }
         .onChange(of: foundry) { similarTo = nil }
         .onChange(of: nameQuery) { if !nameQuery.isEmpty { similarTo = nil } }
+        // The axes panel belongs to one comparison card: it closes when that card is removed.
+        .onChange(of: board.candidates.map(\.id)) {
+            if case .axes(let id) = panel, !board.candidates.contains(where: { $0.id == id }) { panel = nil }
+        }
         .task(id: similarTo) { if similarTo != nil { await model.preparePairing() } }
         // The shape filter reads the pairing profiles: measured once the filters open or a set uses them.
         .task(id: ShapeNeed(active: filtersOpen || !shape.isEmpty, revision: model.libraryRevision &+ model.systemRevision)) {
@@ -448,6 +458,16 @@ struct LibraryView: View {
 
     // MARK: Main column
 
+    /// Follows the comparison card by identity, so removing or reordering cards never writes into another one.
+    private func axisValues(of id: UUID) -> Binding<AxisValues> {
+        Binding(
+            get: { board.candidates.first { $0.id == id }?.axes ?? [:] },
+            set: { value in
+                guard let index = board.candidates.firstIndex(where: { $0.id == id }) else { return }
+                board.candidates[index].axes = value
+            })
+    }
+
     private var main: some View {
         Group {
             if workspace == .discover {
@@ -623,7 +643,7 @@ struct LibraryView: View {
             .frame(width: 240)
 
             HStack(spacing: 8) {
-                LibraryIcon(name: "type", size: 14).foregroundStyle(secondary)
+                previewSamplesMenu
                 TextField(String(localized: "Vlastní text náhledu", comment: "Placeholder and VoiceOver label of the custom preview text field"), text: $previewText)
                     .accessibilityLabel(String(localized: "Vlastní text náhledu", comment: "Placeholder and VoiceOver label of the custom preview text field"))
                 if !previewText.isEmpty {
@@ -653,6 +673,59 @@ struct LibraryView: View {
         }
     }
 
+    /// Samples by purpose: the user's own, pangrams (their macOS languages first, the rest one level down),
+    /// then proof strings for spacing, kerning, figures and case. It stays short however many languages are added.
+    private var previewSamplesMenu: some View {
+        let groups = TestStrings.decode(sampleGroups).filter { !$0.strings.isEmpty }
+        let preferred = SampleShelf.preferredLanguages
+        let others = SampleText.languages.filter { !preferred.contains($0) }
+        return Menu {
+            Section {
+                Menu(String(localized: "Pangramy", comment: "Samples menu: sentences using every letter of a language")) {
+                    ForEach(preferred, id: \.self) { code in pangramMenu(code) }
+                    if !others.isEmpty {
+                        Divider()
+                        Menu(String(localized: "Další jazyky", comment: "Samples menu: pangrams in languages the user does not use in macOS")) {
+                            ForEach(others, id: \.self) { code in pangramMenu(code) }
+                        }
+                    }
+                }
+                ForEach(groups) { group in
+                    Menu(group.title.isEmpty ? String(localized: "Bez názvu", comment: "A sample group whose name is empty") : group.title) {
+                        // Proof strings are mostly not text in a language: the language is detected, or left automatic.
+                        ForEach(group.strings, id: \.self) { sampleButton($0, language: TextLanguage.detect($0) ?? "") }
+                    }
+                }
+            }
+            Divider()
+            Button(String(localized: "Upravit ukázky…", comment: "Samples menu item that opens Settings, where sample sentences are added and hidden")) {
+                settingsTab = .samples
+                openSettings()
+            }
+        } label: {
+            Text("Ukázky", comment: "Menu for choosing a sample sentence for the font preview")
+                .font(.system(size: 11, weight: .semibold))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.visible)
+        .fixedSize()
+    }
+
+    private func pangramMenu(_ code: String) -> some View {
+        Menu(languageName(code)) {
+            ForEach(SampleText.previewChoices(for: code), id: \.text) { sampleButton($0.text, language: $0.language) }
+        }
+    }
+
+    private func sampleButton(_ text: String, language: String) -> some View {
+        Button {
+            previewText = text
+            previewLanguage = language
+        } label: {
+            if previewText == text { Label(text, systemImage: "checkmark") } else { Text(verbatim: text) }
+        }
+    }
+
     /// The language the preview is typeset in. Picking one also fills in its sample sentence
     /// unless the field holds the user's own text.
     private var languageMenu: some View {
@@ -670,7 +743,7 @@ struct LibraryView: View {
             ForEach(SampleText.languages, id: \.self) { code in
                 Button {
                     previewLanguage = code
-                    if previewText.isEmpty || SampleText.samples.contains(where: { $0.text == previewText }),
+                    if previewText.isEmpty || SampleText.isBuiltInPreview(previewText),
                        let sample = SampleText.sample(for: code) {
                         previewText = sample.text
                     }
@@ -696,6 +769,7 @@ struct LibraryView: View {
             smartSetButtons
             Spacer(minLength: 8)
             sizeControl
+            negativeToggle
             compareToggle
         }
     }
@@ -721,6 +795,26 @@ struct LibraryView: View {
             .buttonStyle(WorkspaceButtonStyle(compact: true))
             .help(String(localized: "Uloží hledání a filtry jako chytrou sadu v postranním panelu", comment: "Tooltip of the save as smart set button"))
         }
+    }
+
+    /// One switch for every card: light type on dark is a way of looking at the whole list, not at one card.
+    private var negativeToggle: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
+                allNegative.toggle()
+                negativeFamilies.removeAll()
+            }
+        } label: {
+            // The half-filled disc turns over by 180° to show which side is now the ink.
+            LibraryIcon(name: "contrast", size: 15)
+                .rotationEffect(.degrees(allNegative ? 180 : 0))
+                .modifier(MinimumTarget())
+        }
+        .buttonStyle(.plain)
+        .help(allNegative ? String(localized: "Náhledy tmavým textem na světlém podkladu (jednu kartu přepne N)", comment: "Tooltip of the header negative switch while cards are negative. N toggles the selected card")
+                          : String(localized: "Náhledy světlým textem na tmavém podkladu (jednu kartu přepne N)", comment: "Tooltip of the header negative switch. N toggles the selected card"))
+        .accessibilityLabel(String(localized: "Negativ", comment: "Preview mode toggle: light text on dark background"))
+        .accessibilityAddTraits(allNegative ? .isSelected : [])
     }
 
     private var sizeControl: some View {
@@ -855,14 +949,14 @@ struct LibraryView: View {
                     LazyVStack(spacing: 8) {
                         ForEach(families) { family in
                             let key = selectionKey(for: family.name)
-                            let negative = negativeFamilies.contains(key)
+                            let negative = allNegative != negativeFamilies.contains(key)
                             LibraryFamilyRow(family: family, text: sample, language: sampleLanguage,
                                              feature: current.glyphs?.feature, featureText: featureText,
                                              featureLanguage: featureLanguage,
                                              tags: showsSystem ? [] : model.tagsByFamily[family.name, default: []],
                                              selectedID: Binding(get: { selectedFaces[key] ?? family.entries.first?.id ?? "" },
                                                                  set: { selectedFaces[key] = $0 }),
-                                             negative: Binding(get: { negative }, set: { if $0 { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }),
+                                             negative: Binding(get: { negative }, set: { if $0 != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }),
                                              active: showsSystem ? nil : model.activation(of: family),
                                              activating: model.activating.contains(family.name),
                                              setActive: { value in Task { await model.setActive(family, value) } },
@@ -876,6 +970,7 @@ struct LibraryView: View {
                                              compare: { compare([family]) },
                                              findSimilar: { findSimilar(family.name) },
                                              openSpecimen: { openSpecimen(for: family) },
+                                             revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
                                              expanded: Binding(get: { expandedFamilies.contains(key) },
                                                                set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }),
                                              settings: Binding(get: { typeSettings[key] ?? TypeSettings() },
@@ -919,9 +1014,9 @@ struct LibraryView: View {
                         findSimilar(chosen.first { $0.name == selectionAnchor }?.name ?? chosen[0].name)
                     } else if press.characters.lowercased() == "n" {
                         let keys = chosen.map { selectionKey(for: $0.name) }
-                        let turnOn = keys.contains { !negativeFamilies.contains($0) }
+                        let turnOn = keys.contains { allNegative == negativeFamilies.contains($0) }
                         withAnimation(.easeOut(duration: 0.2)) {
-                            for key in keys { if turnOn { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }
+                            for key in keys { if turnOn != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }
                         }
                     } else {
                         compare(chosen)
@@ -1089,6 +1184,7 @@ struct LibraryView: View {
                         resizeStart = nil
                         if resizeCursor { NSCursor.pop(); resizeCursor = false }
                     })
+                .onDisappear { if resizeCursor { NSCursor.pop(); resizeCursor = false } }
                 .onTapGesture(count: 2) { comparisonHeight = 280 }
                 .help(String(localized: "Tažením změníte výšku porovnání, dvojklikem ji vrátíte", comment: "Tooltip of the resize handle at the top edge of the comparison shelf"))
                 .accessibilityElement()
@@ -1202,9 +1298,9 @@ struct LibraryView: View {
             case .palette:
                 ComparisonPaletteEditor(ink: $comparisonInk, paper: $comparisonPaper)
             case .axes(let id):
-                if let index = board.candidates.firstIndex(where: { $0.id == id }) {
-                    SpecimenFaceView(entry: board.candidates[index].entry) { source in
-                        AxisControls(axes: source.axes, values: $board.candidates[index].axes)
+                if let candidate = board.candidates.first(where: { $0.id == id }) {
+                    SpecimenFaceView(entry: candidate.entry) { source in
+                        AxisControls(axes: source.axes, values: axisValues(of: id))
                     }
                 }
             case .issues(let issues):
@@ -1517,13 +1613,12 @@ private struct FilterChip: View {
     }
 }
 
-/// A thin track with a round knob, in the palette. VoiceOver and the keyboard get a system slider underneath.
+/// The preview size slider, in the look every slider shares. VoiceOver and the keyboard get a system slider underneath.
 private struct RoundSlider: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
-    private let knob: CGFloat = 14
+    private let knob = SliderLook.knob
     @State private var dragging = false
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         GeometryReader { proxy in
@@ -1531,16 +1626,9 @@ private struct RoundSlider: View {
             let clamped = value.isFinite ? min(range.upperBound, max(range.lowerBound, value)) : range.lowerBound
             let x = CGFloat((clamped - range.lowerBound) / (range.upperBound - range.lowerBound)) * usable
             ZStack(alignment: .leading) {
-                Capsule().fill(LibraryTheme.control(scheme).opacity(0.45)).frame(height: 3)
-                Capsule().fill(LibraryTheme.accent(scheme)).frame(width: x + knob / 2, height: 3)
-                Circle()
-                    .fill(LibraryTheme.card(scheme))
-                    // The rim keeps the knob at 3 : 1 against the toolbar (WCAG 1.4.11).
-                    .overlay(Circle().strokeBorder(LibraryTheme.control(scheme), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.18), radius: dragging ? 3 : 1.5, y: 1)
-                    .frame(width: knob, height: knob)
-                    .scaleEffect(dragging ? 1.15 : 1)
-                    .offset(x: x)
+                SliderLook.Track().padding(.horizontal, knob / 2)
+                SliderLook.Fill(width: x).offset(x: knob / 2)
+                SliderLook.Knob(dragging: dragging).offset(x: x)
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -1551,7 +1639,6 @@ private struct RoundSlider: View {
                     value = (range.lowerBound + Double(fraction) * (range.upperBound - range.lowerBound)).rounded()
                 }
                 .onEnded { _ in dragging = false })
-            .animation(.easeOut(duration: 0.12), value: dragging)
         }
         .frame(height: 22)
         .accessibilityRepresentation { Slider(value: $value, in: range, step: 1) }

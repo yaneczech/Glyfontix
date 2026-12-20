@@ -318,10 +318,20 @@ enum FontActivation {
         Set((CTFontManagerCopyAvailableFontURLs() as? [URL] ?? []).map(normalized))
     }
 
-    static func setActive(_ files: [URL], active: Bool, scope: ActivationScope = .current) throws {
-        // Different projects can contain the same font. Finish one batch before taking the next snapshot.
+    /// Runs a change to Core Text registrations and the while-running list, one at a time across threads:
+    /// batches run detached, while font requests from other apps and quitting come on the main thread.
+    static func serialized<T>(_ body: () throws -> T) rethrows -> T {
         batchLock.lock()
         defer { batchLock.unlock() }
+        return try body()
+    }
+
+    static func setActive(_ files: [URL], active: Bool, scope: ActivationScope = .current) throws {
+        // Different projects can contain the same font. Finish one batch before taking the next snapshot.
+        try serialized { try setActiveLocked(files, active: active, scope: scope) }
+    }
+
+    private static func setActiveLocked(_ files: [URL], active: Bool, scope: ActivationScope) throws {
         let current = activeFiles()
         if active {
             let pending = files.filter { !current.contains(normalized($0)) }
@@ -383,6 +393,7 @@ enum FontActivation {
         (UserDefaults.standard.stringArray(forKey: whileRunningKey) ?? []).map { URL(fileURLWithPath: $0) }
     }
 
+    /// Call inside `serialized`: it reads, changes and writes the stored list.
     static func markWhileRunning(_ files: [URL], _ on: Bool) {
         guard !files.isEmpty else { return }
         let defaults = UserDefaults.standard
@@ -526,23 +537,26 @@ enum FontAutoActivation {
         if let name = request[kCTFontNameAttribute as String] as? String, let file = byName[name] { wanted.append((name, [file])) }
         if let family = request[kCTFontFamilyNameAttribute as String] as? String, let files = byFamily[family] { wanted.append((family, files)) }
         guard !wanted.isEmpty else { return [] }
-        let active = FontActivation.activeFiles()
         var answered: [URL] = []
         var events: [Event] = []
         let app = NSRunningApplication(processIdentifier: pid)?.localizedName
-        for (name, files) in wanted {
-            var any = false
-            for file in files {
-                if !active.contains(FontActivation.normalized(file)) {
-                    // Same lifetime as a font switched on by hand, so quitting releases it under the "while running" scope.
-                    let scope = ActivationScope.current
-                    guard (try? FontActivation.register(file, scope: scope.coreText)) != nil else { continue }
-                    FontActivation.markWhileRunning([file], scope == .whileRunning)
+        // A batch switching fonts on or off may be running detached: wait for it, then look at what is active.
+        FontActivation.serialized {
+            let active = FontActivation.activeFiles()
+            for (name, files) in wanted {
+                var any = false
+                for file in files {
+                    if !active.contains(FontActivation.normalized(file)) {
+                        // Same lifetime as a font switched on by hand, so quitting releases it under the "while running" scope.
+                        let scope = ActivationScope.current
+                        guard (try? FontActivation.register(file, scope: scope.coreText)) != nil else { continue }
+                        FontActivation.markWhileRunning([file], scope == .whileRunning)
+                    }
+                    answered.append(file)
+                    any = true
                 }
-                answered.append(file)
-                any = true
+                if any { events.append(Event(font: name, app: app, date: .now)) }
             }
-            if any { events.append(Event(font: name, app: app, date: .now)) }
         }
         if !events.isEmpty { self.answered(events) }
         return Array(Set(answered))

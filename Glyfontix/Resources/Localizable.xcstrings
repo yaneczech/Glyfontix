@@ -45,19 +45,55 @@
         }
       }
     },
-    "%lld glyfů · %lld znaků" : {
-      "comment" : "Font info value. First %lld glyphs, second %lld encoded characters",
+    "%lld glyfů" : {
+      "comment" : "Number of glyphs in a font, in the font info. Needs plural forms",
       "localizations" : {
         "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld glyfů · %2$lld znaků"
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyfy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyfu"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyf"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyfů"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld glyphs · %2$lld characters"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyph"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld glyphs"
+                }
+              }
+            }
           }
         }
       }
@@ -659,6 +695,17 @@
         }
       }
     },
+    "Bez názvu" : {
+      "comment" : "A sample group whose name is empty",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
+          }
+        }
+      }
+    },
     "Bezpatková" : {
       "comment" : "Typeface group: sans serif",
       "localizations" : {
@@ -715,7 +762,7 @@
       }
     },
     "Číslice" : {
-      "comment" : "Glyph filter: digits and numbers",
+      "comment" : "Glyph filter: digits and numbers\nSamples menu: strings with digits, fractions and maths",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -776,6 +823,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "é ß ø € or U+20AC"
+          }
+        }
+      }
+    },
+    "Další jazyky" : {
+      "comment" : "Samples menu: pangrams in languages the user does not use in macOS",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Languages"
           }
         }
       }
@@ -853,17 +911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Display"
-          }
-        }
-      }
-    },
-    "Detail" : {
-      "comment" : "Button that expands a font card to show styles, glyphs and info",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details"
           }
         }
       }
@@ -963,6 +1010,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emoji"
+          }
+        }
+      }
+    },
+    "Exportovat…" : {
+      "comment" : "Settings button that saves the sample groups to a JSON file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export…"
           }
         }
       }
@@ -1257,6 +1315,17 @@
         }
       }
     },
+    "Importovat…" : {
+      "comment" : "Settings button that adds sample groups from a JSON file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import…"
+          }
+        }
+      }
+    },
     "Info" : {
       "comment" : "Card tab: font details such as designer, version and licence",
       "localizations" : {
@@ -1385,6 +1454,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language, characters and OpenType features"
+          }
+        }
+      }
+    },
+    "Jeden řetězec na řádek. Každá skupina je v nabídce Ukázky jako podnabídka." : {
+      "comment" : "Settings hint under the text of a sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One string per line. Each group is a submenu of the Samples menu."
           }
         }
       }
@@ -1528,6 +1608,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When an app opens a document with a font that macOS lacks but your library has, Glyfontix activates it until logout. Works only while Glyfontix is running. Apps from the App Store do not ask for fonts."
+          }
+        }
+      }
+    },
+    "Kerning" : {
+      "comment" : "Samples menu: strings with letter pairs that need kerning",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kerning"
           }
         }
       }
@@ -2017,6 +2108,28 @@
         }
       }
     },
+    "Náhledy světlým textem na tmavém podkladu (jednu kartu přepne N)" : {
+      "comment" : "Tooltip of the header negative switch. N toggles the selected card",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show previews as light text on dark (N switches one card)"
+          }
+        }
+      }
+    },
+    "Náhledy tmavým textem na světlém podkladu (jednu kartu přepne N)" : {
+      "comment" : "Tooltip of the header negative switch while cards are negative. N toggles the selected card",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show previews as dark text on light (N switches one card)"
+          }
+        }
+      }
+    },
     "Najít písma podobná %@" : {
       "comment" : "VoiceOver label of the find similar button. %@ is the font family name",
       "localizations" : {
@@ -2090,6 +2203,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set name"
+          }
+        }
+      }
+    },
+    "Název skupiny" : {
+      "comment" : "Settings field: the name of a sample group, shown in the Samples menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group name"
           }
         }
       }
@@ -2259,6 +2383,17 @@
         }
       }
     },
+    "Nová skupina" : {
+      "comment" : "Name of a newly added sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Group"
+          }
+        }
+      }
+    },
     "Noviny" : {
       "comment" : "Preset palette name: dark ink on gray-beige newsprint",
       "localizations" : {
@@ -2336,6 +2471,17 @@
         }
       }
     },
+    "Obnovit" : {
+      "comment" : "Confirms resetting the sample groups",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        }
+      }
+    },
     "Obnovit hodnoty řezu" : {
       "comment" : "Button resetting variable axes to the style defaults",
       "localizations" : {
@@ -2370,7 +2516,7 @@
       }
     },
     "Obnovit výchozí" : {
-      "comment" : "Pairing sample editor: clear all custom text",
+      "comment" : "Pairing sample editor: clear all custom text\nSettings button that replaces the sample groups with the built-in ones",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2402,6 +2548,17 @@
         }
       }
     },
+    "Obnovit výchozí ukázky?" : {
+      "comment" : "Title of the dialog before the sample groups are reset",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the default samples?"
+          }
+        }
+      }
+    },
     "Obsah" : {
       "comment" : "Settings: what the library holds",
       "localizations" : {
@@ -2409,6 +2566,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contents"
+          }
+        }
+      }
+    },
+    "Odebrat" : {
+      "comment" : "Confirms removing a sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         }
       }
@@ -2431,6 +2599,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Logo"
+          }
+        }
+      }
+    },
+    "Odebrat skupinu" : {
+      "comment" : "Settings button that removes the selected sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Group"
+          }
+        }
+      }
+    },
+    "Odebrat skupinu %@?" : {
+      "comment" : "Title of the dialog before a sample group with text is removed. %@ is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the group %@?"
           }
         }
       }
@@ -2524,7 +2714,7 @@
       }
     },
     "Osy" : {
-      "comment" : "Label before the variable-font axis values on a comparison card",
+      "comment" : "Card tab: sliders for the axes of a variable font\nLabel before the variable-font axis values on a comparison card",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2552,6 +2742,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Axes: %@"
+          }
+        }
+      }
+    },
+    "Otevře tester os" : {
+      "comment" : "VoiceOver hint of the variable mark: opens the axis tester",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the axis tester"
           }
         }
       }
@@ -2618,6 +2819,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Palette and contrast"
+          }
+        }
+      }
+    },
+    "Pangramy" : {
+      "comment" : "Samples menu: sentences using every letter of a language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pangrams"
           }
         }
       }
@@ -3052,6 +3264,17 @@
         }
       }
     },
+    "Posuvníky mění náhled nahoře." : {
+      "comment" : "Hint in the axis tester: the sliders change the card's preview above",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sliders change the preview above."
+          }
+        }
+      }
+    },
     "Potíže při importu" : {
       "comment" : "Title of the panel listing files that could not be imported",
       "localizations" : {
@@ -3103,17 +3326,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An empty field uses the default text."
-          }
-        }
-      }
-    },
-    "Prázdný text znamená ukázku v jazyce, který písmo celé pokrývá." : {
-      "comment" : "Settings footer under the preview text field",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave empty to show a sample in a language the font fully covers."
           }
         }
       }
@@ -3191,28 +3403,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replaces the set’s rules with the current search and filters"
-          }
-        }
-      }
-    },
-    "Přepnout náhled na světlý text na tmavém podkladu" : {
-      "comment" : "Tooltip of the positive/negative preview toggle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show the preview as light text on a dark background"
-          }
-        }
-      }
-    },
-    "Přepnout náhled na tmavý text na světlém podkladu" : {
-      "comment" : "Tooltip of the preview mode toggle while the preview is negative",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch the preview to dark text on a light background"
           }
         }
       }
@@ -3393,6 +3583,17 @@
         }
       }
     },
+    "Přidat skupinu" : {
+      "comment" : "Settings button that adds a sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Group"
+          }
+        }
+      }
+    },
     "Přidat soubory OTF, TTF nebo složky (⌘O)" : {
       "comment" : "Tooltip of the Add fonts button",
       "localizations" : {
@@ -3470,6 +3671,17 @@
         }
       }
     },
+    "Proklad" : {
+      "comment" : "Samples menu: strings for judging letter spacing, such as HHOHOOHH",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spacing"
+          }
+        }
+      }
+    },
     "Proporcionální číslice" : {
       "comment" : "OpenType feature pnum",
       "localizations" : {
@@ -3532,6 +3744,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotlight"
+          }
+        }
+      }
+    },
+    "Řetězce skupiny" : {
+      "comment" : "VoiceOver label of the text of a sample group",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group strings"
           }
         }
       }
@@ -3620,8 +3843,7 @@
       }
     },
     "Rozbalit kartu" : {
-      "comment" : "VoiceOver label: expand a font card to show styles, glyphs and info",
-      "extractionState" : "stale",
+      "comment" : "VoiceOver label of the handle that opens a font card",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3742,8 +3964,7 @@
       }
     },
     "Sbalit kartu" : {
-      "comment" : "VoiceOver label: collapse a font card",
-      "extractionState" : "stale",
+      "comment" : "VoiceOver label of the handle that closes a font card",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3980,6 +4201,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file contains no readable OTF or TTF font."
+          }
+        }
+      }
+    },
+    "Soubor se nepodařilo načíst. Ukázky se importují ze souboru JSON, který Glyfontix exportoval." : {
+      "comment" : "Alert when a sample groups file cannot be read",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be read. Samples are imported from a JSON file exported by Glyfontix."
+          }
+        }
+      }
+    },
+    "Soubor se nepodařilo uložit." : {
+      "comment" : "Alert when the sample groups cannot be exported",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be saved."
           }
         }
       }
@@ -4281,17 +4524,6 @@
         }
       }
     },
-    "Text náhledu" : {
-      "comment" : "Settings: the preview text shown on font cards",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preview text"
-          }
-        }
-      }
-    },
     "Text pro ověření alternativy OpenType" : {
       "comment" : "VoiceOver label of the OpenType check text field",
       "localizations" : {
@@ -4479,17 +4711,6 @@
         }
       }
     },
-    "Ukázka podle jazyka písma" : {
-      "comment" : "Settings placeholder: when empty, a sample in a language the font covers is used",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sample in the font’s language"
-          }
-        }
-      }
-    },
     "Ukázka sazby: nadpis, perex, odstavec a popisek." : {
       "comment" : "Pairing Studio sample caption, set in italic",
       "localizations" : {
@@ -4497,6 +4718,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Specimen: heading, lead, paragraph and caption."
+          }
+        }
+      }
+    },
+    "Ukázky" : {
+      "comment" : "Menu for choosing a sample sentence for the font preview\nSettings tab: groups of proof strings shown in the Samples menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samples"
+          }
+        }
+      }
+    },
+    "Ukázky Glyfontix.json" : {
+      "comment" : "Default file name of exported sample groups",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix Samples.json"
           }
         }
       }
@@ -4622,6 +4865,17 @@
         }
       }
     },
+    "Upravit ukázky…" : {
+      "comment" : "Samples menu item that opens Settings, where sample sentences are added and hidden",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Samples…"
+          }
+        }
+      }
+    },
     "Upravte hledání nebo vypněte některý z filtrů." : {
       "comment" : "Hint when no font matches",
       "localizations" : {
@@ -4688,6 +4942,28 @@
         }
       }
     },
+    "Variabilní písmo" : {
+      "comment" : "VoiceOver label of the variable mark on a font card",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable font"
+          }
+        }
+      }
+    },
+    "Variabilní písmo, osy: %@. Kliknutím otevřete tester os." : {
+      "comment" : "Tooltip of the variable mark on a card. %@ lists the axis tags, such as wght, wdth",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable font, axes: %@. Click to open the axis tester."
+          }
+        }
+      }
+    },
     "Varianta znaku %lld" : {
       "comment" : "OpenType feature cvXX (character variant). %lld is its number",
       "localizations" : {
@@ -4695,6 +4971,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Character variant %lld"
+          }
+        }
+      }
+    },
+    "Vaše skupiny a změny se nahradí vestavěnými. Pokud o ně nechcete přijít, nejdřív je exportujte." : {
+      "comment" : "Message of the dialog before the sample groups are reset",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your groups and changes will be replaced by the built-in ones. Export them first if you want to keep them."
           }
         }
       }
@@ -4750,6 +5037,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Headline size"
+          }
+        }
+      }
+    },
+    "Velká a malá písmena" : {
+      "comment" : "Samples menu: full alphabets in capitals and lowercase",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals and Lowercase"
           }
         }
       }
@@ -4816,7 +5114,7 @@
       }
     },
     "Vlastní" : {
-      "comment" : "Name of a user-defined colour palette\nPairing Studio: choose any family as the partner",
+      "comment" : "Name of a user-defined colour palette\nPairing Studio: choose any family as the partner\nTitle of the group made from the user's earlier own sample sentences",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4980,6 +5278,17 @@
         }
       }
     },
+    "Vyberte skupinu, nebo přidejte novou tlačítkem +." : {
+      "comment" : "Settings: shown when no sample group is selected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a group, or add one with the + button."
+          }
+        }
+      }
+    },
     "Vyberte soubor OTF, TTF nebo složku." : {
       "comment" : "Import error: the dropped or chosen item is not a font file or folder",
       "localizations" : {
@@ -5097,28 +5406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear search"
-          }
-        }
-      }
-    },
-    "Vypnout lokalizaci" : {
-      "comment" : "Settings toggle: ignore translations and show the app in English, its default language",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disable localization"
-          }
-        }
-      }
-    },
-    "Vypnuto" : {
-      "comment" : "VoiceOver value of the negative preview toggle when off",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
           }
         }
       }
@@ -5343,17 +5630,6 @@
         }
       }
     },
-    "Zapnuto" : {
-      "comment" : "VoiceOver value of the negative preview toggle when on",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        }
-      }
-    },
     "Zapomenout hodnocení" : {
       "comment" : "Pairing Studio button: forget all thumbs up/down and learned weights",
       "localizations" : {
@@ -5438,6 +5714,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss result"
+          }
+        }
+      }
+    },
+    "Zdroj" : {
+      "comment" : "Font info: where an active font comes from, such as Adobe Fonts or macOS",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
           }
         }
       }

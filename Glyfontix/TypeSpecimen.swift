@@ -210,7 +210,6 @@ struct AxisSlider: View {
     @State private var typedValue = ""
 
     var body: some View {
-        let ink = LibraryTheme.ink(colorScheme)
         let span = limits.upperBound - limits.lowerBound
         let fraction = (value - limits.lowerBound) / span
         VStack(alignment: .leading, spacing: 4) {
@@ -229,16 +228,17 @@ struct AxisSlider: View {
                     .onChange(of: value, initial: true) { _, value in if !isEditing { typedValue = formatted(value) } }
             }
             GeometryReader { geometry in
-                let travel = max(1, geometry.size.width - 14)
+                let knob = SliderLook.knob
+                let travel = max(1, geometry.size.width - knob)
                 ZStack(alignment: .leading) {
-                    Capsule().fill(ink.opacity(0.15)).frame(height: 3).padding(.horizontal, 7)
-                    Capsule().fill(ink.opacity(0.56)).frame(width: max(0, fraction * travel), height: 3).padding(.leading, 7)
-                    Circle().fill(ink).frame(width: 13, height: 13).offset(x: fraction * travel)
+                    SliderLook.Track().padding(.horizontal, knob / 2)
+                    SliderLook.Fill(width: fraction * travel).offset(x: knob / 2)
+                    SliderLook.Knob().offset(x: fraction * travel)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { touch in
-                    let portion = min(1, max(0, (touch.location.x - 7) / travel))
+                    let portion = min(1, max(0, (touch.location.x - knob / 2) / travel))
                     let next = limits.lowerBound + portion * span
                     value = span >= 40 ? next.rounded() : (next * 100).rounded() / 100
                 })
@@ -252,7 +252,7 @@ struct AxisSlider: View {
                     @unknown default: break
                     }
                 }
-            }.frame(height: 19)
+            }.frame(height: 22)
         }
     }
 

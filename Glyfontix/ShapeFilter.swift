@@ -190,9 +190,11 @@ struct RangeSlider: View {
     let bounds: ClosedRange<Double>
     let label: String
     @Environment(\.colorScheme) private var scheme
-    private let thumb: CGFloat = 16
+    private let thumb = SliderLook.knob
     /// Where the dragged thumb sat when the drag began; the thumb moves under the pointer, so it cannot be read live.
     @State private var dragStart: CGFloat?
+    /// Which thumb is under the pointer: true for the lower one.
+    @State private var draggedLower: Bool?
 
     var body: some View {
         GeometryReader { geometry in
@@ -200,12 +202,8 @@ struct RangeSlider: View {
             let low = position(range.lowerBound, in: track)
             let high = position(range.upperBound, in: track)
             ZStack(alignment: .leading) {
-                Capsule().fill(LibraryTheme.ink(scheme).opacity(0.14))
-                    .frame(height: 4)
-                    .padding(.horizontal, thumb / 2)
-                Capsule().fill(LibraryTheme.accent(scheme))
-                    .frame(width: max(0, high - low), height: 4)
-                    .offset(x: low + thumb / 2)
+                SliderLook.Track().padding(.horizontal, thumb / 2)
+                SliderLook.Fill(width: high - low).offset(x: low + thumb / 2)
                 handle(at: low, track: track, lower: true)
                 handle(at: high, track: track, lower: false)
             }
@@ -225,19 +223,17 @@ struct RangeSlider: View {
 
     private func handle(at x: CGFloat, track: CGFloat, lower: Bool) -> some View {
         let step = (bounds.upperBound - bounds.lowerBound) / 20
-        return Circle()
-            .fill(LibraryTheme.surface(scheme))
-            .overlay(Circle().strokeBorder(LibraryTheme.accent(scheme), lineWidth: 2))
-            .frame(width: thumb, height: thumb)
+        return SliderLook.Knob(dragging: draggedLower == lower)
             .contentShape(Rectangle().inset(by: -6))
             .offset(x: x)
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { drag in
                     let start = dragStart ?? x
                     dragStart = start
+                    draggedLower = lower
                     set(value(at: start + drag.translation.width, track: track), lower: lower)
                 }
-                .onEnded { _ in dragStart = nil })
+                .onEnded { _ in dragStart = nil; draggedLower = nil })
             .accessibilityElement()
             .accessibilityLabel(lower ? String(localized: "\(label), od", comment: "VoiceOver label of the lower thumb of a range slider. %@ is the slider name")
                                       : String(localized: "\(label), do", comment: "VoiceOver label of the upper thumb of a range slider. %@ is the slider name"))

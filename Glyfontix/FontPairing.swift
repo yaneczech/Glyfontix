@@ -342,14 +342,18 @@ struct PairingEngine: Sendable {
     private static func norms(_ profiles: [PairProfile]) -> Norms {
         let text = profiles.filter { [.sans, .serif, .slab].contains($0.category) }
         guard text.count > 4 else { return Norms() }
-        func meanAndSpread(_ values: [Double]) -> (Double, Double) {
+        let defaults = Norms()
+        // Too few usable values (families never measured, broken metrics) keep the defaults instead of NaN.
+        func meanAndSpread(_ all: [Double], _ fallback: (Double, Double)) -> (Double, Double) {
+            let values = all.filter(\.isFinite)
+            guard values.count > 4 else { return fallback }
             let mean = values.reduce(0, +) / Double(values.count)
             let variance = values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count)
             return (mean, max(0.05, sqrt(variance)))
         }
-        let contrast = meanAndSpread(text.compactMap { $0.measurements?.contrast })
-        let width = meanAndSpread(text.map(\.width))
-        let darkness = meanAndSpread(text.map(\.darkness))
+        let contrast = meanAndSpread(text.compactMap { $0.measurements?.contrast }, (defaults.contrast, defaults.spreadContrast))
+        let width = meanAndSpread(text.map(\.width), (defaults.width, defaults.spreadWidth))
+        let darkness = meanAndSpread(text.map(\.darkness), (defaults.darkness, defaults.spreadDarkness))
         return Norms(contrast: contrast.0, width: width.0, darkness: darkness.0,
                      spreadContrast: contrast.1, spreadWidth: max(0.08, width.1), spreadDarkness: max(0.04, darkness.1))
     }

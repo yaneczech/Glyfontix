@@ -64,14 +64,48 @@ struct SmartSet: Codable, Hashable, Identifiable {
     }
 }
 
+extension SmartSet {
+    /// Tolerant on purpose: a field missing from an older set, or one this build cannot read, falls back
+    /// to its default instead of failing the set, so stored sets survive changes to the format.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        func value<T: Decodable>(_ key: CodingKeys) -> T? { (try? container.decodeIfPresent(T.self, forKey: key)) ?? nil }
+        id = value(.id) ?? UUID()
+        name = try container.decode(String.self, forKey: .name)
+        system = value(.system) ?? false
+        query = value(.query) ?? ""
+        tag = value(.tag)
+        category = value(.category)
+        categories = value(.categories)
+        foundry = value(.foundry)
+        characters = value(.characters) ?? ""
+        feature = value(.feature) ?? ""
+        featureSample = value(.featureSample) ?? ""
+        language = value(.language)
+        shape = value(.shape)
+    }
+}
+
 /// The saved sets, kept in the user defaults in the order the user made them.
 @MainActor @Observable final class SmartSets {
     static let shared = SmartSets()
     private static let key = "SmartSets"
     private(set) var all: [SmartSet]
 
+    /// Decodes each set on its own, so one unreadable set does not take the others with it.
+    private struct Stored: Decodable {
+        let set: SmartSet?
+        init(from decoder: Decoder) throws { set = try? decoder.singleValueContainer().decode(SmartSet.self) }
+    }
+
     private init() {
-        all = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([SmartSet].self, from: $0) } ?? []
+        guard let data = UserDefaults.standard.data(forKey: Self.key) else { all = []; return }
+        let stored = try? JSONDecoder().decode([Stored].self, from: data)
+        all = stored?.compactMap(\.set) ?? []
+        // Keep what could not be read, so the next save does not silently overwrite it.
+        if stored == nil || stored?.count != all.count {
+            UserDefaults.standard.set(data, forKey: Self.key + ".unreadable")
+        }
     }
 
     func add(_ set: SmartSet) { all.append(set); store() }
@@ -85,7 +119,8 @@ struct SmartSet: Codable, Hashable, Identifiable {
     func remove(_ id: SmartSet.ID) { all.removeAll { $0.id == id }; store() }
 
     private func store() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: Self.key)
+        guard let data = try? JSONEncoder().encode(all) else { return }
+        UserDefaults.standard.set(data, forKey: Self.key)
     }
 }
 

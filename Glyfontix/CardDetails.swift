@@ -3,12 +3,13 @@ import CoreText
 import SwiftUI
 
 /// The tabs of an expanded font card.
-enum CardTab: Hashable { case styles, glyphs, info }
+enum CardTab: Hashable { case styles, axes, glyphs, info }
 
 /// Small text tabs inside a card: the current one is ink with a coral rule underneath.
 struct CardTabs: View {
     @Binding var selection: CardTab
     let showsStyles: Bool
+    var showsAxes = false
     let ink: Color
     let secondary: Color
     @Environment(\.colorScheme) private var scheme
@@ -16,6 +17,7 @@ struct CardTabs: View {
     var body: some View {
         HStack(spacing: 18) {
             if showsStyles { tab(.styles, String(localized: "Řezy", comment: "Card tab: every style of the family stacked")) }
+            if showsAxes { tab(.axes, String(localized: "Osy", comment: "Card tab: sliders for the axes of a variable font")) }
             tab(.glyphs, String(localized: "Glyfy", comment: "Card tab: grid of every character in the font"))
             tab(.info, String(localized: "Info", comment: "Card tab: font details such as designer, version and licence"))
         }
@@ -499,7 +501,12 @@ struct FontInfoView: View {
             let source = entry.searchEntry
             let fileName = entry.fileName
             let libraryFile = entry.file
-            details = await Task.detached(priority: .userInitiated) { Self.read(source, fileName: fileName, libraryFile: libraryFile) }.value
+            let origin = entry.systemSource?.origin
+            var read = await Task.detached(priority: .userInitiated) { Self.read(source, fileName: fileName, libraryFile: libraryFile) }.value
+            if let origin, let loaded = read {
+                read = Details(rows: [Row(id: "origin", label: String(localized: "Zdroj", comment: "Font info: where an active font comes from, such as Adobe Fonts or macOS"), value: origin)] + loaded.rows, file: loaded.file)
+            }
+            details = read
         }
     }
 
@@ -528,7 +535,7 @@ struct FontInfoView: View {
         let glyphs = CTFontGetGlyphCount(font)
         let characters = (CTFontCopyCharacterSet(font) as CharacterSet).bitmapRepresentation.reduce(0) { $0 + $1.nonzeroBitCount }
         add("coverage", String(localized: "Rozsah", comment: "Font info: number of glyphs and characters"),
-            String(localized: "\(glyphs) glyfů · \(characters) znaků", comment: "Font info value. First %lld glyphs, second %lld encoded characters"))
+            "\(Plural.glyphs(glyphs)) · \(Plural.characters(characters))")
         let features = FontCoverage(font: font).features.filter(TypeSettings.isDiscretionary).sorted()
         if !features.isEmpty { add("features", String(localized: "Funkce OpenType", comment: "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)"), features.joined(separator: " ")) }
         let axes = (CTFontCopyVariationAxes(font) as? [[String: Any]] ?? []).compactMap { $0[kCTFontVariationAxisNameKey as String] as? String }

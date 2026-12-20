@@ -15,7 +15,7 @@ enum SampleText {
     static let samples: [Sample] = [
         // A full pangram: every letter of the Czech alphabet, all diacritics, and q, w, x.
         Sample(language: "cs", text: "Fňukající úhoř z pěkné loďky ťuká gólmanovi na xylofon; squash, whisky a šedivý tón přebíjí žár bůhvíčeho."),
-        Sample(language: "en", text: "The quick brown fox jumps over the lazy dog"),
+        Sample(language: "en", text: "How vexingly quick daft zebras jump!"),
         Sample(language: "sk", text: "Kŕdeľ ďatľov učí koňa žrať kôru"),
         Sample(language: "pl", text: "Pchnąć w tę łódź jeża lub ośm skrzyń fig"),
         Sample(language: "de", text: "Zwölf Boxkämpfer jagen Viktor quer über den Sylter Deich"),
@@ -34,6 +34,20 @@ enum SampleText {
         Sample(language: "en", text: "Hamburgefonstiv"),
         Sample(language: "en", text: "ABCDEFGHIJKLM abcdefghijklm 0123456789")
     ]
+
+    private static let alternativePreviews: [Sample] = [
+        Sample(language: "cs", text: "Vlaďka s taťkou míří z Kóbe domů"),
+        Sample(language: "en", text: "Sphinx of black quartz, judge my vow."),
+        Sample(language: "en", text: "Pack my box with five dozen liquor jugs.")
+    ]
+
+    static func previewChoices(for language: String) -> [Sample] {
+        [sample(for: language)].compactMap { $0 } + alternativePreviews.filter { $0.language == language }
+    }
+
+    static func isBuiltInPreview(_ text: String) -> Bool {
+        samples.contains { $0.text == text } || alternativePreviews.contains { $0.text == text }
+    }
 
     /// Languages with a sample sentence, once each, in list order.
     static var languages: [String] {

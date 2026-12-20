@@ -153,10 +153,16 @@ struct LibraryFamilyRow: View {
     var compare: () -> Void = {}
     var findSimilar: () -> Void = {}
     let openSpecimen: () -> Void
+    /// Scrolls the card's top back into view, after it closed from far below.
+    var revealTop: () -> Void = {}
     @Binding var expanded: Bool
     @Binding var settings: TypeSettings
     @State private var showsTypography = false
     @State private var tab = CardTab.styles
+    /// One shape travels between the closed card's rail and the open card's pill under the row.
+    @Namespace private var pullSpace
+    /// The axes of the shown style; empty for a static font.
+    @State private var axes: [FontAxis] = []
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -175,9 +181,15 @@ struct LibraryFamilyRow: View {
                 metadata(entry)
                 if expanded {
                     // A single style has nothing to stack, so its card opens on the glyphs.
-                    let current = tab == .styles && family.entries.count < 2 ? CardTab.glyphs : tab
+                    let current = (tab == .styles && family.entries.count < 2) || (tab == .axes && axes.isEmpty) ? CardTab.glyphs : tab
                     VStack(alignment: .leading, spacing: 16) {
-                        CardTabs(selection: $tab, showsStyles: family.entries.count > 1, ink: ink, secondary: ink.opacity(secondaryOpacity))
+                        // The same pull right under the row: a long open card closes where it was opened.
+                        CardPull(expanded: $expanded, ink: ink, secondary: ink.opacity(secondaryOpacity), space: pullSpace)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, -14)
+                            .padding(.bottom, -10)
+                        CardTabs(selection: Binding(get: { current }, set: { tab = $0 }), showsStyles: family.entries.count > 1,
+                                 showsAxes: !axes.isEmpty, ink: ink, secondary: ink.opacity(secondaryOpacity))
                         switch current {
                         case .styles:
                             FamilyStyles(entries: family.entries, text: text, language: language, color: inkColor,
@@ -187,15 +199,34 @@ struct LibraryFamilyRow: View {
                             GlyphGrid(entry: entry, color: inkColor, secondaryOpacity: secondaryOpacity)
                         case .info:
                             FontInfoView(entry: entry, color: inkColor, secondaryOpacity: secondaryOpacity)
+                        case .axes:
+                            AxisTester(axes: axes, values: $settings.axes)
                         }
                     }
                     .padding(.bottom, 8)
-                    .transition(.opacity)
+                    // The blind unrolls: the content settles down from the row while the card's edge moves down.
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -8)))
                 }
             }
             .padding(.horizontal, 28)
             .padding(.top, 26)
-            .padding(.bottom, 14)
+            // Room for the rail (16 pt) and 12 pt of air between it and the row above.
+            .padding(.bottom, 28)
+            // A variable font says so, faded, in the corner; the mark opens its axis tester.
+            .overlay(alignment: .topTrailing) {
+                if !axes.isEmpty {
+                    VariableMark(axes: axes, ink: ink) { tab = .axes; expanded = true }
+                        .padding(.top, 10).padding(.trailing, 14)
+                }
+            }
+            .task(id: entry.id) {
+                let item = entry.searchEntry
+                axes = await Task.detached(priority: .utility) { SpecimenFont(entry: item)?.axes ?? [] }.value
+            }
+            // The pull of a roller blind: the card opens downwards by its bottom edge.
+            .overlay(alignment: .bottom) {
+                CardPull(expanded: $expanded, ink: ink, secondary: ink.opacity(secondaryOpacity), afterClose: revealTop, rail: true, space: pullSpace)
+            }
             .foregroundStyle(ink)
             .background(paper, in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
             .overlay {
@@ -231,6 +262,7 @@ struct LibraryFamilyRow: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.visible)
             .fixedSize()
+            .tint(secondary)
             .foregroundStyle(secondary)
             .help(categorySetByHand
                   ? String(localized: "Skupina nastavená ručně", comment: "Tooltip of the typeface group menu when the user set the group")
@@ -262,7 +294,6 @@ struct LibraryFamilyRow: View {
                     Text(family.name)
                         .font(.system(size: 13, weight: .semibold))
                         .lineLimit(1)
-                        .frame(minWidth: 70, alignment: .leading)
                 }
                 .buttonStyle(.plain)
                 .help(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
@@ -271,51 +302,50 @@ struct LibraryFamilyRow: View {
             // In a narrow window the name keeps its room longest; the source or tags give way first.
             .layoutPriority(1)
             if family.entries.count > 1 {
-                Picker(String(localized: "Řez", comment: "Accessibility label of the style picker on a font card (style = Regular, Bold…)"), selection: $selectedID) {
-                    ForEach(family.entries) { option in Text(option.face.style).tag(option.id) }
+                // A quiet menu, not a filled pill: the row reads as text with a few controls, not as a toolbar.
+                Menu {
+                    ForEach(family.entries) { option in
+                        Button { selectedID = option.id } label: {
+                            if option.id == selectedID { Label(option.face.style, systemImage: "checkmark") } else { Text(option.face.style) }
+                        }
+                    }
+                } label: {
+                    // The count sits in the menu that lists the styles: it promises exactly what the click opens.
+                    (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(family.entries.count))").foregroundStyle(secondary))
+                        .font(.system(size: 12))
                 }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .controlSize(.small)
-                // Compact: a long style name is cut rather than pushing the card wider.
-                .frame(minWidth: compact ? 84 : nil, maxWidth: compact ? 130 : nil)
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.visible)
+                .tint(ink)
+                .foregroundStyle(ink)
+                .frame(maxWidth: compact ? 130 : 220, alignment: .leading)
                 .fixedSize(horizontal: !compact, vertical: true)
+                .accessibilityLabel(String(localized: "Řez", comment: "Accessibility label of the style picker on a font card (style = Regular, Bold…)"))
                 .help(String(localized: "Vybrat řez (\(family.entries.count))", comment: "Tooltip of the style picker. %lld is the number of styles in the family"))
             } else {
-                Text(entry.face.style).font(.system(size: 12)).foregroundStyle(secondary).lineLimit(1).fixedSize()
-            }
-            HStack(spacing: 7) {
-                Button { expanded.toggle() } label: {
-                    HStack(spacing: 5) {
-                        Text(String(localized: "Detail", comment: "Button that expands a font card to show styles, glyphs and info"))
-                        LibraryIcon(name: "chevron-down", size: 11).rotationEffect(.degrees(expanded ? 180 : 0))
-                    }
-                    .fixedSize()
-                }
-                .buttonStyle(WorkspaceButtonStyle(compact: true))
-                .background(ink.opacity(expanded ? 0.1 : 0.06), in: RoundedRectangle(cornerRadius: LibraryTheme.radius))
-                .help(expanded ? String(localized: "Sbalit kartu (mezerník)", comment: "Tooltip of the button that collapses a font card's styles, glyphs and info")
-                               : String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card"))
-                .accessibilityAddTraits(expanded ? .isSelected : [])
-                Text(Plural.styles(family.entries.count))
-                    .font(.system(size: 11.5)).monospacedDigit()
-                    .foregroundStyle(secondary)
-                    .fixedSize()
+                // One style: the same text without the arrow, so the counts line up when scanning the list.
+                (Text(verbatim: entry.face.style) + Text(verbatim: " · \(Plural.styles(1))").foregroundStyle(secondary))
+                    .font(.system(size: 12)).foregroundStyle(ink).lineLimit(1).fixedSize()
             }
             categoryMenu(secondary)
             if compact {
                 // Source and tags give way in a narrow card; the inspector and the tag panel still show them.
-            } else if let system = entry.systemSource {
-                Text(system.origin)
-                    .font(.system(size: 11.5)).foregroundStyle(secondary).lineLimit(1)
-                    .layoutPriority(-1)
-                    .help(system.file?.path ?? String(localized: "macOS cestu k souboru neposkytl.", comment: "Tooltip when macOS does not tell where an active font file is"))
-            } else if !tags.isEmpty {
+            } else if entry.systemSource == nil, !tags.isEmpty {
+                // Where an active font comes from is in its Info tab; tags stay, they are the user's own words.
                 Text(tags.sorted().joined(separator: " · "))
                     .font(.system(size: 11.5)).foregroundStyle(secondary).lineLimit(1)
                     .layoutPriority(-1)
             }
             Spacer(minLength: 8)
+            // Where an active font comes from: last to read, first to give way. The full path is in Info and the tooltip.
+            if !compact, let system = entry.systemSource {
+                Text(system.origin)
+                    .font(.system(size: 11.5)).foregroundStyle(secondary).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: 170, alignment: .trailing)
+                    .layoutPriority(-1)
+                    .padding(.trailing, 6)
+                    .help(system.file?.path ?? String(localized: "macOS cestu k souboru neposkytl.", comment: "Tooltip when macOS does not tell where an active font file is"))
+            }
             Button { showsTypography.toggle() } label: {
                 Text(verbatim: "Aa").font(.system(size: 13, weight: .semibold)).frame(minWidth: 18, minHeight: 18)
                     .overlay(alignment: .topTrailing) {
@@ -338,31 +368,177 @@ struct LibraryFamilyRow: View {
                 .help(String(localized: "Najít podobná písma (S)", comment: "Tooltip of the button on a font card that lists families looking like it. S is its keyboard shortcut"))
                 .accessibilityLabel(String(localized: "Najít písma podobná \(family.name)", comment: "VoiceOver label of the find similar button. %@ is the font family name"))
             if entry.systemSource == nil {
-                Button(action: showTags) {
-                    if compact { LibraryIcon(name: "tag", size: 13).frame(width: 18, height: 18) }
-                    else { IconLabel(icon: "tag", title: String(localized: "Tagy", comment: "Button on a font card that opens tag editing"), size: 12) }
-                }
+                Button(action: showTags) { LibraryIcon(name: "tag", size: 13).frame(width: 18, height: 18) }
                     .buttonStyle(WorkspaceButtonStyle(compact: true))
+                    .help(String(localized: "Tagy", comment: "Button on a font card that opens tag editing"))
                     .accessibilityLabel(String(localized: "Tagy rodiny \(family.name)", comment: "VoiceOver label of the Tags button. %@ is the font family name"))
             }
-            // Icon only: the half-filled disc turns over by 180° to show which side is now the ink.
-            Button {
-                withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) { negative.toggle() }
-            } label: {
-                LibraryIcon(name: "contrast", size: 15)
-                    .rotationEffect(.degrees(negative ? 180 : 0))
-                    .frame(width: 18, height: 18)
-            }
-            .buttonStyle(WorkspaceButtonStyle(compact: true))
-            .help(negative ? String(localized: "Přepnout náhled na tmavý text na světlém podkladu", comment: "Tooltip of the preview mode toggle while the preview is negative")
-                           : String(localized: "Přepnout náhled na světlý text na tmavém podkladu", comment: "Tooltip of the positive/negative preview toggle"))
-            .accessibilityLabel(String(localized: "Negativ", comment: "Preview mode toggle: light text on dark background"))
-            .accessibilityValue(negative ? String(localized: "Zapnuto", comment: "VoiceOver value of the negative preview toggle when on") : String(localized: "Vypnuto", comment: "VoiceOver value of the negative preview toggle when off"))
-            .accessibilityAddTraits(negative ? .isSelected : [])
         }
         .frame(minHeight: 30)
         .padding(.top, 12)
         .overlay(alignment: .top) { Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }
+    }
+}
+
+/// The pull of a roller blind on a card's bottom edge: click it, or drag it down, to open the card on its styles,
+/// glyphs and info. While the card is open the same pull also sits right under the row, where the eye still is,
+/// so a long card closes without scrolling to its end. The arrow says which way the card will move.
+private struct CardPull: View {
+    @Binding var expanded: Bool
+    let ink: Color
+    let secondary: Color
+    /// Runs after the pull at the bottom of an open card closed it, to bring the card back into view.
+    var afterClose: () -> Void = {}
+    /// The bottom rail of the blind: the full width of the card's bottom edge, not a pill in the middle.
+    var rail = false
+    /// Shared with the card's other pull, so the shape can move between them.
+    var space: Namespace.ID? = nil
+    @State private var hovering = false
+    @State private var drag: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let lit = hovering || drag != 0
+        // On hover the arrow leans 2 pt the way the card will go; while dragged it follows the pointer a little.
+        let lean: CGFloat = reduceMotion ? 0 : (drag != 0 ? max(-5, min(5, drag / 3)) : (hovering ? (expanded ? -2 : 2) : 0))
+        Button { toggle(to: !expanded) } label: {
+            // Stronger than the row's grey so it reads as a control; coral only under the pointer, because
+            // coral marks what is current (the selected card, the open tab) and 300 coral arrows would blunt it.
+            LibraryIcon(name: "chevron-down", size: 14)
+                .rotationEffect(.degrees(expanded ? 180 : 0))
+                .foregroundStyle(lit ? LibraryTheme.accent(scheme) : ink.opacity(0.78))
+                // The closed card's rail holds the travelling shape; on opening it lifts off and becomes the pill.
+                .modifier(PullShape(rail: rail, lit: lit, lean: lean, ink: ink, space: reduceMotion ? nil : space,
+                                    carries: rail ? !expanded : true))
+        }
+        .buttonStyle(.plain)
+        .highPriorityGesture(DragGesture(minimumDistance: 6)
+            .onChanged { value in
+                // Only a mostly vertical drag pulls the blind; a sideways one is left alone.
+                if abs(value.translation.height) > abs(value.translation.width) { drag = value.translation.height }
+            }
+            .onEnded { value in
+                if abs(value.translation.height) > abs(value.translation.width) {
+                    if value.translation.height > 12 { toggle(to: true) } else if value.translation.height < -12 { toggle(to: false) }
+                }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { drag = 0 }
+            })
+        .onHover { inside in
+            guard inside != hovering else { return }
+            hovering = inside
+            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+        }
+        // A pull that disappears under the pointer must not leave its cursor behind.
+        .onDisappear { if hovering { NSCursor.pop(); hovering = false } }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: hovering)
+        .help(expanded ? String(localized: "Sbalit kartu (mezerník)", comment: "Tooltip of the button that collapses a font card's styles, glyphs and info")
+                       : String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card"))
+        .accessibilityLabel(expanded ? String(localized: "Sbalit kartu", comment: "VoiceOver label of the handle that closes a font card")
+                                     : String(localized: "Rozbalit kartu", comment: "VoiceOver label of the handle that opens a font card"))
+    }
+
+    private func toggle(to open: Bool) {
+        guard open != expanded else { return }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { expanded = open }
+        if !open { afterClose() }
+    }
+}
+
+/// The two shapes of the pull. In the middle of an open card, a quiet pill around the caret; on the card's
+/// bottom edge, a rail across the whole width that follows the card's lower corners, like the bar of a blind.
+/// Both stay quiet until the pointer is over them, as there is one on every card.
+private struct PullShape: ViewModifier {
+    let rail: Bool
+    let lit: Bool
+    let lean: CGFloat
+    let ink: Color
+    var space: Namespace.ID?
+    /// Whether this pull holds the shape that travels between the two.
+    var carries = false
+
+    func body(content: Content) -> some View {
+        if rail {
+            content
+                .offset(y: lean)
+                .frame(maxWidth: .infinity)
+                .frame(height: 16)
+                .background { fill(UnevenRoundedRectangle(bottomLeadingRadius: LibraryTheme.cardRadius,
+                                                          bottomTrailingRadius: LibraryTheme.cardRadius, style: .continuous),
+                                   opacity: lit ? 0.08 : 0.035) }
+                .contentShape(Rectangle())
+        } else {
+            content
+                .frame(width: 40, height: 18)
+                .background { fill(Capsule(), opacity: lit ? 0.12 : 0.06) }
+                .offset(y: lean)
+                .frame(width: 96, height: 22)
+                .contentShape(Rectangle())
+        }
+    }
+
+    /// The travelling shape keeps its identity in the shared namespace; the rail that stays behind on an
+    /// open card gets a fresh one, which fades in as the shape leaves.
+    @ViewBuilder private func fill(_ shape: some Shape, opacity: Double) -> some View {
+        if carries, let space {
+            shape.fill(ink.opacity(opacity)).matchedGeometryEffect(id: "pull", in: space)
+        } else {
+            shape.fill(ink.opacity(opacity))
+        }
+    }
+}
+
+/// "variable", faded, in a variable font's card corner. OpenType Font Variations has no standard mark;
+/// the word is the one type designers use in any language. It opens the axis tester.
+private struct VariableMark: View {
+    let axes: [FontAxis]
+    let ink: Color
+    let open: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: open) {
+            Text(verbatim: "variable")
+                .font(.system(size: 10.5, weight: .semibold)).tracking(0.3)
+                .foregroundStyle(ink.opacity(hovering ? 0.85 : 0.45))
+                .padding(.horizontal, 6).frame(height: 17)
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(ink.opacity(hovering ? 0.6 : 0.25), lineWidth: 1))
+                .frame(minWidth: 28, minHeight: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(String(localized: "Variabilní písmo, osy: \(axes.map(\.tag).joined(separator: ", ")). Kliknutím otevřete tester os.", comment: "Tooltip of the variable mark on a card. %@ lists the axis tags, such as wght, wdth"))
+        .accessibilityLabel(String(localized: "Variabilní písmo", comment: "VoiceOver label of the variable mark on a font card"))
+        .accessibilityHint(String(localized: "Otevře tester os", comment: "VoiceOver hint of the variable mark: opens the axis tester"))
+    }
+}
+
+/// The Axes tab: a slider for every axis, two to a row. They set the card's own preview above, so the type
+/// changes where it is largest; the Aa menu shares the same values.
+private struct AxisTester: View {
+    let axes: [FontAxis]
+    @Binding var values: AxisValues
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 32), GridItem(.flexible(), spacing: 32)], alignment: .leading, spacing: 16) {
+                ForEach(axes) { axis in
+                    AxisSlider(title: axis.name.isEmpty ? axis.tag : axis.name, suffix: axis.tag, limits: axis.range,
+                               value: Binding(get: { axis.clamped(values[axis.id] ?? axis.initial) },
+                                              set: { values[axis.id] = axis.clamped($0) }))
+                }
+            }
+            HStack {
+                Text(String(localized: "Posuvníky mění náhled nahoře.", comment: "Hint in the axis tester: the sliders change the card's preview above"))
+                    .font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                if !values.isEmpty {
+                    Button(String(localized: "Obnovit hodnoty řezu", comment: "Button resetting variable axes to the style defaults")) { values = [:] }
+                        .buttonStyle(WorkspaceButtonStyle(compact: true))
+                }
+            }
+        }
     }
 }
 
@@ -618,11 +794,12 @@ struct FamilyStyles: View {
     let secondaryOpacity: Double
     @Binding var selectedID: String
     @State private var order: [Order] = []
+    @State private var hovered: String?
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let ranked = order.compactMap { item in entries.first { $0.id == item.id }.map { ($0, item) } }
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
             ForEach(ranked, id: \.0.id) { entry, item in
                 let current = entry.id == selectedID
                 VStack(alignment: .leading, spacing: 2) {
@@ -634,14 +811,23 @@ struct FamilyStyles: View {
                         }
                     }
                     .foregroundStyle(Color(color))
+                    // The dot hangs in the margin, centred on the label line, with as much room before the field's edge as after.
+                    .overlay(alignment: .leading) {
+                        if current { Circle().fill(LibraryTheme.accent(scheme)).frame(width: 6, height: 6).offset(x: -12) }
+                    }
                     FontPreview(entry: entry, text: text, language: language, feature: nil, featureText: "", color: color, size: size, settings: settings)
                 }
-                .padding(.leading, 12)
-                .overlay(alignment: .leading) {
-                    // The style shown in the card above is marked by a bar, not by colour alone.
-                    Capsule().fill(current ? LibraryTheme.accent(scheme) : .clear).frame(width: 3)
-                }
+                // The style shown in the card above sits on a quiet field, like a selected row in a list, with a coral
+                // dot in the margin: no line of its own, so nothing meets the coral rule of the open tab above.
+                // The field bleeds 18 pt into the margin, so the type keeps its column with the tabs.
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(color).opacity(current ? 0.07 : (hovered == entry.id ? 0.035 : 0)),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.horizontal, -18)
                 .contentShape(Rectangle())
+                .onHover { hovered = $0 ? entry.id : (hovered == entry.id ? nil : hovered) }
                 .onTapGesture { selectedID = entry.id }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(current ? .isSelected : [])

@@ -22,10 +22,15 @@ struct FoundryFolder: Identifiable, Hashable {
         URL.applicationSupportDirectory.appending(path: "Glyfontix/FoundryLogos", directoryHint: .isDirectory)
     }
 
-    private func file(for foundry: String) -> URL? {
+    private static let kinds = ["svg", "pdf", "png"]
+
+    private func candidates(for foundry: String) -> [URL] {
         let stem = foundry.replacingOccurrences(of: "/", with: "-")
-        return ["svg", "pdf", "png"].lazy.map { self.folder.appending(path: "\(stem).\($0)") }
-            .first { FileManager.default.fileExists(atPath: $0.path) }
+        return Self.kinds.map { folder.appending(path: "\(stem).\($0)") }
+    }
+
+    private func file(for foundry: String) -> URL? {
+        candidates(for: foundry).first { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     func logo(for foundry: String) -> NSImage? {
@@ -42,22 +47,39 @@ struct FoundryFolder: Identifiable, Hashable {
 
     @discardableResult func setLogo(_ source: URL, for foundry: String) -> Bool {
         let ext = source.pathExtension.lowercased()
-        guard ["svg", "pdf", "png"].contains(ext), NSImage(contentsOf: source) != nil else { return false }
-        removeLogo(for: foundry)
-        let stem = foundry.replacingOccurrences(of: "/", with: "-")
+        guard Self.kinds.contains(ext), NSImage(contentsOf: source) != nil else { return false }
+        let files = FileManager.default
+        // The new logo is copied first, so a failed copy never costs the old one.
+        let staging = folder.appending(path: ".\(UUID().uuidString).\(ext)")
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try FileManager.default.copyItem(at: source, to: folder.appending(path: "\(stem).\(ext)"))
-        } catch { return false }
-        cache[foundry] = nil
-        revision += 1
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+            try files.copyItem(at: source, to: staging)
+        } catch {
+            try? files.removeItem(at: staging)
+            return false
+        }
+        guard removeLogo(for: foundry) else {
+            try? files.removeItem(at: staging)
+            return false
+        }
+        defer { cache[foundry] = nil; revision += 1 }
+        guard let target = candidates(for: foundry).first(where: { $0.pathExtension == ext }),
+              (try? files.moveItem(at: staging, to: target)) != nil else {
+            try? files.removeItem(at: staging)
+            return false
+        }
         return true
     }
 
-    func removeLogo(for foundry: String) {
-        while let url = file(for: foundry) { try? FileManager.default.removeItem(at: url) }
+    /// Removes every logo file of the foundry; false if one of them could not be removed.
+    @discardableResult func removeLogo(for foundry: String) -> Bool {
+        var removed = true
+        for url in candidates(for: foundry) where FileManager.default.fileExists(atPath: url.path) {
+            do { try FileManager.default.removeItem(at: url) } catch { removed = false }
+        }
         cache[foundry] = nil
         revision += 1
+        return removed
     }
 }
 

@@ -99,6 +99,37 @@ struct LibraryIcon: View {
     }
 }
 
+/// The one look of every slider, taken from the Filters' range slider: a 4 pt track, the filled part in coral,
+/// a light knob with a coral rim. The rim keeps the knob at 3 : 1 against the window (WCAG 1.4.11).
+enum SliderLook {
+    static let knob: CGFloat = 16
+    static let track: CGFloat = 4
+
+    struct Track: View {
+        @Environment(\.colorScheme) private var scheme
+        var body: some View { Capsule().fill(LibraryTheme.ink(scheme).opacity(0.14)).frame(height: SliderLook.track) }
+    }
+
+    struct Fill: View {
+        let width: CGFloat
+        @Environment(\.colorScheme) private var scheme
+        var body: some View { Capsule().fill(LibraryTheme.accent(scheme)).frame(width: max(0, width), height: SliderLook.track) }
+    }
+
+    struct Knob: View {
+        var dragging = false
+        @Environment(\.colorScheme) private var scheme
+        var body: some View {
+            Circle()
+                .fill(LibraryTheme.surface(scheme))
+                .overlay(Circle().strokeBorder(LibraryTheme.accent(scheme), lineWidth: 2))
+                .frame(width: SliderLook.knob, height: SliderLook.knob)
+                .scaleEffect(dragging ? 1.12 : 1)
+                .animation(.easeOut(duration: 0.12), value: dragging)
+        }
+    }
+}
+
 /// Icon followed by a text label: the standard content of every command button.
 struct IconLabel: View {
     let icon: String
@@ -411,6 +442,10 @@ enum Plural {
 
     static func styles(_ count: Int) -> String {
         String(localized: "\(count) řezů", comment: "Number of font styles (Regular, Bold…) active in macOS. Needs plural forms")
+    }
+
+    static func glyphs(_ count: Int) -> String {
+        String(localized: "\(count) glyfů", comment: "Number of glyphs in a font, in the font info. Needs plural forms")
     }
 
     static func characters(_ count: Int) -> String {
