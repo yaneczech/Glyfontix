@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Design/readme/banner-dark.svg">
-    <img src="Design/readme/banner-light.svg" alt="Glyfontix: the font manager that shows you type, not file names" width="100%">
+    <img src="Design/readme/banner-light.svg" alt="Glyfontix: the font manager you deserve and desire" width="100%">
   </picture>
 </p>
 
@@ -85,7 +85,7 @@ Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later 
 
 Glyfontix is free software, licensed under the [GNU General Public License v3](LICENSE). © 2026 Jan Janeček.
 
-It includes [Lucide](https://lucide.dev) icons (ISC), language data from [Hyperglot](https://github.com/rosettatype/hyperglot) (Apache 2.0) and [Unicode CLDR](https://cldr.unicode.org) (Unicode License V3).
+It includes [Lucide](https://lucide.dev) icons (ISC), language data from [Hyperglot](https://github.com/rosettatype/hyperglot) (Apache 2.0) and [Unicode CLDR](https://cldr.unicode.org) (Unicode License V3). The banner specimen is set in [EB Garamond](https://github.com/octaviopardo/EBGaramond12) (SIL Open Font License 1.1).
 
 <p align="center">
   <img src="Design/glyfontix-icon-1024.png" alt="" width="64"><br>
