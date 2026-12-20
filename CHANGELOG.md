@@ -36,6 +36,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Stale results of cancelled loaders no longer replace newer ones.
 - The OpenType test text also detects features that only move glyphs, such as kerning.
 - Dragging a style that is already in Comparison no longer adds it twice.
+- Dragged cards land where the pointer is: small drop targets such as the Compare button no longer claim drops anywhere in the window, so cards can be dropped on projects, tags and groups.
 - The "variable" mark has its own room above the preview, so it no longer runs into small text.
 - Styles of a variable font show and sort by their own weight and width, not the default's 400.
 - The Glyphs tab of the family detail uses the panel's full height instead of a short scrolling box.
