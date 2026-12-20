@@ -1,0 +1,93 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Design/readme/banner-dark.svg">
+    <img src="Design/readme/banner-light.svg" alt="Glyfontix: the font manager that shows you type, not file names" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Design/readme/badges-dark.svg">
+    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.2.0" height="30">
+  </picture>
+</p>
+
+<h3 align="center">Find the right typeface in seconds, switch it on with one click.</h3>
+
+<p align="center">
+Glyfontix is a native, free and open font manager for macOS, made for designers, typographers and anyone with too many fonts.<br>
+Every family is a live card set in the font itself, in your own words and your own language.
+</p>
+
+---
+
+## Why Glyfontix
+
+Most font managers give you a list of file names. Glyfontix gives you **the type itself**.
+
+- **See it, don't guess it.** Every card is a live specimen. Glyfontix picks a sentence in a language the font fully covers, or sets your own text.
+- **No fallback fonts. Ever.** A missing glyph is drawn as a crossed box and listed by name, so you never fall in love with a font that cannot set your client's name.
+- **One bolt, one click.** The sun-yellow bolt before every family switches it on or off in macOS. Half-filled means only some styles are on. If one file fails, nothing is left half-done.
+- **Built for Mac.** SwiftUI and Core Text, a View menu with every shortcut, VoiceOver throughout, Reduce Motion respected. No Electron, no account, no subscription.
+
+## Highlights
+
+### ⚡ Activation that respects your system
+Activate while Glyfontix runs, until logout or permanently. Bring back yesterday's fonts at launch. Let **automatic activation** switch on a missing font the moment an app such as InDesign asks for it. Drop fonts or whole folders on the **Dock icon** to import and activate them, or use **Activate with Glyfontix** right from Finder.
+
+### 🔎 Search that thinks like a typographer
+Search by family, style, PostScript or file name. Filter by **language coverage**, exact characters, **OpenType features**, foundry, tag or one of nine automatic typeface groups. Narrow by **weight, width, x-height and contrast**, measured from the outlines. Save any search as a **smart set**, then activate a whole project with one bolt.
+
+### 🧭 Similar fonts, explained
+Love a face but need an alternative? **Similar** lists the 40 closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
+
+### 🤝 Pairing Studio
+Pick a heading and get ranked body-text partners, or the other way round, each with short reasons: contrast between groups, matching x-height, a calm text face, italics available. See them set as heading, lead, paragraph and caption. Rate pairs with 👍 / 👎 and the scoring learns your taste.
+
+### 🎨 Compare under real conditions
+Pin styles side by side on the comparison shelf. Try them on 20 ink and paper palettes, from newsprint to terminal green, with a live **WCAG contrast** check.
+
+### 🔬 Every glyph, up close
+Open a card to see every style, every encoded glyph with metrics, side bearings and Unicode details, plus licence, designer and OpenType features in Info. Tweak alignment, case, discretionary features and **variable axes** per card.
+
+### 🌍 Discover free fonts
+Browse the Google Fonts catalogue (nearly 2,000 families) as live cards in your own text, then add or activate with one click. It stays off until you turn it on, and for your own preview text Google only ever sees its sorted characters.
+
+### 🏛 Foundries
+Every foundry gets its own tile and folder, with its own logo if you drop one in.
+
+## Made with care
+
+- **Your fonts stay yours.** Glyfontix keeps a managed copy of each font, skips byte-identical duplicates and never uploads your fonts anywhere.
+- **Safe by design.** Batch activation rolls back on failure, destructive actions ask first, and stored sets that cannot be read are kept aside instead of lost.
+- **Czech and English** interface, with automatic samples in 17 languages that you can edit in Settings.
+
+See the full list in [FEATURES.md](FEATURES.md) and what's new in [CHANGELOG.md](CHANGELOG.md).
+
+## Requirements
+
+- macOS 14 Sonoma or later
+- OpenType (`.otf`) and TrueType (`.ttf`) fonts
+
+## Build from source
+
+```bash
+git clone https://github.com/yaneczech/Glyfontix.git
+```
+
+```bash
+open Glyfontix/Glyfontix.xcodeproj
+```
+
+Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later with Swift 6.
+
+## Licence
+
+Glyfontix is free software, licensed under the [GNU General Public License v3](LICENSE). © 2026 Jan Janeček.
+
+It includes [Lucide](https://lucide.dev) icons (ISC), language data from [Hyperglot](https://github.com/rosettatype/hyperglot) (Apache 2.0) and [Unicode CLDR](https://cldr.unicode.org) (Unicode License V3).
+
+<p align="center">
+  <img src="Design/glyfontix-icon-1024.png" alt="" width="64"><br>
+  <sub>Set in your fonts. Made for Mac.</sub>
+</p>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Glyfontix, the font manager for macOS">
+  <rect width="1280" height="420" rx="28" fill="#242423"/>
+  <!-- App icon: the Glyfontix mark in Carbon on Tuscan Sun -->
+  <rect x="72" y="92" width="132" height="132" rx="30" fill="#F5CB5C"/>
+  <svg x="94" y="118" width="88" height="80" viewBox="-74 11 958 748"><path fill="#242423" d="M794,298L362,298L322,420L530,420C521,549 435,629 307,629C158,629 51,522 51,385C51,248 158,141 307,141L839,141L884,11L307,11C90,11 -74,176 -74,385C-74,594 85,759 292,759C405,759 484,711 544,634L555,755L669,755L647,472C612,461 584,444 559,420L760,420L794,298Z"/></svg>
+  <text x="72" y="306" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="600" fill="#F4F6EF" letter-spacing="-1.5">Glyfontix</text>
+  <text x="74" y="350" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" fill="#A7AA9F">The font manager that shows you type, not file names.</text>
+  <rect x="74" y="370" width="56" height="3" rx="1.5" fill="#FF7247"/>
+  <!-- A font card, as in the app -->
+  <g transform="translate(720 56)">
+    <rect width="488" height="308" rx="18" fill="#333533"/>
+    <svg x="26" y="24" width="20" height="20" viewBox="0 0 24 24"><path fill="#F5CB5C" stroke="#9A7209" stroke-width="1.2" stroke-linejoin="round" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+    <text x="56" y="40" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#F4F6EF">Garamond Text</text>
+    <text x="172" y="40" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#A7AA9F">· Regular · 12 styles</text>
+    <text x="26" y="168" font-family="'New York', 'Iowan Old Style', Georgia, 'Times New Roman', serif" font-size="118" fill="#F4F6EF">Aa</text>
+    <text x="190" y="118" font-family="'New York', 'Iowan Old Style', Georgia, 'Times New Roman', serif" font-size="24" fill="#F4F6EF">Fňukající úhoř</text>
+    <text x="190" y="150" font-family="'New York', 'Iowan Old Style', Georgia, 'Times New Roman', serif" font-size="24" font-style="italic" fill="#F4F6EF">quick daft zebras</text>
+    <text x="190" y="182" font-family="'New York', 'Iowan Old Style', Georgia, 'Times New Roman', serif" font-size="24" fill="#A7AA9F">0123456789 &amp; ?!</text>
+    <rect x="26" y="214" width="436" height="1" fill="#4A4C48"/>
+    <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#A7AA9F">
+      <rect x="26" y="236" width="76" height="28" rx="14" fill="none" stroke="#4A4C48"/><text x="40" y="255">Styles</text>
+      <rect x="110" y="236" width="80" height="28" rx="14" fill="#F4F6EF"/><text x="126" y="255" fill="#333533">Glyphs</text>
+      <rect x="198" y="236" width="58" height="28" rx="14" fill="none" stroke="#4A4C48"/><text x="214" y="255">Info</text>
+      <rect x="350" y="236" width="112" height="28" rx="14" fill="none" stroke="#FF7247" stroke-width="1.5"/><text x="366" y="255" fill="#FF7247">Compare +</text>
+    </g>
+  </g>
+</svg>
