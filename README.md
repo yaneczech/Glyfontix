@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Design/readme/banner-dark.svg">
-    <img src="Design/readme/banner-light.svg" alt="Glyfontix: the font manager that shows you type, not file names" width="100%">
+    <img src="Design/readme/banner-light.svg" alt="Glyfontix: the font manager you deserve and desire" width="100%">
   </picture>
 </p>
 
