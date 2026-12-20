@@ -21,6 +21,8 @@ Every family is a live card set in the font itself, in your own words and your o
 
 ---
 
+<p align="center"><img src="Design/readme/screenshots/library.png" alt="The Glyfontix library: every card is a live specimen of the font" width="880"></p>
+
 ## Why Glyfontix
 
 Most font managers give you a list of file names. Glyfontix gives you **the type itself**.
@@ -32,34 +34,42 @@ Most font managers give you a list of file names. Glyfontix gives you **the type
 
 ## Highlights
 
-### ⚡ Activation that respects your system
+### <img src="Design/readme/icons/zap.svg" alt="" height="24"> Activation that respects your system
 Activate while Glyfontix runs, until logout or permanently, a whole family or **only the styles you need**. Bring back yesterday's fonts at launch. Let **automatic activation** switch on a missing font the moment an app such as InDesign asks for it. Drop fonts or whole folders on the **Dock icon** to import and activate them, or use **Activate with Glyfontix** right from Finder.
 
-### 🔎 Search that thinks like a typographer
+### <img src="Design/readme/icons/scan-search.svg" alt="" height="24"> Search that thinks like a typographer
 Search by family, style, PostScript or file name. Filter by **language coverage**, exact characters, **OpenType features**, foundry, tag or one of nine automatic typeface groups. Narrow by **weight, width, x-height and contrast**, measured from the outlines. Show only what is **active, partly active or off** right now. Save any search as a **smart set**, then activate a whole set with one bolt.
 
-### 📁 Projects
+### <img src="Design/readme/icons/folder-kanban.svg" alt="" height="24"> Projects
 Keep the exact styles of a job together: drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. Each project remembers the precise copy you chose and switches on with one bolt, so reopening last year's job takes a second.
 
-### 🗂 A library that looks after itself
+### <img src="Design/readme/icons/folder-sync.svg" alt="" height="24"> A library that looks after itself
 **Watched folders** import new and changed fonts while Glyfontix runs. **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
 
-### 🧭 Similar fonts, explained
+### <img src="Design/readme/icons/compass.svg" alt="" height="24"> Similar fonts, explained
 Love a face but need an alternative? **Similar** lists the 40 closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
 
-### 🤝 Pairing Studio
-Pick a heading and get ranked body-text partners, or the other way round, each with short reasons: contrast between groups, matching x-height, a calm text face, italics available. See them set as heading, lead, paragraph and caption. Rate pairs with 👍 / 👎 and the scoring learns your taste.
+<p align="center"><img src="Design/readme/screenshots/similar.png" alt="Similar fonts: the closest families from your own library" width="880"></p>
 
-### 🎨 Compare under real conditions
+### <img src="Design/readme/icons/handshake.svg" alt="" height="24"> Pairing Studio
+Pick a heading and get ranked body-text partners, or the other way round, each with short reasons: contrast between groups, matching x-height, a calm text face, italics available. See them set as heading, lead, paragraph and caption. Rate pairs with <img src="Design/readme/icons/thumbs-up.svg" alt="" height="16"> / <img src="Design/readme/icons/thumbs-down.svg" alt="" height="16"> and the scoring learns your taste.
+
+<p align="center"><img src="Design/readme/screenshots/pairing.png" alt="Pairing Studio: ranked partners with short reasons, set as heading, lead and paragraph" width="880"></p>
+
+### <img src="Design/readme/icons/palette.svg" alt="" height="24"> Compare under real conditions
 Pin styles side by side on the comparison shelf, and test them on real copy: headlines, paragraphs, interface labels, prices and dates, quotes and accents, in Czech and English. Try them on 20 ink and paper palettes, from newsprint to terminal green, with a live **WCAG contrast** check.
 
-### 🔬 Every glyph, up close
+<p align="center"><img src="Design/readme/screenshots/compare.png" alt="The comparison shelf: styles side by side on real copy" width="880"></p>
+
+### <img src="Design/readme/icons/microscope.svg" alt="" height="24"> Every glyph, up close
 Open a card to see every style, every encoded glyph with metrics, side bearings and Unicode details, plus licence, designer and OpenType features in Info. Tweak alignment, case, discretionary features and **variable axes** per card.
 
-### 🌍 Discover free fonts
+<p align="center"><img src="Design/readme/screenshots/glyphs.png" alt="Family details: every glyph with Unicode information" width="880"></p>
+
+### <img src="Design/readme/icons/globe.svg" alt="" height="24"> Discover free fonts
 Browse the Google Fonts catalogue (nearly 2,000 families) as live cards in your own text, then add or activate with one click. It stays off until you turn it on, and for your own preview text Google only ever sees its sorted characters.
 
-### 🏛 Foundries
+### <img src="Design/readme/icons/landmark.svg" alt="" height="24"> Foundries
 Every foundry gets its own tile and folder, with its own logo if you drop one in.
 
 ## Made with care
@@ -89,7 +99,7 @@ Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later 
 
 ## Support
 
-Glyfontix is free and stays free. If it saves you time, you can buy me a coffee. ☕
+Glyfontix is free and stays free. If it saves you time, you can buy me a coffee. <img src="Design/readme/icons/coffee.svg" alt="" height="16">
 
 <a href="https://www.buymeacoffee.com/yaneczech"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
 

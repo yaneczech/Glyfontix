@@ -41,6 +41,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Security: a font file over 256 MB is refused at import.
 - Security: Release builds use the hardened runtime.
 - Documentation: all guides, plans and audits are in English.
+- README: Lucide icons instead of emoji, and English screenshots of the library, similar fonts, pairing, comparison and glyph details.
 - Tooling: `Tools/Release/release.sh` builds, signs with Developer ID, notarizes and zips a release; `Tools/run-checks.sh` runs the automated checks (feature filter, activation filter, Google hosts).
 - The drag badge is a small window beside the pointer instead of a view added to the window's content, which SwiftUI warned about.
 - The "variable" mark is a tag hanging from the card's top edge.
