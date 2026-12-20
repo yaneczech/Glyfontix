@@ -9,6 +9,9 @@ struct LibraryFilters: View {
     @Binding var featureAny: Bool
     @Binding var context: String
     @Binding var shape: ShapeFilter
+    @Binding var activation: Set<ActivationFilter>
+    /// Off for the macOS source, where every font is active.
+    var showsActivation = true
     let shapeDomains: [ShapeFilter.Axis: ClosedRange<Double>]?
     @State private var languageSearch = ""
     @State private var showsLanguages = false
@@ -18,6 +21,18 @@ struct LibraryFilters: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
+            if showsActivation {
+                section(String(localized: "Aktivace", comment: "Filter section title: filter library families by whether they are active in macOS"),
+                        hint: String(localized: "Rodiny z knihovny podle toho, kolik z nich je zapnuto v macOS. Lze zvolit víc stavů.", comment: "Hint under the Activation filter")) {
+                    VStack(spacing: 1) {
+                        ForEach(ActivationFilter.allCases, id: \.self) { state in
+                            OptionRow(title: state.title, selected: activation.contains(state)) {
+                                if activation.contains(state) { activation.remove(state) } else { activation.insert(state) }
+                            }
+                        }
+                    }
+                }
+            }
             section(String(localized: "Jazyk", comment: "Filter section title: filter fonts by language coverage"), hint: String(localized: "Řezy, které pokrývají pravopis zvoleného jazyka.", comment: "Hint under the Language filter")) {
                 Button { showsLanguages.toggle() } label: {
                     HStack {
@@ -57,6 +72,7 @@ struct LibraryFilters: View {
                 featureDraft = ""
                 context = ""
                 shape = ShapeFilter()
+                activation = []
             } label: { IconLabel(icon: "x", title: String(localized: "Vymazat filtry", comment: "Button that resets all filters"), size: 12) }
             .buttonStyle(WorkspaceButtonStyle())
         }
@@ -1086,14 +1102,16 @@ struct FamilyStyles: View {
                                 .foregroundStyle(Color(color).opacity(secondaryOpacity))
                         }
                         if let style {
-                            Spacer(minLength: 8)
-                            // Each style can be switched on its own; an inactive bolt stays out of sight
-                            // until the row is pointed at, so a long family is not a column of grey outlines.
+                            // Each style can be switched on its own, right beside its name, so the switch reads as
+                            // part of the label. An inactive bolt stays out of sight until the row is pointed at,
+                            // so a long family is not a column of grey outlines.
                             ActivationBolt(kind: .library(style.isOn ? .on : .off), busy: style.busy,
                                            styleHelp: Self.help(entry, style)) { activation.set(entry, !style.isOn) }
                                 .frame(height: 16)
+                                .padding(.leading, -2)
                                 .opacity(style.isOn || current || hovered == entry.id ? 1 : 0)
                         }
+                        Spacer(minLength: 0)
                     }
                     .foregroundStyle(Color(color))
                     // The dot hangs in the margin, centred on the label line, with as much room before the field's edge as after.

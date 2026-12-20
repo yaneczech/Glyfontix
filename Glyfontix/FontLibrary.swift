@@ -578,6 +578,28 @@ enum ActivationState: Equatable, Sendable {
     var turnsOn: Bool { self != .on }
 }
 
+/// The activation filter: which library families to show by how much of them is on in macOS.
+/// Several can be chosen; any of them will do.
+enum ActivationFilter: String, Codable, CaseIterable, Hashable, Sendable {
+    case on, partial, off
+
+    init(_ state: ActivationState?) {
+        switch state {
+        case .on: self = .on
+        case .partial: self = .partial
+        case .off, nil: self = .off
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .on: String(localized: "Aktivní", comment: "Activation filter option: families fully active in macOS")
+        case .partial: String(localized: "Částečně aktivní", comment: "Activation filter option: families with only some styles active in macOS")
+        case .off: String(localized: "Neaktivní", comment: "Activation filter option: families not active in macOS")
+        }
+    }
+}
+
 /// One style of a library family in macOS. `sharedFile` counts the family's other styles in the same file,
 /// which switch together with it.
 struct StyleActivationState: Equatable, Sendable {

@@ -94,7 +94,6 @@ final class LibraryModel {
     static let autoActivationKey = "AutoActivation"
     private(set) var activating: Set<String> = []
     var activationError: String?
-    var showsFontConflicts = false
     private var recordsByFace: [String: [FontRecord]] = [:]
     private(set) var preferredCopies = UserDefaults.standard.dictionary(forKey: "PreferredFontCopies") as? [String: String] ?? [:]
     private var excludedCopyIDs: Set<String> = []
@@ -799,12 +798,16 @@ final class LibraryModel {
 
     /// `categories`: a family must be in one of them; empty means any group.
     func families(matching name: String, tag: String?, categories: Set<FontCategory> = [], foundry: String? = nil,
-                  glyphMatches: Set<String>? = nil, shape: ShapeFilter? = nil, system: Bool = false) -> [LibraryFamily] {
+                  glyphMatches: Set<String>? = nil, shape: ShapeFilter? = nil, activation: Set<ActivationFilter> = [],
+                  system: Bool = false) -> [LibraryFamily] {
         let terms = name.searchKey.split(whereSeparator: \.isWhitespace)
         let families = system ? systemFamilies : self.families
         let shape = shape?.isEmpty == false ? shape : nil
-        if terms.isEmpty, tag == nil, categories.isEmpty, foundry == nil, glyphMatches == nil, shape == nil { return families }
+        // Everything in the macOS source is active; the filter only sorts library families.
+        let activation = system || activation.count == ActivationFilter.allCases.count ? [] : activation
+        if terms.isEmpty, tag == nil, categories.isEmpty, foundry == nil, glyphMatches == nil, shape == nil, activation.isEmpty { return families }
         return families.compactMap { family in
+            if !activation.isEmpty, !activation.contains(ActivationFilter(self.activation(of: family))) { return nil }
             // A family not measured yet stays out until it is: the list fills in as profiles arrive.
             if let shape, pairProfiles[family.name].map(shape.matches) != true { return nil }
             if let tag, tagsByFamily[family.name]?.contains(tag) != true { return nil }

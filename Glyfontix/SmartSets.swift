@@ -22,15 +22,20 @@ struct SmartSet: Codable, Hashable, Identifiable {
     var language: String?
     /// Absent in sets saved before the shape filter existed; decoded as nil.
     var shape: ShapeFilter?
+    /// Activation states, any of which a library family may be in. Absent in older sets.
+    var activation: Set<ActivationFilter>?
 
     /// Whether the search narrows anything; an empty one would only repeat the source.
     var isEmpty: Bool {
         query.trimmingCharacters(in: .whitespaces).isEmpty && tag == nil && groups.isEmpty && foundry == nil
-            && characters.isEmpty && feature.isEmpty && language == nil && (shape?.isEmpty ?? true)
+            && characters.isEmpty && feature.isEmpty && language == nil && (shape?.isEmpty ?? true) && activationStates.isEmpty
     }
 
     /// Whether it needs the glyph search, whose count is only known after the fonts are read.
     var searchesGlyphs: Bool { !characters.isEmpty || !feature.isEmpty || language != nil }
+
+    /// The chosen activation states; none for the macOS source, where everything is active.
+    var activationStates: Set<ActivationFilter> { system ? [] : activation ?? [] }
 
     /// The chosen groups, from either form a set was saved in.
     var groups: Set<FontCategory> { categories ?? category.map { [$0] } ?? [] }
@@ -40,6 +45,7 @@ struct SmartSet: Codable, Hashable, Identifiable {
         var copy = self
         copy.categories = groups.isEmpty ? nil : groups
         copy.category = nil
+        copy.activation = activationStates.isEmpty ? nil : activationStates
         let tags = FeatureTags.words(in: feature)
         copy.feature = FeatureTags.join(tags)
         copy.featureAny = featureAny && tags.count > 1
@@ -60,6 +66,7 @@ struct SmartSet: Codable, Hashable, Identifiable {
         parts += FontCategory.allCases.filter(groups.contains).map(\.title)
         if let foundry { parts.append(FoundryBrowser.title(foundry)) }
         if let tag { parts.append(tag) }
+        parts += ActivationFilter.allCases.filter(activationStates.contains).map(\.title)
         if let language { parts.append(languageName(language)) }
         if let shape { parts += shape.activeAxes.map { shape.summary($0, domain: nil) } }
         if !feature.isEmpty { parts.append(FeatureTags.summary(FeatureTags.words(in: feature), any: featureAny)) }
@@ -91,6 +98,7 @@ extension SmartSet {
         featureSample = try value(.featureSample) ?? ""
         language = try value(.language)
         shape = try value(.shape)
+        activation = try value(.activation)
     }
 }
 
@@ -144,11 +152,11 @@ struct SmartSetNameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title).font(LibraryTheme.heading(size: 17))
-            TextField(project ? String(localized: "Název zakázky", comment: "Field label for a project folder's name") : String(localized: "Název sady", comment: "Placeholder of the smart set name field"), text: $name)
+            TextField(project ? String(localized: "Název projektu", comment: "Field label for a project folder's name") : String(localized: "Název sady", comment: "Placeholder of the smart set name field"), text: $name)
                 .textFieldStyle(.roundedBorder)
                 .focused($focused)
                 .onSubmit(submit)
-            Text(project ? String(localized: "Zakázka uchovává výběr konkrétních řezů z knihovny.", comment: "Hint in the sheet naming a project folder") : String(localized: "Sada si pamatuje hledání a filtry, ne seznam písem. Nově přidaná písma, která pravidlům vyhoví, se v ní objeví sama.", comment: "Explanation in the smart set name sheet"))
+            Text(project ? String(localized: "Projekt uchovává výběr konkrétních řezů z knihovny.", comment: "Hint in the sheet naming a project folder") : String(localized: "Sada si pamatuje hledání a filtry, ne seznam písem. Nově přidaná písma, která pravidlům vyhoví, se v ní objeví sama.", comment: "Explanation in the smart set name sheet"))
                 .font(.system(size: 11.5)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {

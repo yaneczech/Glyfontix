@@ -23,8 +23,19 @@ enum SampleText {
         Sample(language: "fr", text: "Portez ce vieux whisky au juge blond qui fume"),
         Sample(language: "es", text: "El veloz murciélago hindú comía feliz cardillo y kiwi"),
         Sample(language: "hu", text: "Árvíztűrő tükörfúrógép"),
+        Sample(language: "it", text: "Quel vituperabile xenofobo zelante assaggia il whisky ed esclama: alleluja!"),
+        Sample(language: "pt", text: "Luís argüia à Júlia que «brações, fé, chá, óxido, pôr, zângão» eram palavras do português."),
+        Sample(language: "nl", text: "Pa’s wijze lynx bezag vroom het fikse aquaduct."),
+        Sample(language: "sv", text: "Flygande bäckasiner söka hwila på mjuka tuvor."),
+        Sample(language: "ro", text: "Muzicologă în bej vând whisky și tequila, preț fix."),
+        Sample(language: "hr", text: "Gojazni đačić s biciklom drži hmelj i finu vatu u džepu nošnje."),
+        Sample(language: "sl", text: "Besni dirkač iz formule žuga cehu poštarjev."),
+        Sample(language: "tr", text: "Pijamalı hasta yağız şoföre çabucak güvendi."),
+        Sample(language: "vi", text: "Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau."),
         Sample(language: "el", text: "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία"),
         Sample(language: "ru", text: "Съешь же ещё этих мягких французских булок"),
+        Sample(language: "uk", text: "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!"),
+        Sample(language: "bg", text: "Жълтата дюля беше щастлива, че пухът, който цъфна, замръзна като гьон."),
         Sample(language: "ja", text: "いろはにほへと ちりぬるを"),
         Sample(language: "zh", text: "天地玄黄 宇宙洪荒"),
         Sample(language: "ko", text: "다람쥐 헌 쳇바퀴에 타고파"),
@@ -73,10 +84,17 @@ enum SampleText {
         languages.compactMap { code in sentences(for: code).first.map { Sample(language: code, text: $0) } } + fallbacks
     }
 
+    /// Further sentences per language: shorter pangrams, then ordinary copy with figures and punctuation.
     private static let alternativePreviews: [Sample] = [
         Sample(language: "cs", text: "Vlaďka s taťkou míří z Kóbe domů"),
+        Sample(language: "cs", text: "Příliš žluťoučký kůň úpěl ďábelské ódy"),
+        Sample(language: "cs", text: "Ve čtvrtek 14. 3. v 18:30 začíná přednáška „Písmo ve městě“; vstupné 120 Kč."),
         Sample(language: "en", text: "Sphinx of black quartz, judge my vow."),
-        Sample(language: "en", text: "Pack my box with five dozen liquor jugs.")
+        Sample(language: "en", text: "Pack my box with five dozen liquor jugs."),
+        Sample(language: "en", text: "The quick brown fox jumps over the lazy dog"),
+        Sample(language: "en", text: "On Thursday, March 14, at 6:30 p.m., we’ll host a talk on “Type in the City”; tickets are $12."),
+        Sample(language: "sk", text: "Vo štvrtok 14. 3. o 18:30 sa začína prednáška „Písmo v meste“; vstupné 6 €."),
+        Sample(language: "de", text: "Am Donnerstag, 14. 3., um 18:30 Uhr beginnt der Vortrag „Schrift in der Stadt“; Eintritt 8 €.")
     ]
 
     static func previewChoices(for language: String) -> [Sample] {

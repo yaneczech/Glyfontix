@@ -27,16 +27,22 @@ Most font managers give you a list of file names. Glyfontix gives you **the type
 
 - **See it, don't guess it.** Every card is a live specimen. Glyfontix picks a sentence in a language the font fully covers, or sets your own text.
 - **No fallback fonts. Ever.** A missing glyph is drawn as a crossed box and listed by name, so you never fall in love with a font that cannot set your client's name.
-- **One bolt, one click.** The sun-yellow bolt before every family switches it on or off in macOS. Half-filled means only some styles are on. If one file fails, nothing is left half-done.
+- **One bolt, one click.** The sun-yellow bolt before every family switches it on or off in macOS. Half-filled means only some styles are on, and every style has its own bolt when you need just the Bold. If one file fails, nothing is left half-done.
 - **Built for Mac.** SwiftUI and Core Text, a View menu with every shortcut, VoiceOver throughout, Reduce Motion respected. No Electron, no account, no subscription.
 
 ## Highlights
 
 ### ⚡ Activation that respects your system
-Activate while Glyfontix runs, until logout or permanently. Bring back yesterday's fonts at launch. Let **automatic activation** switch on a missing font the moment an app such as InDesign asks for it. Drop fonts or whole folders on the **Dock icon** to import and activate them, or use **Activate with Glyfontix** right from Finder.
+Activate while Glyfontix runs, until logout or permanently, a whole family or **only the styles you need**. Bring back yesterday's fonts at launch. Let **automatic activation** switch on a missing font the moment an app such as InDesign asks for it. Drop fonts or whole folders on the **Dock icon** to import and activate them, or use **Activate with Glyfontix** right from Finder.
 
 ### 🔎 Search that thinks like a typographer
-Search by family, style, PostScript or file name. Filter by **language coverage**, exact characters, **OpenType features**, foundry, tag or one of nine automatic typeface groups. Narrow by **weight, width, x-height and contrast**, measured from the outlines. Save any search as a **smart set**, then activate a whole project with one bolt.
+Search by family, style, PostScript or file name. Filter by **language coverage**, exact characters, **OpenType features**, foundry, tag or one of nine automatic typeface groups. Narrow by **weight, width, x-height and contrast**, measured from the outlines. Show only what is **active, partly active or off** right now. Save any search as a **smart set**, then activate a whole set with one bolt.
+
+### 📁 Projects
+Keep the exact styles of a job together: drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. Each project remembers the precise copy you chose and switches on with one bolt, so reopening last year's job takes a second.
+
+### 🗂 A library that looks after itself
+**Watched folders** import new and changed fonts while Glyfontix runs. **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
 
 ### 🧭 Similar fonts, explained
 Love a face but need an alternative? **Similar** lists the 40 closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
@@ -45,7 +51,7 @@ Love a face but need an alternative? **Similar** lists the 40 closest families f
 Pick a heading and get ranked body-text partners, or the other way round, each with short reasons: contrast between groups, matching x-height, a calm text face, italics available. See them set as heading, lead, paragraph and caption. Rate pairs with 👍 / 👎 and the scoring learns your taste.
 
 ### 🎨 Compare under real conditions
-Pin styles side by side on the comparison shelf. Try them on 20 ink and paper palettes, from newsprint to terminal green, with a live **WCAG contrast** check.
+Pin styles side by side on the comparison shelf, and test them on real copy: headlines, paragraphs, interface labels, prices and dates, quotes and accents, in Czech and English. Try them on 20 ink and paper palettes, from newsprint to terminal green, with a live **WCAG contrast** check.
 
 ### 🔬 Every glyph, up close
 Open a card to see every style, every encoded glyph with metrics, side bearings and Unicode details, plus licence, designer and OpenType features in Info. Tweak alignment, case, discretionary features and **variable axes** per card.
@@ -60,7 +66,7 @@ Every foundry gets its own tile and folder, with its own logo if you drop one in
 
 - **Your fonts stay yours.** Glyfontix keeps a managed copy of each font, skips byte-identical duplicates and never uploads your fonts anywhere.
 - **Safe by design.** Batch activation rolls back on failure, destructive actions ask first, and stored sets that cannot be read are kept aside instead of lost.
-- **Czech and English** interface, with automatic samples in 17 languages that you can edit in Settings.
+- **Czech and English** interface, with automatic samples in 28 languages and sample groups that you can edit, import and export in Settings.
 
 See the full list in [FEATURES.md](FEATURES.md) and what's new in [CHANGELOG.md](CHANGELOG.md).
 
@@ -80,6 +86,14 @@ open Glyfontix/Glyfontix.xcodeproj
 ```
 
 Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later with Swift 6.
+
+## Support
+
+Glyfontix is free and stays free. If it saves you time, you can buy me a coffee. ☕
+
+<a href="https://www.buymeacoffee.com/yaneczech"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
+
+Found a bug or missing something? [Open an issue](https://github.com/yaneczech/Glyfontix/issues/new).
 
 ## Licence
 

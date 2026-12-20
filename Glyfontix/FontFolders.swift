@@ -65,15 +65,15 @@ struct ProjectFontMenu: View {
     var body: some View {
         if entry.file != nil {
             if !folders.isEmpty {
-                Menu(String(localized: "Přidat do zakázky", comment: "Card menu: submenu adding the style to a project folder")) {
+                Menu(String(localized: "Přidat do projektu", comment: "Card menu: submenu adding the style to a project folder")) {
                     ForEach(folders) { folder in
                         Button(folder.name) { add(folder.id) }
                     }
                 }
             }
-            Button(String(localized: "Uložit výběr pro zakázku…", comment: "Menu item saving the selected styles as a new project folder"), action: save)
+            Button(String(localized: "Uložit výběr jako projekt…", comment: "Menu item saving the selected styles as a new project folder"), action: save)
             if currentFolder != nil {
-                Button(String(localized: "Odebrat ze zakázky", comment: "Card menu: removes the style from the open project folder"), action: remove)
+                Button(String(localized: "Odebrat z projektu", comment: "Card menu: removes the style from the open project folder"), action: remove)
             }
         }
     }

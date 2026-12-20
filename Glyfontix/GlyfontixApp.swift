@@ -63,6 +63,14 @@ struct GlyfontixApp: App {
                 .preferredColorScheme(appearance.colorScheme)
         }
 
+        // Its own window: as a sheet it was wider than the Settings window it hung from, and was cut off.
+        Window(String(localized: "Duplicity a konflikty", comment: "Title of the sheet listing styles with several copies (duplicates and version conflicts)"), id: "conflicts") {
+            FontConflictSheet(model: model)
+                .preferredColorScheme(appearance.colorScheme)
+        }
+        .defaultSize(width: 805, height: 525)
+        .commandsRemoved()
+
         Window(aboutTitle, id: "about") {
             AboutView()
                 .frame(width: 540)
