@@ -2,7 +2,10 @@
 // Every text is turned into outlines in the system fonts the app uses (SF Pro, New York for the specimen),
 // so the images look the same in every browser, with or without those fonts installed.
 //
-// Run from the repository root:  swift Tools/ReadmeArt/make-readme-art.swift
+// The specimen on the card is EB Garamond (SIL Open Font License), which is not in the repository. Download
+// EBGaramond[wght].ttf and EBGaramond-Italic[wght].ttf from github.com/google/fonts (ofl/ebgaramond) into a folder.
+//
+// Run from the repository root:  swift Tools/ReadmeArt/make-readme-art.swift <folder with EB Garamond>
 // Update `version` with every version bump.
 import AppKit
 import CoreText
@@ -22,6 +25,18 @@ struct Palette {
 }
 
 enum Face { case sans, serif }
+
+/// EB Garamond from the folder given on the command line: upright and italic.
+let garamondFolder = CommandLine.arguments.dropFirst().first.map { URL(fileURLWithPath: $0, isDirectory: true) }
+func garamond(_ size: CGFloat, italic: Bool = false) -> CTFont {
+    guard let folder = garamondFolder,
+          let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil),
+          let file = files.first(where: { $0.pathExtension.lowercased() == "ttf" && $0.lastPathComponent.contains("Italic") == italic }),
+          let descriptor = (CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor])?.first else {
+        fatalError("EB Garamond not found. Pass the folder with EBGaramond[wght].ttf and EBGaramond-Italic[wght].ttf.")
+    }
+    return CTFontCreateWithFontDescriptor(descriptor, size, nil)
+}
 
 func font(_ size: CGFloat, _ weight: NSFont.Weight = .regular, _ face: Face = .sans, italic: Bool = false) -> CTFont {
     var descriptor = NSFont.systemFont(ofSize: size, weight: weight).fontDescriptor
@@ -87,12 +102,13 @@ func banner(_ c: Palette) -> String {
     // Active family: one flat colour, no outline.
     s += "<svg x=\"24\" y=\"25\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path fill=\"\(c.bolt)\" stroke=\"\(c.bolt)\" stroke-width=\"2\" stroke-linejoin=\"round\" d=\"\(zap)\"/></svg>\n"
     let name = font(15, .semibold)
-    s += text("Garamond Text", x: 52, y: 40, font: name, fill: c.ink) + "\n"
-    s += text("·  Regular  ·  12 styles", x: 52 + width("Garamond Text", name) + 10, y: 40, font: font(15), fill: c.secondary) + "\n"
-    s += text("Aa", x: 24, y: 168, font: font(118, .regular, .serif), fill: c.ink) + "\n"
-    s += text("Fňukající úhoř", x: 190, y: 118, font: font(24, .regular, .serif), fill: c.ink) + "\n"
-    s += text("quick daft zebras", x: 190, y: 150, font: font(24, .regular, .serif, italic: true), fill: c.ink) + "\n"
-    s += text("0123456789 & ?!", x: 190, y: 182, font: font(24, .regular, .serif), fill: c.secondary) + "\n"
+    s += text("EB Garamond", x: 52, y: 40, font: name, fill: c.ink) + "\n"
+    s += text("·  Regular  ·  10 styles", x: 52 + width("EB Garamond", name) + 10, y: 40, font: font(15), fill: c.secondary) + "\n"
+    // The specimen in the family itself, as every card in the app.
+    s += text("Aa", x: 24, y: 168, font: garamond(128), fill: c.ink) + "\n"
+    s += text("Fňukající úhoř", x: 190, y: 118, font: garamond(27), fill: c.ink) + "\n"
+    s += text("quick daft zebras", x: 190, y: 150, font: garamond(27, italic: true), fill: c.ink) + "\n"
+    s += text("0123456789 & ?!", x: 190, y: 182, font: garamond(27), fill: c.secondary) + "\n"
     s += "<rect x=\"26\" y=\"214\" width=\"436\" height=\"1\" fill=\"\(c.rule)\"/>\n"
     // Text tabs: the current one semibold ink over a 2 pt coral rule.
     var x: CGFloat = 26
