@@ -2,6 +2,12 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## Unreleased
+
+### Added
+
+- User manual in English and Czech with screenshots and an animated tour: [docs/MANUAL.md](docs/MANUAL.md), [docs/MANUAL.cs.md](docs/MANUAL.cs.md).
+
 ## 0.3.0 (build 3), 20 December 2026
 
 ### Added

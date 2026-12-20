@@ -78,7 +78,7 @@ Every foundry gets its own tile and folder, with its own logo if you drop one in
 - **Safe by design.** Batch activation rolls back on failure, destructive actions ask first, and stored sets that cannot be read are kept aside instead of lost.
 - **Czech and English** interface, with automatic samples in 28 languages and sample groups that you can edit, import and export in Settings.
 
-See [features](FEATURES.md), the [roadmap](PLAN.md), and the [changelog](CHANGELOG.md).
+New here? Read the [user manual](docs/MANUAL.md) ([česky](docs/MANUAL.cs.md)). See also [features](FEATURES.md), the [roadmap](PLAN.md), and the [changelog](CHANGELOG.md).
 
 ## Requirements
 
