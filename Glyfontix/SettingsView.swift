@@ -192,12 +192,15 @@ private struct AboutSettings: View {
                         Text(version).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                     }
                 }
+                LabeledContent(String(localized: "Autor", comment: "Settings About: the person who made Glyfontix")) {
+                    Text(verbatim: "Jan Janeček").textSelection(.enabled)
+                }
                 LabeledContent(String(localized: "Licence", comment: "Font info: licence text")) {
                     Link(destination: URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!) { Text(verbatim: "GNU GPL v3") }
                         .foregroundStyle(LibraryTheme.accent(scheme))
                 }
             } footer: {
-                Text(String(localized: "Glyfontix je svobodný software: můžete ho šířit a upravovat podle licence GNU GPL verze 3. Je poskytován bez jakékoli záruky.", comment: "Settings About: short summary of the GPL v3 licence"))
+                Text(verbatim: "© 2026 Jan Janeček. ") + Text(String(localized: "Glyfontix je svobodný software: můžete ho šířit a upravovat podle licence GNU GPL verze 3. Je poskytován bez jakékoli záruky.", comment: "Settings About: short summary of the GPL v3 licence"))
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section(String(localized: "Součásti třetích stran", comment: "Settings About: section with licences of bundled third-party components")) {
@@ -274,7 +277,11 @@ private struct GeneralSettings: View {
 /// Groups on the left, the selected one's name and text on the right; every command is a visible button.
 private struct SampleSettings: View {
     @AppStorage(TestStrings.key) private var stored = ""
+    /// Read here so the editor follows changes; the values go through `SampleText`.
+    @AppStorage(SampleText.overridesKey) private var languageStored = ""
     @State private var selection: UUID?
+    @State private var language: String?
+    @State private var restoringLanguage: String?
     @State private var confirmsReset = false
     @State private var removing: TestStrings.Group?
     @State private var problem: String?
@@ -284,13 +291,27 @@ private struct SampleSettings: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                List(selection: $selection) {
-                    ForEach(groups) { group in
-                        Text(group.title.isEmpty ? String(localized: "Bez názvu", comment: "A sample group whose name is empty") : group.title)
-                            .lineLimit(1)
-                            .tag(group.id)
+                List(selection: item) {
+                    Section(String(localized: "Skupiny", comment: "Settings → Samples: heading of the user's sample groups")) {
+                        ForEach(groups) { group in
+                            Text(group.title.isEmpty ? String(localized: "Bez názvu", comment: "A sample group whose name is empty") : group.title)
+                                .lineLimit(1)
+                                .tag(Item.group(group.id))
+                        }
+                        .onMove { from, to in var list = groups; list.move(fromOffsets: from, toOffset: to); save(list) }
                     }
-                    .onMove { from, to in var list = groups; list.move(fromOffsets: from, toOffset: to); save(list) }
+                    Section(String(localized: "Jazyky", comment: "Settings → Samples: heading of the per-language sample sentences")) {
+                        ForEach(SampleText.languages, id: \.self) { code in
+                            HStack(spacing: 4) {
+                                Text(languageName(code)).lineLimit(1)
+                                if changed(code) {
+                                    Circle().fill(.secondary).frame(width: 5, height: 5)
+                                        .accessibilityLabel(String(localized: "Upraveno", comment: "VoiceOver: a language whose sample sentences the user changed"))
+                                }
+                            }
+                            .tag(Item.language(code))
+                        }
+                    }
                 }
                 .listStyle(.sidebar)
                 .frame(width: 170)
@@ -304,7 +325,7 @@ private struct SampleSettings: View {
                     .help(String(localized: "Přidat skupinu", comment: "Settings button that adds a sample group"))
                     .accessibilityLabel(String(localized: "Přidat skupinu", comment: "Settings button that adds a sample group"))
                 Button { askToRemove() } label: { Image(systemName: "minus").frame(width: 14, height: 14) }
-                    .disabled(selection == nil)
+                    .disabled(selection == nil || language != nil)
                     .help(String(localized: "Odebrat skupinu", comment: "Settings button that removes the selected sample group"))
                     .accessibilityLabel(String(localized: "Odebrat skupinu", comment: "Settings button that removes the selected sample group"))
                 Spacer()
@@ -317,8 +338,18 @@ private struct SampleSettings: View {
         }
         .onAppear {
             // The first visit stores what the menu has shown so far, the older own sentences included.
-            if stored.isEmpty { save(groups) }
-            if selection == nil { selection = groups.first?.id }
+            // The untouched groups of earlier builds are stored anew as today's defaults.
+            if stored.isEmpty || TestStrings.isOutdated(stored) { save(groups) }
+            if selection == nil && language == nil { selection = groups.first?.id }
+        }
+        .confirmationDialog(String(localized: "Obnovit původní věty pro jazyk \(restoringLanguage.map(languageName) ?? "")?", comment: "Title of the dialog before a language's sample sentences are reset. %@ is the language"),
+                            isPresented: Binding(get: { restoringLanguage != nil }, set: { if !$0 { restoringLanguage = nil } })) {
+            Button(String(localized: "Obnovit", comment: "Confirms resetting the sample groups"), role: .destructive) {
+                if let restoringLanguage { SampleText.setOverride(nil, for: restoringLanguage) }
+                restoringLanguage = nil
+            }
+        } message: {
+            Text(String(localized: "Vaše úpravy vět pro tento jazyk se nahradí vestavěnými.", comment: "Message of the dialog before a language's sample sentences are reset"))
         }
         .confirmationDialog(String(localized: "Obnovit výchozí ukázky?", comment: "Title of the dialog before the sample groups are reset"), isPresented: $confirmsReset) {
             Button(String(localized: "Obnovit", comment: "Confirms resetting the sample groups"), role: .destructive) {
@@ -338,8 +369,57 @@ private struct SampleSettings: View {
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {}
     }
 
+    private enum Item: Hashable { case group(UUID), language(String) }
+
+    /// One selection over both sections: a group or a language.
+    private var item: Binding<Item?> {
+        Binding(get: { language.map(Item.language) ?? selection.map(Item.group) },
+                set: { value in
+                    switch value {
+                    case .group(let id): selection = id; language = nil
+                    case .language(let code): language = code; selection = nil
+                    case nil: selection = nil; language = nil
+                    }
+                })
+    }
+
+    private func languageName(_ code: String) -> String {
+        Locale.current.localizedString(forIdentifier: code)?.localizedCapitalized ?? code
+    }
+
+    private func changed(_ code: String) -> Bool {
+        _ = languageStored
+        return SampleText.overrides[code] != nil
+    }
+
+    private func languageText(_ code: String) -> Binding<String> {
+        Binding(get: { _ = languageStored; return SampleText.overrides[code] ?? SampleText.builtInText(for: code) },
+                set: { value in SampleText.setOverride(value == SampleText.builtInText(for: code) ? nil : value, for: code) })
+    }
+
     @ViewBuilder private var editor: some View {
-        if let index = groups.firstIndex(where: { $0.id == selection }) {
+        if let language {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(languageName(language)).font(.headline)
+                    Spacer()
+                    Button(String(localized: "Obnovit původní", comment: "Settings → Samples: reset one language's sentences to the built-in ones")) { restoringLanguage = language }
+                        .controlSize(.small)
+                        .disabled(!changed(language))
+                }
+                TextEditor(text: languageText(language))
+                    .font(.system(size: 13))
+                    .scrollContentBackground(.hidden)
+                    .padding(6)
+                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.12)))
+                    .environment(\.layoutDirection, TextLanguage.isRightToLeft(language) == true ? .rightToLeft : .leftToRight)
+                    .accessibilityLabel(String(localized: "Věty pro jazyk \(languageName(language))", comment: "VoiceOver label of a language's sample sentences. %@ is the language"))
+                Text(String(localized: "Jedna věta na řádek. První se ukáže na kartách písem, která jazyk pokrývají, ostatní jsou v nabídce Ukázky → Pangramy.", comment: "Settings hint under a language's sample sentences"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .padding(14)
+        } else if let index = groups.firstIndex(where: { $0.id == selection }) {
             VStack(alignment: .leading, spacing: 8) {
                 TextField(String(localized: "Název skupiny", comment: "Settings field: the name of a sample group, shown in the Samples menu"),
                           text: field(index, \.title))

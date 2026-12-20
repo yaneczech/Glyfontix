@@ -81,6 +81,7 @@ struct LibraryView: View {
     /// Language the preview text is set in; empty means detected from the text.
     @AppStorage("PreviewLanguage") private var previewLanguage = ""
     @AppStorage(TestStrings.key) private var sampleGroups = ""
+    @AppStorage(SampleText.overridesKey) private var languageSamples = ""
     @AppStorage("SettingsTab") private var settingsTab = SettingsView.Tab.general
     @Environment(\.openSettings) private var openSettings
     @AppStorage("ComparisonText") private var comparisonText = ""
@@ -699,6 +700,7 @@ struct LibraryView: View {
     /// Samples by purpose: the user's own, pangrams (their macOS languages first, the rest one level down),
     /// then proof strings for spacing, kerning, figures and case. It stays short however many languages are added.
     private var previewSamplesMenu: some View {
+        _ = languageSamples // the pangram submenus follow edits in Settings
         let groups = TestStrings.decode(sampleGroups).filter { !$0.strings.isEmpty }
         let preferred = SampleShelf.preferredLanguages
         let others = SampleText.languages.filter { !preferred.contains($0) }
