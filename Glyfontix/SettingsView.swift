@@ -513,12 +513,14 @@ private struct SampleSettings: View {
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let added = try TestStrings.importGroups(from: Data(contentsOf: url))
-            save(groups + added)
-            selection = added.first?.id ?? selection
-        } catch {
-            problem = String(localized: "Soubor se nepodařilo načíst. Ukázky se importují ze souboru JSON, který Glyfontix exportoval.", comment: "Alert when a sample groups file cannot be read")
+        Task {
+            do {
+                let added = try await Task.detached(priority: .userInitiated) { try TestStrings.readGroups(at: url) }.value
+                save(groups + added)
+                selection = added.first?.id ?? selection
+            } catch {
+                problem = error.localizedDescription
+            }
         }
     }
 

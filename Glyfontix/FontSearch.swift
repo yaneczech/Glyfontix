@@ -15,21 +15,22 @@ struct FontCoverage: Codable, Sendable {
     }
 
     private static func featureTags(in data: Data) -> Set<String> {
-        let bytes = [UInt8](data)
-        func word(_ index: Int) -> Int { Int(bytes[index]) << 8 | Int(bytes[index + 1]) }
-        guard bytes.count >= 10, word(0) == 1 else { return [] }
-        let start = word(6)
-        guard start >= 10, start + 2 <= bytes.count else { return [] }
-        let count = word(start)
-        guard count <= (bytes.count - start - 2) / 6 else { return [] }
-        return Set((0..<count).compactMap { index in
-            let record = start + 2 + index * 6
-            let offset = start + word(record + 4)
-            guard offset + 4 <= bytes.count else { return nil }
-            let tag = bytes[record..<(record + 4)]
-            guard tag.allSatisfy({ (32...126).contains($0) }) else { return nil }
-            return String(decoding: tag, as: UTF8.self)
-        })
+        data.withUnsafeBytes { bytes in
+            func word(_ index: Int) -> Int { Int(bytes[index]) << 8 | Int(bytes[index + 1]) }
+            guard bytes.count >= 10, word(0) == 1 else { return [] }
+            let start = word(6)
+            guard start >= 10, start + 2 <= bytes.count else { return [] }
+            let count = word(start)
+            guard count <= (bytes.count - start - 2) / 6 else { return [] }
+            return Set((0..<count).compactMap { index in
+                let record = start + 2 + index * 6
+                let offset = start + word(record + 4)
+                guard offset + 4 <= bytes.count else { return nil }
+                let tag = bytes[record..<(record + 4)]
+                guard tag.allSatisfy({ (32...126).contains($0) }) else { return nil }
+                return String(decoding: tag, as: UTF8.self)
+            })
+        }
     }
 }
 
@@ -42,6 +43,53 @@ struct LatinLanguage: Codable, Identifiable, Hashable, Sendable {
     var displayName: String {
         let localized = Locale.current.localizedString(forLanguageCode: id)
         return localized.flatMap { $0 == id ? nil : $0 } ?? autonym ?? name
+    }
+}
+
+/// A selective substring prefilter. Postings are in display order; the caller checks each remaining
+/// face against the complete query. Short or non-ASCII terms still use the same Unicode matching as before.
+struct FamilyNameIndex: Sendable {
+    private let postings: [UInt32: [Int]]
+
+    init(_ families: [LibraryFamily] = []) {
+        var index: [UInt32: [Int]] = [:]
+        for (position, family) in families.enumerated() {
+            var grams: Set<UInt32> = []
+            for entry in family.entries {
+                Self.forEachTrigram(in: entry.nameIndex.precomposedStringWithCanonicalMapping.utf8) { gram in
+                    grams.insert(gram)
+                }
+            }
+            for gram in grams { index[gram, default: []].append(position) }
+        }
+        postings = index
+    }
+
+    /// The rarest required trigram suffices: checking more postings costs more than verifying short names.
+    /// `nil` asks the caller to scan the entire list.
+    func candidates(for terms: [Substring]) -> [Int]? {
+        var shortest: [Int]?
+        for term in terms {
+            let bytes = term.utf8
+            guard bytes.allSatisfy({ $0 < 128 }) else { continue }
+            Self.forEachTrigram(in: bytes) { gram in
+                let matches = postings[gram] ?? []
+                if matches.count < (shortest?.count ?? Int.max) { shortest = matches }
+            }
+            if shortest?.isEmpty == true { break }
+        }
+        return shortest
+    }
+
+    private static func forEachTrigram(in bytes: some Sequence<UInt8>, _ visit: (UInt32) -> Void) {
+        var window: UInt32 = 0
+        var count = 0
+        for byte in bytes {
+            guard byte < 128 else { count = 0; continue }
+            window = (window << 8 | UInt32(byte)) & 0x00ff_ffff
+            count += 1
+            if count >= 3 { visit(window) }
+        }
     }
 }
 
@@ -134,45 +182,73 @@ actor FontSearch {
     private var coverageByFile: [URL: FontCoverage] = [:]
     private var systemCoverage: [String: FontCoverage] = [:]
 
+    private struct CharacterRequirement {
+        let text: String
+        let composed: [Unicode.Scalar]
+        let decomposed: [Unicode.Scalar]
+        let simple: Bool
+
+        init(_ text: String) {
+            self.text = text
+            composed = Array(text.precomposedStringWithCanonicalMapping.unicodeScalars)
+            decomposed = Array(text.decomposedStringWithCanonicalMapping.unicodeScalars)
+            simple = composed.count == text.count &&
+                composed.allSatisfy { !$0.properties.isJoinControl && !$0.properties.isVariationSelector }
+        }
+    }
+
+    private struct PreparedQuery {
+        let characters: [CharacterRequirement]
+        let orthographies: [[CharacterRequirement]]?
+        let features: [String]
+        let anyFeature: Bool
+        let sample: String
+
+        init(_ query: GlyphQuery) {
+            characters = query.characters.map(CharacterRequirement.init)
+            orthographies = query.language?.orthographies.map { $0.map(CharacterRequirement.init) }
+            features = query.features
+            anyFeature = query.anyFeature
+            sample = query.sample
+        }
+
+        func matches(_ entry: FontSearchEntry, coverage: FontCoverage) -> Bool {
+            let present = features.filter(coverage.features.contains)
+            if !features.isEmpty && (anyFeature ? present.isEmpty : present.count < features.count) { return false }
+
+            var font: CTFont?
+            func supports(_ requirement: CharacterRequirement) -> Bool {
+                if requirement.simple, requirement.composed.allSatisfy(coverage.characters.contains) { return true }
+                let alternative = requirement.decomposed
+                if requirement.composed.count == 1 && (alternative.count == 1 || !alternative.allSatisfy(coverage.characters.contains)) {
+                    return false
+                }
+                if font == nil { font = FontSearch.font(for: entry, size: 24) }
+                return font.flatMap { FontSearch.glyphs(in: requirement.text, using: $0) } != nil
+            }
+
+            guard characters.allSatisfy(supports) else { return false }
+            if let orthographies, !orthographies.contains(where: { $0.allSatisfy(supports) }) { return false }
+            if !present.isEmpty, !sample.isEmpty {
+                if font == nil { font = FontSearch.font(for: entry, size: 24) }
+                guard let font else { return false }
+                let working = present.filter { FontSearch.changesLayout($0, of: sample, in: font) }
+                if anyFeature ? working.isEmpty : working.count < features.count { return false }
+            }
+            return true
+        }
+    }
+
     func matches(_ query: GlyphQuery, in entries: [FontSearchEntry]) async -> Set<String> {
+        let prepared = PreparedQuery(query)
         var matches = Set<String>()
         for (index, entry) in entries.enumerated() {
             if Task.isCancelled { break }
             if index.isMultiple(of: 64) { await Task.yield() }
             guard let coverage = coverage(for: entry) else { continue }
-            if Self.matches(query, entry: entry, coverage: coverage) { matches.insert(entry.id) }
+            if prepared.matches(entry, coverage: coverage) { matches.insert(entry.id) }
         }
         return matches
-    }
-
-    private static func matches(_ query: GlyphQuery, entry: FontSearchEntry, coverage: FontCoverage) -> Bool {
-        // The features the style has; all of them must be there, or one when any will do.
-        let present = query.features.filter(coverage.features.contains)
-        if !query.features.isEmpty && (query.anyFeature ? present.isEmpty : present.count < query.features.count) { return false }
-
-        var font: CTFont?
-        func supports(_ text: String) -> Bool {
-            let composed = text.precomposedStringWithCanonicalMapping.unicodeScalars
-            if composed.allSatisfy(coverage.characters.contains), composed.allSatisfy({ !$0.properties.isJoinControl && !$0.properties.isVariationSelector }),
-               text.count == composed.count { return true }
-            let decomposed = text.decomposedStringWithCanonicalMapping.unicodeScalars
-            if composed.count == 1 && (decomposed.count == 1 || !decomposed.allSatisfy(coverage.characters.contains)) { return false }
-            if font == nil { font = Self.font(for: entry, size: 24) }
-            return font.flatMap { Self.glyphs(in: text, using: $0) } != nil
-        }
-
-        guard query.characters.allSatisfy(supports) else { return false }
-        if let language = query.language,
-           !language.orthographies.contains(where: { $0.allSatisfy(supports) }) { return false }
-        if !present.isEmpty, !query.sample.isEmpty {
-            // With a check text a feature counts only when it changes how the text is set: other glyphs,
-            // or the same glyphs moved (kern, mark, cpsp change positions only).
-            if font == nil { font = Self.font(for: entry, size: 24) }
-            guard let font else { return false }
-            let working = present.filter { Self.changesLayout($0, of: query.sample, in: font) }
-            if query.anyFeature ? working.isEmpty : working.count < query.features.count { return false }
-        }
-        return true
     }
 
     func systemFonts() -> [SystemFont] {
@@ -312,11 +388,13 @@ actor FontSearch {
     }
 
     /// Characters of `text` that `font` cannot draw on its own, in order of appearance.
-    static func missingCharacters(in text: String, using font: CTFont) -> [String] {
-        let string = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-        let line = CTLineCreateWithAttributedString(string)
+    static func missingCharacters(in text: String, using font: CTFont, line shaped: CTLine? = nil) -> [String] {
+        let line = shaped ?? CTLineCreateWithAttributedString(NSAttributedString(
+            string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]
+        ))
         let source = text as NSString
         var missing: [String] = []
+        var seen: Set<String> = []
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
             let attributes = CTRunGetAttributes(run) as NSDictionary
             let runFont = attributes[kCTFontAttributeName].map { $0 as! CTFont }
@@ -324,11 +402,20 @@ actor FontSearch {
             if runFont.map({ isSameFont($0, as: font) }) ?? false {
                 // The font's own run can still hold .notdef glyphs; those characters are missing too.
                 let count = CTRunGetGlyphCount(run)
-                var glyphs = [CGGlyph](repeating: 0, count: count)
+                let absent: [Int]
+                if let glyphs = CTRunGetGlyphsPtr(run) {
+                    let buffer = UnsafeBufferPointer(start: glyphs, count: count)
+                    if !buffer.contains(0) { continue }
+                    absent = buffer.indices.filter { buffer[$0] == 0 }
+                } else {
+                    var glyphs = [CGGlyph](repeating: 0, count: count)
+                    CTRunGetGlyphs(run, CFRange(), &glyphs)
+                    absent = glyphs.indices.filter { glyphs[$0] == 0 }
+                    if absent.isEmpty { continue }
+                }
                 var indices = [CFIndex](repeating: 0, count: count)
-                CTRunGetGlyphs(run, CFRange(), &glyphs)
                 CTRunGetStringIndices(run, CFRange(), &indices)
-                for index in 0..<count where glyphs[index] == 0 {
+                for index in absent where indices[index] >= 0 && indices[index] < source.length {
                     ranges.append(source.rangeOfComposedCharacterSequence(at: indices[index]))
                 }
             } else {
@@ -338,7 +425,7 @@ actor FontSearch {
             for range in ranges {
                 source.substring(with: range).forEach { character in
                     let value = String(character)
-                    if !character.isWhitespace, !missing.contains(value) { missing.append(value) }
+                    if !character.isWhitespace, seen.insert(value).inserted { missing.append(value) }
                 }
             }
         }

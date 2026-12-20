@@ -1,3 +1,4 @@
+import CoreServices
 import SwiftUI
 
 struct ProjectFontFolder: Codable, Identifiable {
@@ -86,5 +87,88 @@ struct WatchedFontFolder: Identifiable, Codable, Equatable, Sendable {
     init(url: URL) {
         id = UUID()
         self.url = url
+    }
+}
+
+/// One macOS event stream for all the watched trees. The callback only reports affected IDs.
+final class FontFolderEvents {
+    private final class Handler: Sendable {
+        let roots: [(id: UUID, path: String)]
+        let changed: @Sendable (Set<UUID>, Bool) -> Void
+
+        init(_ folders: [WatchedFontFolder], changed: @escaping @Sendable (Set<UUID>, Bool) -> Void) {
+            roots = folders.map { ($0.id, Self.eventPath(for: $0.url)) }
+            self.changed = changed
+        }
+
+        private static func eventPath(for url: URL) -> String {
+            // FSEvents emits physical paths (e.g. /private/tmp for the /tmp alias).
+            if let resolved = realpath(url.path, nil) {
+                defer { free(resolved) }
+                return String(cString: resolved)
+            }
+            let parent = url.deletingLastPathComponent()
+            guard parent.path != url.path, !parent.path.isEmpty else { return url.path }
+            return URL(fileURLWithPath: eventPath(for: parent), isDirectory: true).appending(path: url.lastPathComponent).path
+        }
+    }
+
+    private let stream: FSEventStreamRef
+
+    init?(_ folders: [WatchedFontFolder], changed: @escaping @Sendable (Set<UUID>, Bool) -> Void) {
+        guard !folders.isEmpty else { return nil }
+        let handler = Handler(folders, changed: changed)
+        var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(handler).toOpaque(),
+                                           retain: { info in
+                                               guard let info else { return nil }
+                                               return UnsafeRawPointer(Unmanaged<Handler>.fromOpaque(info).retain().toOpaque())
+                                           },
+                                           release: { info in
+                                               if let info { Unmanaged<Handler>.fromOpaque(info).release() }
+                                           }, copyDescription: nil)
+        let options = FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes |
+                                               kFSEventStreamCreateFlagWatchRoot |
+                                               kFSEventStreamCreateFlagFileEvents)
+        let paths = handler.roots.map(\.path)
+        guard let stream = FSEventStreamCreate(nil, { _, info, count, eventPaths, flags, _ in
+            guard let info else { return }
+            let handler = Unmanaged<Handler>.fromOpaque(info).takeUnretainedValue()
+            let paths = unsafeBitCast(eventPaths, to: NSArray.self) as? [String] ?? []
+            var affected: Set<UUID> = []
+            var restart = false
+            let requiresReconciliation = FSEventStreamEventFlags(kFSEventStreamEventFlagUserDropped |
+                                                                 kFSEventStreamEventFlagKernelDropped |
+                                                                 kFSEventStreamEventFlagEventIdsWrapped)
+            for index in 0..<min(paths.count, count) {
+                let event = flags[index]
+                if event & requiresReconciliation != 0 {
+                    affected.formUnion(handler.roots.map(\.id))
+                    continue
+                }
+                restart = restart || event & FSEventStreamEventFlags(kFSEventStreamEventFlagRootChanged) != 0
+                let path = paths[index]
+                if event & FSEventStreamEventFlags(kFSEventStreamEventFlagItemIsFile) != 0,
+                   FontFormat(rawValue: URL(fileURLWithPath: path).pathExtension.lowercased()) == nil { continue }
+                for (id, root) in handler.roots {
+                    if path == root || path.hasPrefix(root + "/") || root.hasPrefix(path == "/" ? "/" : path + "/") {
+                        affected.insert(id)
+                    }
+                }
+            }
+            if !affected.isEmpty || restart { handler.changed(affected, restart) }
+        }, &context, paths as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.6, options) else { return nil }
+        FSEventStreamSetDispatchQueue(stream, DispatchQueue(label: "org.glyfontix.watched-folders", qos: .utility))
+        guard FSEventStreamStart(stream) else {
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+            return nil
+        }
+        self.stream = stream
+    }
+
+    deinit {
+        FSEventStreamStop(stream)
+        FSEventStreamInvalidate(stream)
+        FSEventStreamRelease(stream)
     }
 }

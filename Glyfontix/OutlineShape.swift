@@ -69,7 +69,9 @@ struct OutlineShape: Codable, Sendable, Hashable {
         let box = path.boundingBoxOfPath
         guard box.height > 0, box.width > 0 else { return nil }
         let scale = 64 / box.height
-        let width = max(4, Int((box.width * scale).rounded(.up)) + 2), height = 66
+        let pixelsWide = (box.width * scale).rounded(.up)
+        guard pixelsWide.isFinite, (0...4094).contains(pixelsWide) else { return nil }
+        let width = max(4, Int(pixelsWide) + 2), height = 66
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
                                       space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
         context.setFillColor(gray: 0, alpha: 1)

@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 /// Sample strings for choosing a typeface, in groups the user can edit: one string per line.
 /// They start from the groups below (headlines, running text, interface, figures, punctuation, accents) and are kept as JSON in the defaults,
@@ -136,7 +137,31 @@ enum TestStrings {
         return try encoder.encode(groups.map { Exported(title: $0.title, text: $0.text) })
     }
 
+    static let importByteLimit = 2 * 1024 * 1024
+
+    static func readGroups(at url: URL) throws -> [Group] {
+        let fd = open(url.path, O_RDONLY | O_CLOEXEC | O_NONBLOCK)
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        let file = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        defer { try? file.close() }
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw CocoaError(.fileReadUnsupportedScheme) }
+        guard info.st_size <= importByteLimit else { throw CocoaError(.fileReadTooLarge) }
+        var data = Data()
+        while let chunk = try file.read(upToCount: min(64 * 1024, importByteLimit - data.count + 1)), !chunk.isEmpty {
+            guard chunk.count <= importByteLimit - data.count else { throw CocoaError(.fileReadTooLarge) }
+            data.append(chunk)
+        }
+        return try importGroups(from: data)
+    }
+
     static func importGroups(from data: Data) throws -> [Group] {
-        try JSONDecoder().decode([Exported].self, from: data).map { Group(title: $0.title, text: $0.text) }
+        guard data.count <= importByteLimit else { throw CocoaError(.fileReadTooLarge) }
+        let groups = try JSONDecoder().decode([Exported].self, from: data)
+        guard groups.count <= 512,
+              groups.allSatisfy({ $0.title.utf8.count <= 1024 && $0.text.utf8.count <= 65_536 }) else {
+            throw CocoaError(.fileReadTooLarge)
+        }
+        return groups.map { Group(title: $0.title, text: $0.text) }
     }
 }

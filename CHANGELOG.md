@@ -2,6 +2,20 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## Unreleased
+
+### Performance
+
+- Index name searches and prepare Unicode requirements once per character or language query.
+- Reuse recent library previews and share the shaped line between drawing and missing-character checks.
+- Use macOS file events to scan affected watched folders, with periodic reconciliation.
+
+### Security
+
+- Read watched font files through the selected directory without following symbolic links. Enforce the font size limit throughout the copy.
+- Bound bitmap dimensions before rasterizing font measurements used by Pairing and the shape filter.
+- Read sample-group JSON off the main thread. Limit each import to 2 MiB and 512 groups, with limits on titles and sample text.
+
 ## 0.2.0 (build 2), 20 December 2026
 
 ### Added

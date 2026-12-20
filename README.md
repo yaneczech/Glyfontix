@@ -41,7 +41,7 @@ Activate while Glyfontix runs, until logout or permanently, a whole family or **
 Search by family, style, PostScript or file name. Filter by **language coverage**, exact characters, **OpenType features**, foundry, tag or one of nine automatic typeface groups. Narrow by **weight, width, x-height and contrast**, measured from the outlines. Show only what is **active, partly active or off** right now. Save any search as a **smart set**, then activate a whole set with one bolt.
 
 ### <img src="Design/readme/icons/folder-kanban.svg" alt="" height="24"> Projects
-Keep the exact styles of a job together: drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. Each project remembers the precise copy you chose and switches on with one bolt, so reopening last year's job takes a second.
+Keep the exact styles of a job together: drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. Each project remembers the precise copy you chose and can be activated with one bolt.
 
 ### <img src="Design/readme/icons/folder-sync.svg" alt="" height="24"> A library that looks after itself
 **Watched folders** import new and changed fonts while Glyfontix runs. **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
@@ -78,7 +78,7 @@ Every foundry gets its own tile and folder, with its own logo if you drop one in
 - **Safe by design.** Batch activation rolls back on failure, destructive actions ask first, and stored sets that cannot be read are kept aside instead of lost.
 - **Czech and English** interface, with automatic samples in 28 languages and sample groups that you can edit, import and export in Settings.
 
-See the full list in [FEATURES.md](FEATURES.md) and what's new in [CHANGELOG.md](CHANGELOG.md).
+See [features](FEATURES.md), the [roadmap](PLAN.md), and the [changelog](CHANGELOG.md).
 
 ## Requirements
 
@@ -95,7 +95,7 @@ git clone https://github.com/yaneczech/Glyfontix.git
 open Glyfontix/Glyfontix.xcodeproj
 ```
 
-Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later with Swift 6.
+Then choose the **Glyfontix** scheme and press ⌘R. You need Xcode 16 or later with Swift 6. Run `Tools/run-checks.sh` from the repository root for the command-line regression checks. See the [release guide](Tools/Release/README.md) for signing and notarization.
 
 ## Support
 

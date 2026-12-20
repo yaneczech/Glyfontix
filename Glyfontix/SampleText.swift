@@ -74,6 +74,10 @@ enum SampleText {
 
     /// A language's sentences, the user's if they changed them: the card sentence first, then the alternatives.
     static func sentences(for language: String) -> [String] {
+        sentences(for: language, overrides: overrides)
+    }
+
+    private static func sentences(for language: String, overrides: [String: String]) -> [String] {
         let text = overrides[language] ?? builtInText(for: language)
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return lines.isEmpty ? builtInText(for: language).split(separator: "\n").map(String.init) : lines
@@ -81,7 +85,10 @@ enum SampleText {
 
     /// One sentence per language (each language's first), then the last resorts.
     static var samples: [Sample] {
-        languages.compactMap { code in sentences(for: code).first.map { Sample(language: code, text: $0) } } + fallbacks
+        let overrides = overrides
+        return languages.compactMap { code in
+            sentences(for: code, overrides: overrides).first.map { Sample(language: code, text: $0) }
+        } + fallbacks
     }
 
     /// Further sentences per language: shorter pangrams, then ordinary copy with figures and punctuation.
@@ -108,18 +115,20 @@ enum SampleText {
     }
 
     /// Languages with a sample sentence, once each, in list order.
-    static var languages: [String] {
+    static let languages: [String] = {
         var seen = Set<String>()
         return builtIn.map(\.language).filter { seen.insert($0).inserted }
-    }
+    }()
 
     static func sample(for language: String) -> Sample? { samples.first { $0.language == language } }
 
     /// Samples in preference order: the macOS preferred languages first.
     static var ordered: [Sample] {
         let preferred = Locale.preferredLanguages.compactMap { Locale(identifier: $0).language.languageCode?.identifier }
-        let first = preferred.flatMap { code in samples.filter { $0.language == code } }
-        return first + samples.filter { sample in !first.contains { $0.text == sample.text } }
+        let available = samples
+        let first = preferred.flatMap { code in available.filter { $0.language == code } }
+        let preferredTexts = Set(first.map(\.text))
+        return first + available.filter { !preferredTexts.contains($0.text) }
     }
 
     /// The sample for the language the interface is shown in (used by the language shortcut button).
@@ -164,16 +173,37 @@ enum SampleText {
             return (sample.text, sample.language)
         }
         let covered = CTFontCopyCharacterSet(font) as CharacterSet
-        var characters = ""
-        var count = 0
-        for value in UInt32(0x21)...UInt32(0x2FFFF) {
-            guard let scalar = Unicode.Scalar(value), covered.contains(scalar),
-                  !scalar.properties.isWhitespace, scalar.properties.generalCategory != .control else { continue }
-            characters.unicodeScalars.append(scalar)
-            count += 1
-            if count == 24 { break }
+        return (coveredCharacters(covered), nil)
+    }
+
+    /// The fallback only displays the first 24 printable scalars, up to Unicode plane 2.
+    /// Enumerate set bits so a sparse font does not require hundreds of thousands of membership calls.
+    static func coveredCharacters(_ coverage: CharacterSet) -> String {
+        coverage.bitmapRepresentation.withUnsafeBytes { bytes in
+            let planeSize = 8_192
+            guard bytes.count >= planeSize else { return "" }
+            var offsets: [Int?] = [0, nil, nil]
+            for index in stride(from: planeSize, to: bytes.count - planeSize, by: planeSize + 1) {
+                let plane = Int(bytes[index])
+                if plane == 1 || plane == 2 { offsets[plane] = index + 1 }
+            }
+            var result = String.UnicodeScalarView()
+            for (plane, offset) in offsets.enumerated() {
+                guard let offset else { continue }
+                for index in 0..<planeSize {
+                    var bits = bytes[offset + index]
+                    while bits != 0 {
+                        let value = plane * 65_536 + index * 8 + bits.trailingZeroBitCount
+                        bits &= bits &- 1
+                        guard value >= 0x21, let scalar = Unicode.Scalar(value),
+                              !scalar.properties.isWhitespace, scalar.properties.generalCategory != .control else { continue }
+                        result.append(scalar)
+                        if result.count == 24 { return String(result) }
+                    }
+                }
+            }
+            return String(result)
         }
-        return (characters, nil)
     }
 }
 

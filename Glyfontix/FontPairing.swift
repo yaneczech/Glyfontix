@@ -130,7 +130,9 @@ struct PairProfile: Sendable, Codable {
         var positions: [CGPoint] = []
         var x: CGFloat = 0
         for size in sizes { positions.append(CGPoint(x: x, y: 0)); x += size.width }
-        let width = Int((x * scale).rounded(.up)) + 2, height = 40
+        let pixelsWide = (x * scale).rounded(.up)
+        guard pixelsWide.isFinite, (0...4094).contains(pixelsWide) else { return 0.3 }
+        let width = Int(pixelsWide) + 2, height = 40
         guard width > 2, let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
                                                   space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return 0.3 }
         context.setFillColor(gray: 0, alpha: 1)

@@ -2,6 +2,7 @@ import CoreText
 import CryptoKit
 import AppKit
 import Foundation
+import Darwin
 
 struct FontFace: Codable, Hashable, Sendable {
     let family: String
@@ -70,6 +71,7 @@ actor FontLibrary {
     private let tagFile: URL
     private let categoryFile: URL
     private let watchIndexFile: URL
+    private var watchIndex: [UUID: [String: WatchEntry]]?
     private let files = FileManager.default
     private let resourceKeys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .isPackageKey]
 
@@ -154,11 +156,13 @@ actor FontLibrary {
         try files.createDirectory(at: objects, withIntermediateDirectories: true)
         let directories = try files.contentsOfDirectory(at: objects, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
         var records: [FontRecord] = []
+        records.reserveCapacity(directories.count)
+        let decoder = JSONDecoder()
         var unreadableItems = 0
         for directory in directories {
             let id = directory.lastPathComponent
             guard id.utf8.count == 64, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { continue }
-            if let record = readRecord(at: directory) {
+            if let record = readRecord(at: directory, decoder: decoder) {
                 records.append(record)
             } else {
                 unreadableItems += 1
@@ -223,23 +227,35 @@ actor FontLibrary {
 
     /// The persisted scan index avoids hashing unchanged files and keeps an intentionally trashed
     /// library copy from being imported again on the very next scan.
-    func scanWatchedFolders(_ folders: [WatchedFontFolder]) throws -> WatchResult {
+    func scanWatchedFolders(_ folders: [WatchedFontFolder], only dirty: Set<UUID>? = nil) throws -> WatchResult {
         try files.createDirectory(at: objects, withIntermediateDirectories: true)
         let previous: [UUID: [String: WatchEntry]]
-        do { previous = try JSONDecoder().decode([UUID: [String: WatchEntry]].self, from: Data(contentsOf: watchIndexFile)) }
-        catch let error as CocoaError where error.code == .fileReadNoSuchFile { previous = [:] }
+        if let watchIndex {
+            previous = watchIndex
+        } else {
+            do { previous = try JSONDecoder().decode([UUID: [String: WatchEntry]].self, from: Data(contentsOf: watchIndexFile)) }
+            catch let error as CocoaError where error.code == .fileReadNoSuchFile { previous = [:] }
+        }
         var result = WatchResult()
-        var updated: [UUID: [String: WatchEntry]] = [:]
+        let folderIDs = Set(folders.map(\.id))
+        var updated = previous.filter { folderIDs.contains($0.key) }
         let stampKeys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .attributeModificationDateKey]
         var workspace: URL?
-        var indexChanged = Set(previous.keys) != Set(folders.map(\.id))
+        var indexChanged = previous.count != updated.count
         defer { if let workspace { try? files.removeItem(at: workspace) } }
 
-        for folder in folders {
+        for folder in folders where dirty?.contains(folder.id) ?? true {
             try Task.checkCancellation()
             var report = ImportReport()
             var current = previous[folder.id] ?? [:]
-            let urls = discover(in: [folder.url], report: &report)
+            let root: FileHandle
+            do { root = try openWatchedRoot(folder.url) }
+            catch {
+                result.issues[folder.id] = [ImportIssue(name: folder.url.lastPathComponent, reason: error.localizedDescription)]
+                continue
+            }
+            defer { try? root.close() }
+            let urls = discover(in: [folder.url], prefetching: stampKeys, report: &report)
             // Preserve the last successful scan across offline drives and temporarily unreadable paths.
             if report.issues.isEmpty {
                 let paths = Set(urls.map(\.path))
@@ -267,7 +283,7 @@ actor FontLibrary {
                     }
                     guard let workspace else { throw CocoaError(.fileWriteUnknown) }
                     do {
-                        let stored = try store(url, workspace: workspace)
+                        let stored = try store(url, workspace: workspace, watchedRoot: (folder.url, root))
                         result.libraryChanged = result.libraryChanged || stored.changed
                         current[path] = WatchEntry(stamp: stamp, issue: nil)
                         indexChanged = true
@@ -287,10 +303,13 @@ actor FontLibrary {
             if !report.issues.isEmpty { result.issues[folder.id] = report.issues }
         }
         if indexChanged { try JSONEncoder().encode(updated).write(to: watchIndexFile, options: .atomic) }
+        watchIndex = updated
         return result
     }
 
-    private func discover(in sources: [URL], report: inout ImportReport) -> [URL] {
+    private func discover(in sources: [URL], prefetching extraKeys: Set<URLResourceKey> = [],
+                          report: inout ImportReport) -> [URL] {
+        let enumerationKeys = Array(resourceKeys.union(extraKeys))
         var candidates: [URL] = []
         var visited = Set<URL>()
         for source in sources where !Task.isCancelled {
@@ -299,7 +318,7 @@ actor FontLibrary {
                 let values = try url.resourceValues(forKeys: resourceKeys)
                 if values.isDirectory == true, values.isPackage != true, values.isSymbolicLink != true {
                     var directoryIssues: [ImportIssue] = []
-                    let children = files.enumerator(at: url, includingPropertiesForKeys: Array(resourceKeys), options: [.skipsHiddenFiles, .skipsPackageDescendants]) { path, error in
+                    let children = files.enumerator(at: url, includingPropertiesForKeys: enumerationKeys, options: [.skipsHiddenFiles, .skipsPackageDescendants]) { path, error in
                         directoryIssues.append(ImportIssue(name: path.lastPathComponent, reason: error.localizedDescription))
                         return true
                     }
@@ -328,16 +347,74 @@ actor FontLibrary {
         return candidates
     }
 
-    private func store(_ source: URL, workspace: URL) throws -> (id: String, new: Bool, changed: Bool) {
+    private func physicalComponents(_ url: URL) -> [String] {
+        var components = Array(url.standardizedFileURL.pathComponents.dropFirst())
+        // These macOS aliases have fixed physical locations.
+        if let first = components.first, ["tmp", "var", "etc"].contains(first) {
+            components.insert("private", at: 0)
+        }
+        return components
+    }
+
+    private func openWatchedRoot(_ url: URL) throws -> FileHandle {
+        let components = physicalComponents(url)
+        let fd = open("/", O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard fd >= 0 else { throw POSIXError(.EIO) }
+        let systemRoot = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        return try openRelative(components, under: systemRoot, directory: true)
+    }
+
+    private func openRelative(_ components: [String], under root: FileHandle, directory: Bool) throws -> FileHandle {
+        var current = root
+        for (index, name) in components.enumerated() {
+            guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { throw ImportError.unsupported }
+            let requiresDirectory = directory || index < components.count - 1
+            let flags = O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | (requiresDirectory ? O_DIRECTORY : 0)
+            let fd = openat(current.fileDescriptor, name, flags)
+            guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            current = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        }
+        return current
+    }
+
+    private func copyFont(_ source: URL, to destination: URL, watchedRoot: (URL, FileHandle)?) throws {
+        let input: FileHandle
+        if let (url, root) = watchedRoot {
+            let prefix = physicalComponents(url)
+            let path = physicalComponents(source)
+            guard path.starts(with: prefix), path.count > prefix.count else { throw ImportError.unsupported }
+            input = try openRelative(Array(path.dropFirst(prefix.count)), under: root, directory: false)
+        } else {
+            let fd = open(source.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+            guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            input = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        }
+        defer { try? input.close() }
+        var info = stat()
+        guard fstat(input.fileDescriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw ImportError.unsupported }
+        let limit = 256 * 1024 * 1024
+        guard info.st_size <= limit else { throw ImportError.tooLarge }
+        guard files.createFile(atPath: destination.path, contents: nil) else { throw CocoaError(.fileWriteUnknown) }
+        let output = try FileHandle(forWritingTo: destination)
+        defer { try? output.close() }
+        var remaining = limit
+        while let chunk = try input.read(upToCount: min(256 * 1024, remaining + 1)), !chunk.isEmpty {
+            try Task.checkCancellation()
+            guard chunk.count <= remaining else { throw ImportError.tooLarge }
+            try output.write(contentsOf: chunk)
+            remaining -= chunk.count
+        }
+        try output.close()
+    }
+
+    private func store(_ source: URL, workspace: URL, watchedRoot: (URL, FileHandle)? = nil) throws -> (id: String, new: Bool, changed: Bool) {
         guard let format = FontFormat(rawValue: source.pathExtension.lowercased()) else { throw ImportError.unsupported }
         let staging = workspace.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try files.createDirectory(at: staging, withIntermediateDirectories: false)
         defer { try? files.removeItem(at: staging) }
 
-        // No real font is this big; the check keeps a disguised file from filling the disk or stalling the import.
-        if let size = try source.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 256 * 1024 * 1024 { throw ImportError.tooLarge }
         let font = staging.appending(path: "font.\(format.rawValue)")
-        try files.copyItem(at: source, to: font)
+        try copyFont(source, to: font, watchedRoot: watchedRoot)
         let id = try fingerprint(of: font)
         let destination = objects.appending(path: id, directoryHint: .isDirectory)
         let sourcePath = FontActivation.normalized(source).path
@@ -350,14 +427,16 @@ actor FontLibrary {
             return (id, false, true)
         }
 
-        let faces = try fontFaces(at: font, format: format)
+        let (faces, descriptor) = try fontFaces(at: font, format: format)
         let record = FontRecord(id: id, originalName: source.lastPathComponent, format: format, faces: faces, sourcePath: sourcePath)
-        if let face = faces.first,
-           let sourceFont = FontSearch.font(for: FontSearchEntry(id: id, file: font, face: face), size: 24),
-           let data = try? JSONEncoder().encode(FontCoverage(font: sourceFont)) {
+        let encoder = JSONEncoder()
+        let sourceFont = CTFontCreateWithFontDescriptor(descriptor, 24, nil)
+        if let url = CTFontCopyAttribute(sourceFont, kCTFontURLAttribute) as? URL,
+           FontActivation.normalized(url) == FontActivation.normalized(font),
+           let data = try? encoder.encode(FontCoverage(font: sourceFont)) {
             try? data.write(to: staging.appending(path: "coverage-v1.json"), options: .atomic)
         }
-        try JSONEncoder().encode(record).write(to: staging.appending(path: "record.json"), options: .atomic)
+        try encoder.encode(record).write(to: staging.appending(path: "record.json"), options: .atomic)
         try Task.checkCancellation()
         do {
             try files.moveItem(at: staging, to: destination)
@@ -368,9 +447,9 @@ actor FontLibrary {
         return (id, true, true)
     }
 
-    private func readRecord(at directory: URL) -> FontRecord? {
+    private func readRecord(at directory: URL, decoder: JSONDecoder = JSONDecoder()) -> FontRecord? {
         guard let data = try? Data(contentsOf: directory.appending(path: "record.json")),
-              let record = try? JSONDecoder().decode(FontRecord.self, from: data),
+              let record = try? decoder.decode(FontRecord.self, from: data),
               record.id == directory.lastPathComponent, !record.faces.isEmpty,
               files.isReadableFile(atPath: directory.appending(path: record.storedName).path) else { return nil }
         return record
@@ -387,7 +466,7 @@ actor FontLibrary {
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    private func fontFaces(at url: URL, format: FontFormat) throws -> [FontFace] {
+    private func fontFaces(at url: URL, format: FontFormat) throws -> ([FontFace], CTFontDescriptor) {
         let file = try FileHandle(forReadingFrom: url)
         defer { try? file.close() }
         let header = try file.read(upToCount: 4)
@@ -398,15 +477,15 @@ actor FontLibrary {
             throw ImportError.invalidFont
         }
         var seen = Set<FontFace>()
-        let faces = descriptors.compactMap { descriptor -> FontFace? in
+        let faces = descriptors.compactMap { descriptor -> (FontFace, CTFontDescriptor)? in
             guard let family = CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute) as? String,
                   let style = CTFontDescriptorCopyAttribute(descriptor, kCTFontStyleNameAttribute) as? String,
                   let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String else { return nil }
             let face = FontFace(family: family, style: style, postScriptName: name)
-            return seen.insert(face).inserted ? face : nil
+            return seen.insert(face).inserted ? (face, descriptor) : nil
         }
-        guard !faces.isEmpty else { throw ImportError.invalidFont }
-        return faces
+        guard let descriptor = faces.first?.1 else { throw ImportError.invalidFont }
+        return (faces.map(\.0), descriptor)
     }
 }
 

@@ -229,7 +229,7 @@ struct DiscoverView: View {
     private var consent: some View {
         VStack(spacing: 14) {
             LibraryIcon(name: "compass", size: 30).foregroundStyle(LibraryTheme.accent(scheme))
-            Text(String(localized: "Objevte svobodná písma z Google Fonts", comment: "Discover consent card title"))
+            Text(String(localized: "Objevte písma zdarma z Google Fonts", comment: "Discover consent card title"))
                 .font(LibraryTheme.heading(size: 24))
                 .multilineTextAlignment(.center)
             Text(String(localized: "Přes 1 900 rodin pod licencemi OFL a Apache, s náhledem ve vašem textu. Přidané písmo se stáhne do knihovny Glyfontixu.", comment: "Discover consent card: what Discover offers"))

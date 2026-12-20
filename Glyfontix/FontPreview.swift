@@ -1,6 +1,32 @@
 import CoreText
 import SwiftUI
 
+/// Managed paths are content-addressed. Keep recently used previews across lazy view recycling.
+private final class CachedFontPreview: @unchecked Sendable {
+    private final class Cache: @unchecked Sendable {
+        let values = NSCache<NSString, CachedFontPreview>()
+        init() { values.countLimit = 192 }
+    }
+
+    private static let cache = Cache()
+    let font: CTFont
+    let sample: (text: String, language: String?)
+
+    private init(font: CTFont) {
+        self.font = font
+        sample = SampleText.best(for: font)
+    }
+
+    static func load(_ entry: FontSearchEntry, samples: String) -> CachedFontPreview? {
+        let key = "\(entry.id.utf8.count):\(entry.id)\(samples)" as NSString
+        if entry.file != nil, let cached = cache.values.object(forKey: key) { return cached }
+        guard let font = FontSearch.font(for: entry, size: 72) else { return nil }
+        let preview = CachedFontPreview(font: font)
+        if entry.file != nil { cache.values.setObject(preview, forKey: key) }
+        return preview
+    }
+}
+
 struct FontPreview: View {
     @AppStorage(SampleText.overridesKey) private var languageSamples = ""
     let entry: LibraryFamily.Entry
@@ -58,14 +84,14 @@ struct FontPreview: View {
         // Edited language sentences (Settings → Samples) pick the card's sample anew.
         .task(id: "\(entry.id)|\(languageSamples)") {
             let item = entry.searchEntry
-            // With no custom text, each font gets a sample in a language it fully covers.
+            let samples = languageSamples
             let result = await Task.detached(priority: .userInitiated) {
-                FontSearch.font(for: item, size: 72).map { (PreviewFont(value: $0), SampleText.best(for: $0)) }
+                CachedFontPreview.load(item, samples: samples)
             }.value
             guard !Task.isCancelled else { return }
-            font = result?.0.value
-            fallbackSample = result?.1.text ?? ""
-            fallbackLanguage = result?.1.language
+            font = result?.font
+            fallbackSample = result?.sample.text ?? ""
+            fallbackLanguage = result?.sample.language
             loadedEntry = entry.id
         }
     }
@@ -101,10 +127,11 @@ struct FontLine: View {
 
     var body: some View {
         let ink = color ?? LibraryTheme.inkColor(colorScheme)
-        let missing = FontSearch.missingCharacters(in: text, using: font)
+        let line = Self.makeLine(text, language: language, font: font, ink: ink.cgColor)
+        let missing = FontSearch.missingCharacters(in: text, using: font, line: line)
         Canvas { context, size in
             context.withCGContext { graphics in
-                Self.draw(text, language: language, font: font, ink: ink.cgColor, alignment: alignment, in: graphics, size: size)
+                Self.draw(line, text: text, language: language, font: font, ink: ink.cgColor, alignment: alignment, in: graphics, size: size)
             }
         }
         .frame(height: height)
@@ -122,14 +149,17 @@ struct FontLine: View {
         }
     }
 
-    private static func draw(_ text: String, language: String?, font: CTFont, ink: CGColor, alignment: TypeSettings.Alignment,
-                             in graphics: CGContext, size: CGSize) {
+    private static func makeLine(_ text: String, language: String?, font: CTFont, ink: CGColor) -> CTLine {
         var attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): ink
         ]
         if let language { attributes[NSAttributedString.Key(kCTLanguageAttributeName as String)] = language }
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        return CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+    }
+
+    private static func draw(_ line: CTLine, text: String, language: String?, font: CTFont, ink: CGColor,
+                             alignment: TypeSettings.Alignment, in graphics: CGContext, size: CGSize) {
         var ascent: CGFloat = 0
         var descent: CGFloat = 0
         let width = CTLineGetTypographicBounds(line, &ascent, &descent, nil)

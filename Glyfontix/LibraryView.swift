@@ -539,7 +539,7 @@ struct LibraryView: View {
     }
 
     private var projectList: some View {
-        let picked = projectSelection(in: filteredFamilies ?? [])
+        let picked = selection.isEmpty || showsSystem ? [] : projectSelection(in: filteredFamilies ?? [])
         return VStack(spacing: 1) {
             HStack {
                 SectionLabel(String(localized: "Projekty", comment: "Sidebar section with the user's project folders (saved selections of styles for a job)"))
@@ -591,7 +591,7 @@ struct LibraryView: View {
         let families = model.projectFamilies(project)
         let state = model.activation(of: families, exact: true)
         let key = "project:\(project.id)"
-        return CategoryRow(title: project.name, count: project.entries.count, selected: projectID == project.id, leadingInset: 22) {
+        return CategoryRow(title: project.name, count: project.entries.count, selected: projectID == project.id, leadingInset: 22, countedStyles: true) {
             openProject(project)
         }
         .overlay(alignment: .leading) {
@@ -2079,6 +2079,7 @@ private struct CategoryRow: View {
     var secondary = false
     /// Room before the title for a control laid over the row, such as a smart set's bolt.
     var leadingInset: CGFloat = 0
+    var countedStyles = false
     let action: () -> Void
     @State private var hovering = false
     @Environment(\.colorScheme) private var scheme
@@ -2120,7 +2121,7 @@ private struct CategoryRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .accessibilityLabel(Text(verbatim: count.map { "\(title), \(Plural.families($0))" } ?? title))
+        .accessibilityLabel(Text(verbatim: count.map { "\(title), \(countedStyles ? Plural.styles($0) : Plural.families($0))" } ?? title))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

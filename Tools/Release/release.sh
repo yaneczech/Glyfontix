@@ -47,14 +47,18 @@ name="Glyfontix-${version}${label:+-$label}"
 
 echo "→ Building $name with $identity"
 rm -rf "$build"
-xcodebuild -project Glyfontix.xcodeproj -scheme Glyfontix -configuration Release -derivedDataPath "$build" \
+xcodebuild -project Glyfontix.xcodeproj -scheme Glyfontix -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$build" \
+    ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" ENABLE_HARDENED_RUNTIME=YES \
     OTHER_CODE_SIGN_FLAGS="--timestamp" build | tail -3
 app="$build/Build/Products/Release/Glyfontix.app"
 [ -d "$app" ] || fail "build produced no app"
 
 echo "→ Verifying signature"
-codesign --verify --deep --strict --verbose=2 "$app"
+architectures=$(lipo -archs "$app/Contents/MacOS/Glyfontix")
+[[ " $architectures " == *" arm64 "* && " $architectures " == *" x86_64 "* ]] \
+    || fail "expected arm64 and x86_64, got $architectures"
+codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
 codesign -dv "$app" 2>&1 | grep -q "flags=.*runtime" || fail "hardened runtime is not set"
 
 mkdir -p "$dist"

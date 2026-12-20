@@ -2,8 +2,8 @@ import AppKit
 import CoreText
 import SwiftUI
 
-struct FontConflict: Identifiable {
-    struct Copy: Identifiable {
+struct FontConflict: Identifiable, Sendable {
+    struct Copy: Identifiable, Sendable {
         let postScriptName: String
         let record: FontRecord?
         let file: URL?
@@ -54,9 +54,13 @@ struct FontConflictSheet: View {
     /// on another Space and leave the app looking frozen.
     @State private var trashing: FontRecord?
 
-    private var conflicts: [FontConflict] { model.fontConflicts(registered: externalCopies) }
+    @State private var versions: [String: String] = [:]
 
     var body: some View {
+        let conflicts = model.fontConflicts(registered: externalCopies)
+        let search = query.searchKey
+        let visible = search.isEmpty ? conflicts : conflicts.filter { $0.id.searchKey.contains(search) }
+        let current = visible.first { $0.id == selected }
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(String(localized: "Duplicity a konflikty", comment: "Title of the sheet listing styles with several copies (duplicates and version conflicts)")).font(LibraryTheme.heading(size: 23))
@@ -87,7 +91,7 @@ struct FontConflictSheet: View {
                         TextField(String(localized: "Hledat PostScript název", comment: "Search field placeholder in the conflicts sheet; filters by PostScript name"), text: $query)
                             .textFieldStyle(.roundedBorder).padding(.horizontal, 6)
                         List(selection: $selected) {
-                            ForEach(conflicts.filter { query.isEmpty || $0.id.searchKey.contains(query.searchKey) }) { conflict in
+                            ForEach(visible) { conflict in
                                 Text(conflict.id).lineLimit(1).truncationMode(.middle).tag(conflict.id)
                             }
                         }
@@ -95,7 +99,7 @@ struct FontConflictSheet: View {
                     .frame(width: 230)
                     Divider()
                     ScrollView {
-                        if let conflict = conflicts.first(where: { $0.id == selected }) {
+                        if let conflict = current {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(conflict.id).font(LibraryTheme.heading(size: 18)).textSelection(.enabled)
                                 Text(String(localized: "Glyfontix používá upřednostněnou kopii při hromadné a automatické aktivaci. Aktivací konkrétní kopie nahradíte případný aktivní protějšek z knihovny.", comment: "Explanation above the copies of one style in the conflicts sheet"))
@@ -127,25 +131,28 @@ struct FontConflictSheet: View {
         .onReceive(DistributedNotificationCenter.default().publisher(for: Notification.Name(kCTFontManagerRegisteredFontsChangedNotification as String))) { _ in
             revision &+= 1
         }
-        .onChange(of: conflicts.map(\.id), initial: true) {
-            if !conflicts.contains(where: { $0.id == selected }) { selected = conflicts.first?.id }
+        .onChange(of: visible.map(\.id), initial: true) {
+            if !visible.contains(where: { $0.id == selected }) { selected = visible.first?.id }
         }
-        .confirmationDialog(trashing.map { String(localized: "Přesunout \($0.originalName) do koše?", comment: "Confirmation title before trashing a font copy. %@ is the file name") } ?? "",
-                            isPresented: Binding(get: { trashing != nil }, set: { if !$0 { trashing = nil } }),
-                            presenting: trashing) { record in
-            Button(String(localized: "Přesunout do koše", comment: "Button and confirmation action moving a font copy from the library to the Trash"), role: .destructive) {
-                trashing = nil
-                perform { try await model.trashCopy(record) }
-            }
-            Button(String(localized: "Zrušit", comment: "Cancel button of a confirmation"), role: .cancel) { trashing = nil }
-        } message: { record in
-            Text(String(localized: "Z knihovny se odebere celý soubor včetně těchto řezů: \(record.faces.map(\.postScriptName).joined(separator: ", ")).", comment: "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file"))
+        .task(id: VersionRequest(group: current?.id, copies: current?.copies.map(\.id) ?? [], revision: revision)) {
+            versions = [:]
+            guard let current else { return }
+            let values = await Task.detached(priority: .userInitiated) {
+                current.copies.reduce(into: [String: String]()) { $0[$1.id] = $1.version() }
+            }.value
+            if !Task.isCancelled { versions = values }
         }
         .alert(String(localized: "Změnu kopie se nepodařilo provést", comment: "Alert title when activating, deactivating or trashing a font copy failed"), isPresented: Binding(
             get: { error != nil }, set: { if !$0 { error = nil } }
         )) {
             Button(String(localized: "OK", comment: "Button that dismisses an alert")) { error = nil }
         } message: { Text(error ?? "") }
+    }
+
+    private struct VersionRequest: Hashable {
+        let group: String?
+        let copies: [String]
+        let revision: Int
     }
 
     private struct ScanRequest: Hashable {
@@ -166,7 +173,7 @@ struct FontConflictSheet: View {
                     .font(.caption).foregroundStyle(copy.isResolved ? Color.primary : Color.secondary)
             }
             LabeledContent(String(localized: "Zdroj", comment: "Label in a font copy card: where the copy comes from"), value: copy.origin)
-            if let version = copy.version() {
+            if let version = versions[copy.id] {
                 LabeledContent(String(localized: "Verze", comment: "Label in a font copy card: the font's version string"), value: version)
             }
             if let record = copy.record {

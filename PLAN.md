@@ -1,6 +1,6 @@
 # Glyfontix: feature and layout plan
 
-December 2026, revised 19 Dec 2026 after the visual and graphic audit ([DESIGN-AUDIT.md](DESIGN-AUDIT.md)). Based on [AUDIT.md](AUDIT.md), [COMPETITION.md](COMPETITION.md) and the owner's requirements. The full feature list is in [FEATURES.md](FEATURES.md).
+Project roadmap. See [FEATURES.md](FEATURES.md) for the current app and the [December audit](AUDIT-2026-12.md) for historical findings.
 
 **Main rule:** the window shows fonts, settings show options. Every feature has one place and does not add another row to the header.
 
@@ -33,7 +33,7 @@ December 2026, revised 19 Dec 2026 after the visual and graphic audit ([DESIGN-A
 Compare stays a shelf below the workspace, because fonts are dragged onto it straight from the list. The Palette and contrast panel has 20 colour presets in five groups (popover), a colour swap and AA/AAA ratings.
 
 ### Font card (done)
-Font detail is an expansion of the card, not a separate window. The button next to the style count, or the space bar, expands the card. Inside are three tabs:
+In Rows, the detail expands below the family. In Cards, it opens in a side panel. Both show three tabs:
 - **Styles:** all styles one under another, sorted by width, then weight, with the italic after the upright. A click sets the style on the card. Named instances of variable fonts are not shown separately yet.
 - **Glyphs:** a grid of characters by group. A click opens the character detail with metrics (horizontal in coral, vertical in blue), name, Unicode, glyph, HTML and UTF-8. Copying is in the detail and in the context menu; dragging inserts the character into another app.
 - **Info:** foundry, designer, licence, version, glyph counts, features, axes, and the file with reveal in Finder.
@@ -47,19 +47,20 @@ Font detail is an expansion of the card, not a separate window. The button next 
 - **Groups:** nine automatic groups that learn from corrections. A family can be dragged into a group.
 - **Smart sets:** saved searches (source, name, tag, group, foundry, characters, OpenType, language), rename, delete, save changes back.
 - **Tags:** assigned by dragging onto a label.
+- **Projects:** named folders of specific styles and copies, with drag and drop and group activation.
 
 ### Discover (done, phases 1–3)
 The public Google Fonts catalogue (fonts.google.com/metadata/fonts, no API key). It is switched on with consent and nothing is downloaded in advance. The catalogue is stored in Application Support and refreshed on opening if it is older than a day. Previews are small subsets through the CSS API `text=` in the Caches cache. The bolt before a name adds and activates; Add only downloads into the library. Filters: group, latin-ext, variable; sorting: popularity, trending, newest, name.
 
-Still to do: an expanded card with styles, notices about new versions, Fontshare. The consent text must say that the characters of the preview text (up to 200 different ones) are also sent to Google.
+Still to do: an expanded catalogue card with styles, notices about new versions and Fontshare. Discover discloses that it sends the distinct characters of its preview text to Google.
 
 ### Settings (⌘,) (done)
 - **General:** appearance, app language (system / Czech / English), default preview text and size, Discover.
 - **Activation:** scope (while Glyfontix runs / until logout / permanent), restoring active fonts at launch, automatic activation with recent events, menu bar icon.
-- **Library:** location with reveal in Finder, damaged items to the Trash, a duplicates overview (first 8 groups).
+- **Library:** location with reveal in Finder, damaged items to the Trash, watched folders and the Duplicates and Conflicts window.
 - **About:** version, GPL licence, notes on Lucide, Hyperglot and CLDR.
 
-Still to do: changing the library location, watched folders, resolving duplicates (today only an overview).
+Still to do: changing the library location.
 
 ## Font pairing (Pairing Studio)
 
@@ -120,19 +121,18 @@ Revised 19 Dec 2026. The original points 1–6 are done (icon and logo, family e
    - Files from Finder wait in a queue while the app is starting or importing.
    - The bolt has a 28 pt hit area, VoiceOver reads it by action (Activate, Deactivate, Add and activate, In progress…) and the tooltip states the chosen scope.
 2. **The whole life of a font in the library.**
-   - Removing a font from the library (with deactivation and removal from Compare).
+   - General font removal, including deactivation and cleanup in Compare. Inactive duplicates can already be moved to the Trash.
    - Import into an occupied but unreadable place; a clear "nothing to import" message.
-   - A duplicates overview with file identity and a way to choose what to keep.
 3. **Consistent browsing.**
-   - Type scale, radii and spacing as tokens in `LibraryTheme` (DESIGN-AUDIT B).
+   - Type scale, radii and spacing as tokens in `LibraryTheme`.
    - The list stays during an advanced search, visible focus, focus returns from the inspector.
    - An overflow mark on samples, one name "Detail", the right tab selected for a single-style family.
    - Accent text with a 4.5 : 1 contrast on a light surface and in the sidebar too.
 4. **Discover and Compare.**
    - A preview tied to the text, a visible refresh error, "In library" vs. "In macOS", a more precise consent text.
    - Compare: the same duplicate rules for the button and for dragging, axes tied to the card even after reordering.
-5. **Verification before release.** Czech and English, light and dark mode, the smallest window, Discover offline, restart and logout, the Finder service, the menu bar, VoiceOver. Then update COMPETITION.md.
+5. **Verification before release.** Czech and English, light and dark mode, the smallest window, Discover offline, restart and logout, the Finder service, the menu bar, VoiceOver.
 
 **Done out of order:** Similar fonts (a button on the card and the S key, the 40 nearest families by shape). A shape filter (weight, width, x-height, contrast; in smart sets too). A compact card row in a narrow window.
 
-**After 1.0:** watched folders and indexing in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, document checking, sync and teams. The standalone `FamilySpecimen` specimen has no entry point in the app: either remove it or give it a concrete job.
+**After 1.0:** indexing watched fonts in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, sync and teams. Document checking is deferred.
