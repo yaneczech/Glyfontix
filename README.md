@@ -44,7 +44,7 @@ Search by family, style, PostScript or file name. Filter by **language coverage*
 Keep the exact styles of a job together: drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. Each project remembers the precise copy you chose and can be activated with one bolt.
 
 ### <img src="Design/readme/icons/folder-sync.svg" alt="" height="24"> A library that looks after itself
-**Watched folders** import new and changed fonts while Glyfontix runs. **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
+**Watched folders** import and activate new fonts while Glyfontix runs. Drawing your own typeface? Export into one and the new version replaces the old (apps that cache fonts may need a restart). **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
 
 ### <img src="Design/readme/icons/compass.svg" alt="" height="24"> Similar fonts, explained
 Love a face but need an alternative? **Similar** lists up to 40 of the closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
