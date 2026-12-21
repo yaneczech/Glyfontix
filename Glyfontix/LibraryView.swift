@@ -163,10 +163,29 @@ struct LibraryView: View {
     /// Where a ⇧↑ / ⇧↓ run began; a plain move or click starts afresh.
     @State private var extendOrigin: String?
 
+    /// Changes whenever the source of the list does; a project draws from both.
+    private var listRevision: Int {
+        if showsSystem { return model.systemRevision }
+        if activeProject != nil { return model.libraryRevision &+ model.systemRevision }
+        return model.libraryRevision
+    }
+
+    /// What a glyph search looks through: the source on show, plus a project's macOS fonts.
+    private func searchEntries(_ current: SearchRequest) -> [FontSearchEntry] {
+        var families: [LibraryFamily] = model.families(matching: current.name, tag: current.tag, system: current.system)
+        if let project = activeProject { families += model.projectFamilies(project) }
+        var seen: Set<String> = []
+        var entries: [FontSearchEntry] = []
+        for family in families {
+            for entry in family.entries where seen.insert(entry.id).inserted { entries.append(entry.searchEntry) }
+        }
+        return entries
+    }
+
     private var request: SearchRequest {
         SearchRequest(name: nameQuery, tag: showsSystem ? nil : tag,
                       glyphs: GlyphQuery(characters: characterQuery, feature: featureTag, anyFeature: featureAny, sample: featureSample, language: language),
-                      revision: showsSystem ? model.systemRevision : model.libraryRevision, system: showsSystem)
+                      revision: listRevision, system: showsSystem)
     }
 
     /// The search on show, as a smart set would keep it.
@@ -358,7 +377,7 @@ struct LibraryView: View {
             guard let query = current.glyphs, !query.isEmpty else { return }
             do { try await Task.sleep(for: .milliseconds(130)) }
             catch { return }
-            let entries = model.families(matching: current.name, tag: current.tag, system: current.system).flatMap { $0.entries.map(\.searchEntry) }
+            let entries: [FontSearchEntry] = searchEntries(current)
             let ids = await model.fontSearch.matches(query, in: entries)
             if !Task.isCancelled { advancedResult = (current, ids) }
         }
@@ -614,15 +633,19 @@ struct LibraryView: View {
         let names = entry.map { selection.contains($0.face.family) ? selection : [$0.face.family] } ?? selection
         var entries = Set(families.filter { names.contains($0.name) }.compactMap { family -> String? in
             let chosen = entry?.face.family == family.name ? entry : currentEntry(of: family)
-            guard let chosen, chosen.file != nil else { return nil }
+            guard let chosen else { return nil }
             return chosen.id
         })
-        if let entry, entry.file != nil { entries.insert(entry.id) }
+        if let entry { entries.insert(entry.id) }
         return entries
     }
 
+    private func projectIDs(_ ids: some Sequence<String>) -> Set<String> {
+        Set(ids.compactMap(model.projectEntryID))
+    }
+
     private var projectList: some View {
-        let picked = selection.isEmpty || showsSystem ? [] : projectSelection(in: filteredFamilies ?? [])
+        let picked = selection.isEmpty ? [] : projectIDs(projectSelection(in: filteredFamilies ?? []))
         return VStack(spacing: 1) {
             HStack {
                 SectionLabel(String(localized: "Projekty", comment: "Sidebar section with the user's project folders (saved selections of styles for a job)"))
@@ -636,10 +659,9 @@ struct LibraryView: View {
                     }
                     .disabled(picked.isEmpty)
                     Button(String(localized: "Uložit řezy z Porovnání…", comment: "Menu item saving the styles on the comparison shelf as a project folder")) {
-                        let libraryEntries = board.candidates.filter { $0.entry.file != nil }.map { $0.entry.id }
-                        projectNaming = ProjectFontFolder(name: "", entries: Set(libraryEntries))
+                        projectNaming = ProjectFontFolder(name: "", entries: projectIDs(board.candidates.map(\.entry.id)))
                     }
-                    .disabled(!board.candidates.contains { $0.entry.file != nil })
+                    .disabled(board.candidates.isEmpty)
                 } label: {
                     Image(systemName: "plus").font(.system(size: 12, weight: .semibold))
                 }
@@ -650,7 +672,7 @@ struct LibraryView: View {
             .contentShape(Rectangle())
             // Styles dropped on the heading start a new project, so the first one needs no menu.
             .modifier(DropTarget(shape: RoundedRectangle(cornerRadius: 9, style: .continuous)) { items in
-                let ids = Set(items.flatMap(\.entryIDs).filter { model.lookup(entryID: $0)?.entry.file != nil })
+                let ids = projectIDs(items.flatMap(\.entryIDs))
                 guard !ids.isEmpty else { return false }
                 projectNaming = ProjectFontFolder(name: "", entries: ids)
                 return true
@@ -689,7 +711,7 @@ struct LibraryView: View {
             }
         }
         .modifier(DropTarget(shape: RoundedRectangle(cornerRadius: 9, style: .continuous)) { items in
-            let ids = Set(items.flatMap(\.entryIDs).filter { model.lookup(entryID: $0)?.entry.file != nil })
+            let ids = projectIDs(items.flatMap(\.entryIDs))
             guard !ids.isEmpty else { return false }
             projects.add(ids, to: project.id)
             return true
@@ -902,9 +924,14 @@ struct LibraryView: View {
         guard let glyphs = current.glyphs else { return nil }
         if !glyphs.isEmpty, advancedResult?.request != current { return nil }
         let matched = glyphs.isEmpty ? nil : advancedResult?.ids
-        let matches = model.families(matching: current.name, tag: current.tag, categories: categories, foundry: workspace == .foundries ? foundry : nil,
-                                     glyphMatches: matched, shape: shape, activation: activationFilter, system: current.system)
-        return activeProject.map { restrict(matches, to: $0) } ?? matches
+        func matches(system: Bool) -> [LibraryFamily] {
+            model.families(matching: current.name, tag: current.tag, categories: categories, foundry: workspace == .foundries ? foundry : nil,
+                           glyphMatches: matched, shape: shape, activation: activationFilter, system: system)
+        }
+        guard let project = activeProject else { return matches(system: current.system) }
+        let entries = (restrict(matches(system: false), to: project) + restrict(matches(system: true), to: project)).flatMap(\.entries)
+        return Dictionary(grouping: entries, by: \.face.family).map { LibraryFamily(name: $0.key, entries: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     private var titleText: some View {
@@ -1365,8 +1392,8 @@ struct LibraryView: View {
                                      projectMenu: { entry in
                                          let ids = projectSelection(in: families, including: entry)
                                          return ProjectFontMenu(folders: projects.all, entry: entry, currentFolder: projectID,
-                                                                add: { projects.add(ids, to: $0) },
-                                                                save: { projectNaming = ProjectFontFolder(name: "", entries: ids) },
+                                                                add: { projects.add(projectIDs(ids), to: $0) },
+                                                                save: { projectNaming = ProjectFontFolder(name: "", entries: projectIDs(ids)) },
                                                                 remove: { if let projectID { projects.remove(ids, from: projectID) } })
                                      },
                                      removeFromLibrary: model.busy ? nil : { entry in requestRemoval([entry]) },

@@ -78,6 +78,7 @@ final class LibraryModel {
     private(set) var systemFamilies: [LibraryFamily] = []
     private(set) var systemFontCount = 0
     private(set) var systemRevision = 0
+    private var systemEntriesByID: [String: LibraryFamily.Entry] = [:]
     private var systemSnapshot: [SystemFont]?
     private var systemFontsByName: [String: SystemFont] = [:]
     private var systemRefreshGeneration = 0
@@ -163,19 +164,32 @@ final class LibraryModel {
         wakeIdleWaiters()
         openPending()
         startWatchingFolders()
+        // A project holding macOS fonts needs their list, or they would show as missing.
+        if ProjectFontFolders.shared.all.contains(where: { $0.entries.contains { $0.hasPrefix("system|") } }) {
+            Task { await refreshSystem() }
+        }
     }
 
     /// Finds a dragged style in the library or among the active macOS fonts.
     func lookup(entryID: String) -> (family: LibraryFamily, entry: LibraryFamily.Entry)? {
         if let entry = entriesByID[entryID], let family = familiesByName[entry.face.family] { return (family, entry) }
-        for family in systemFamilies {
-            if let entry = family.entries.first(where: { $0.id == entryID }) { return (family, entry) }
-        }
+        if let entry = systemEntriesByID[entryID],
+           let family = systemFamilies.first(where: { $0.name == entry.face.family }) { return (family, entry) }
         return nil
     }
 
     func projectFamilies(_ project: ProjectFontFolder) -> [LibraryFamily] {
-        Self.group(project.entries.compactMap { entriesByID[$0] })
+        Self.group(project.entries.compactMap { entriesByID[$0] ?? systemEntriesByID[$0] })
+    }
+
+    /// The id a project keeps for a style: the library's own when the style shown under "Active in macOS"
+    /// is one of its files, so that it stays in the project after deactivation. Nil for an unknown id.
+    func projectEntryID(_ id: String) -> String? {
+        guard let entry = lookup(entryID: id)?.entry else { return nil }
+        guard let file = entry.systemSource?.file.map(FontActivation.normalized), libraryFiles.contains(file) else { return id }
+        return entriesByID.values.first {
+            $0.face.postScriptName == entry.face.postScriptName && $0.file.map(normalizedManagedPath) == file
+        }?.id ?? id
     }
 
     /// The family's typeface group: the user's choice, else the automatic guess (nil until it is ready).
@@ -1058,6 +1072,7 @@ final class LibraryModel {
         }.value
         guard !Task.isCancelled, generation == systemRefreshGeneration else { return }
         systemSnapshot = snapshot
+        systemEntriesByID = Dictionary(grouped.flatMap(\.entries).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         systemFamilies = grouped
         systemNameIndex = index
         systemFontsByName = byName

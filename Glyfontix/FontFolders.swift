@@ -84,7 +84,7 @@ struct ProjectFontMenu: View {
     let remove: () -> Void
 
     var body: some View {
-        if entry.file != nil {
+        if entry.file != nil || entry.systemSource != nil {
             if !folders.isEmpty {
                 Menu(String(localized: "Přidat do projektu", comment: "Card menu: submenu adding the style to a project folder")) {
                     ForEach(folders) { folder in

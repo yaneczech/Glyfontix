@@ -10,6 +10,10 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 - Watched folder options: activate automatically, keep previous versions.
 - More Czech and Slovak foundries in the article on type foundries, with corrected details about Briefcase and Displaay.
 
+### Fixed
+
+- Fonts listed under “Active in macOS” can be added to projects, by dragging or from the menu, and removed from them again.
+
 ### Changed
 
 - New watched folders activate their fonts and switch off deleted ones; a folder with more than 30 font files asks first. Folders added earlier behave as before until you change their options.
