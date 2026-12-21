@@ -120,7 +120,7 @@ struct PairingStudio: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if suggestions.isEmpty && customShown == nil && saved.isEmpty {
                 placeholder(icon: "search", title: String(localized: "Žádná vhodná dvojice", comment: "Pairing Studio: no suggestion found"),
-                            detail: String(localized: "Žádné jiné písmo nepokryje ukázkový text v roli, kterou hledáte. Zkuste druhou roli nebo jiné písmo.", comment: "Pairing Studio: explanation when no suggestion is found"),
+                            detail: String(localized: "V této roli nevyhovuje žádná dvojice. Text potřebuje řez běžné tloušťky a obě písma musí umět napsat ukázku. Zkuste druhou roli nebo jiné písmo.", comment: "Pairing Studio: explanation when no suggestion is found"),
                             offersPartner: true)
             } else {
                 HStack(spacing: 0) {

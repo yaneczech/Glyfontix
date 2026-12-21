@@ -135,20 +135,23 @@ struct FontParagraph: View {
     var alignment: TypeSettings.Alignment = .leading
     /// Specimens of a whole sentence shrink until the longest word fits, rather than break inside it.
     var keepsWordsWhole = false
+    /// `height` is then only the most the paragraph may take; a shorter text takes what it needs.
+    var fitsText = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let ink = color ?? LibraryTheme.inkColor(colorScheme)
         let missing = FontSearch.missingCharacters(in: text, using: font)
         HStack(alignment: .top, spacing: 4) {
+            FittedHeight(measure: { fitsText ? min(textHeight(width: $0), height) : height }) {
             Canvas { context, size in
                 context.withCGContext { graphics in
                     draw(text, ink: ink.cgColor, in: graphics, size: size)
                 }
             }
-            .frame(height: height)
             .clipped()
             .accessibilityLabel(Text(text))
+            }
             if !missing.isEmpty {
                 LibraryIcon(name: "triangle-alert", size: 14)
                     .foregroundStyle(Color(ink))
@@ -156,6 +159,16 @@ struct FontParagraph: View {
                     .accessibilityLabel(String(localized: "Písmo neobsahuje znaky \(missing.joined(separator: ", "))", comment: "VoiceOver label. %@ lists the characters the font does not contain"))
             }
         }
+    }
+
+    /// Height of the laid out paragraph, with a little room for accents and descenders.
+    private func textHeight(width: CGFloat) -> CGFloat {
+        let font = keepsWordsWhole ? fitting(text, width: width) : self.font
+        var attributes: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font]
+        if let language { attributes[NSAttributedString.Key(kCTLanguageAttributeName as String)] = language }
+        let setter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        let size = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: width, height: .greatestFiniteMagnitude), nil)
+        return size.height.rounded(.up) + 6
     }
 
     /// The font at the size where the widest word of `text` fits into `width`.
@@ -297,5 +310,20 @@ struct AxisSlider: View {
             value = min(limits.upperBound, max(limits.lowerBound, next))
         }
         typedValue = formatted(value)
+    }
+}
+
+/// Gives its only child the offered width and the height `measure` asks for at that width.
+private struct FittedHeight: Layout {
+    // Reads only values the view already holds, and SwiftUI lays this out on the main thread.
+    nonisolated(unsafe) let measure: (CGFloat) -> CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 300, height: 0)).width
+        return CGSize(width: width, height: width.isFinite && width > 0 ? measure(width) : 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

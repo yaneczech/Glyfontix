@@ -22,5 +22,3 @@ links:
 
 - Nadpisy sázejte titulkovým písmem, text textovým.
 - Použít jedno písmo na obojí je v pořádku, pokud má optické velikosti nebo je dost univerzální.
-
-[Otevřít seznam písem](glyfontix:workspace?name=fonts)

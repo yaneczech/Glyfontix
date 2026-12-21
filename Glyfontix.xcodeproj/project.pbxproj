@@ -24,6 +24,7 @@
 		A10000000000000000000018 /* ComparisonShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* ComparisonShelf.swift */; };
 		A10000000000000000000019 /* SpecimenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* SpecimenModels.swift */; };
 		A10000000000000000000020 /* TypeSpecimen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* TypeSpecimen.swift */; };
+		A10000000000000000000090 /* TypographyFigures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000090 /* TypographyFigures.swift */; };
 		A10000000000000000000022 /* SampleText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* SampleText.swift */; };
 		A10000000000000000000023 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* Localizable.xcstrings */; };
 		A10000000000000000000024 /* FontClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* FontClassifier.swift */; };
@@ -69,6 +70,7 @@
 		A20000000000000000000018 /* ComparisonShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonShelf.swift; sourceTree = "<group>"; };
 		A20000000000000000000019 /* SpecimenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecimenModels.swift; sourceTree = "<group>"; };
 		A20000000000000000000020 /* TypeSpecimen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypeSpecimen.swift; sourceTree = "<group>"; };
+		A20000000000000000000090 /* TypographyFigures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypographyFigures.swift; sourceTree = "<group>"; };
 		A20000000000000000000021 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000022 /* SampleText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleText.swift; sourceTree = "<group>"; };
 		A20000000000000000000023 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -119,6 +121,7 @@
 				A20000000000000000000018 /* ComparisonShelf.swift */,
 				A20000000000000000000019 /* SpecimenModels.swift */,
 				A20000000000000000000020 /* TypeSpecimen.swift */,
+				A20000000000000000000090 /* TypographyFigures.swift */,
 				A20000000000000000000021 /* Info.plist */,
 				A20000000000000000000022 /* SampleText.swift */,
 				A20000000000000000000024 /* FontClassifier.swift */,
@@ -253,6 +256,7 @@
 				A10000000000000000000018 /* ComparisonShelf.swift in Sources */,
 				A10000000000000000000019 /* SpecimenModels.swift in Sources */,
 				A10000000000000000000020 /* TypeSpecimen.swift in Sources */,
+				A10000000000000000000090 /* TypographyFigures.swift in Sources */,
 				A10000000000000000000022 /* SampleText.swift in Sources */,
 				A10000000000000000000024 /* FontClassifier.swift in Sources */,
 				A10000000000000000000025 /* FontPairing.swift in Sources */,
@@ -378,12 +382,12 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -396,13 +400,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

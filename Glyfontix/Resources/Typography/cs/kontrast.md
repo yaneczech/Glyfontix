@@ -16,10 +16,14 @@ Kontrast má dvě roviny. Barevná říká, jak se text liší od pozadí. Tvaro
 - Tenké písmo potřebuje kontrast spíš větší. Při malém stupni a lehkém řezu se barevný rozdíl rychle ztrácí.
 - Barevný text na barevném pozadí zkoušejte vždy i v černobílém zobrazení.
 
+![Tři úrovně kontrastu šedé na bílé|pohodlný|hraniční pro velký text|nedostatečný](figure:contrast)
+
 ## Tvarový kontrast písma
 
 Písma s vysokým kontrastem tahů (třeba Didot nebo Bodoni) jsou krásná ve velkých titulcích. V malých velikostech se jejich tenké tahy ztrácejí. Pro menší text jsou lepší písma s nižším kontrastem.
 
 V Glyfontixu najdete posuvník **Kontrast** mezi filtry tvaru.
+
+![Vysoký a nízký tvarový kontrast|Didot: vysoký|Helvetica: nízký](figure:strokes)
 
 [Ukázat patková písma](glyfontix:filter?group=serif)

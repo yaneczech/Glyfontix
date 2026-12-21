@@ -28,6 +28,8 @@ Solpera spojil historické souvislosti s rozborem tvarů latinky. Při srovnán�
 10. **Volně psaná písma.** Napodobují uvolněnější rukopis nebo štětcové psaní.
 11. **Lomená písma.** Vycházejí z historických tradic s lomenými oblouky, například z fraktury.
 
+![Ukázky skupin na písmech z macOS|dynamická antikva|přechodová antikva|statická antikva|serifové lineární|statické bezserifové|konstruované|dynamické bezserifové|lineární antikva|kaligrafické|volně psané](figure:classes)
+
 ## Proč Glyfontix používá širší skupiny
 
 Solperův systém se hodí pro výuku, dějiny písma a podrobný rozbor kresby. Pro rychlé hledání v knihovně vyžaduje příliš jemné rozlišování. Současná písma často spojují znaky několika skupin. A při výběru může být důležitější jiná vlastnost, například stejná šířka všech znaků. Proto má Glyfontix širší skupiny podle vzhledu a praktického použití. Podrobnější výběr můžete zpřesnit filtry tvaru a ověřit na vlastním textu.

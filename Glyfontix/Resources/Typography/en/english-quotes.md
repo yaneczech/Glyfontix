@@ -11,9 +11,18 @@ links:
 ---
 American and most international English uses **double curly quotes**: “text”, with **single** ones inside: “She said, ‘Come in.’” British usage often prefers the opposite: ‘text’ outside, “text” inside.
 
+## The marks
+
 - The opening mark is **“** (U+201C) and the closing **”** (U+201D). Single: **‘** and **’**.
 - The **apostrophe** is the same as the closing single quote **’**, never the straight '.
 - Use the double prime ″ (U+2033) for inches, as in 24″, and the prime ′ (U+2032) for feet or minutes of arc.
+## Right and wrong
+
+✓ “Come in,” she said. | ✗ "Come in," she said. | Curly quotes, not the straight mark of the keyboard.
+✓ It’s 5′ 11″ | ✗ It's 5' 11" | The apostrophe and the primes are characters of their own.
+
+## Where the punctuation goes
+
 - American style puts commas and full stops **inside** the closing mark. British style often puts them outside unless they belong to the quote.
 - In Czech the closing mark is **“**, the same glyph that opens a quote in English. Mind it when mixing languages.
 

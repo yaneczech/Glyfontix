@@ -19,6 +19,8 @@ Classification gives us a vocabulary for describing similarities between typefac
 - **Blackletter.** Faces derived from historical writing and printing traditions with broken or angular strokes.
 - **Monospaced.** Characters have equal advance widths. A monospaced face can also have serifs, so this label describes spacing rather than stroke shape.
 
+![Samples from fonts that come with macOS|old-style|transitional|didone|slab serif|grotesque|geometric|humanist sans|flared|formal script|casual script](figure:classes)
+
 ## Why systems differ
 
 Historical classifications can help explain how styles developed. They can be harder to apply to modern designs that borrow from several traditions. They also vary in how well they cover writing systems beyond Latin. In 2021 ATypI withdrew its endorsement of Vox-ATypI and called for work on approaches that better reflect the world’s writing systems.

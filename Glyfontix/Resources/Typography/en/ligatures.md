@@ -13,6 +13,8 @@ Some letter pairs collide (“fi”, “fl”, “ffi”). A ligature joins them
 
 Turn ligatures off in letter-spaced text.
 
+![A ligature joins two characters into one shape|without the ligature|with the ligature](figure:ligature)
+
 ## Capitals and small caps
 
 - A **capital** is the large letter (A, B, C).

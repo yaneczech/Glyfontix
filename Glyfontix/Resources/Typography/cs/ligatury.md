@@ -1,6 +1,6 @@
 ---
 id: ligatures
-title: Ligatury a malé kapitálky
+title: Ligatury a kapitálky
 summary: Dvě drobnosti, které z písma udělají profesionální sazbu.
 category: Praktické tipy
 order: 70
@@ -12,6 +12,8 @@ links:
 Některá písmena se ve dvojici dotýkají (například „fi“, „fl“ nebo „ffi“). Ligatura je spojí do jednoho tvaru, aby se nesrážela. Běžné ligatury (**liga**) se zapínají automaticky. Pro nadpisy s osobitostí jsou volitelné **dlig**.
 
 Ligatury vypněte u prostrkaného textu.
+
+![Ligatura spojí dvojici znaků do jednoho tvaru|bez ligatury|s ligaturou](figure:ligature)
 
 ## Verzálky a kapitálky
 

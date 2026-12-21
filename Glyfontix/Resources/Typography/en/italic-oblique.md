@@ -20,8 +20,8 @@ Slanted type comes in three kinds:
 - Look for *Italic* or *Oblique* in the list of styles. If there is neither, the slanted text in an app is synthesised.
 - Variable fonts may have an **ital** axis (switches to italic) and a **slnt** axis (continuous slant).
 
+![A true italic is drawn anew, a slanted roman is not|upright|true italic|merely slanted](figure:italic)
+
 ## In practice
 
 Use a real slanted style for emphasis. Do not click “italic” on a family that has none. Choose another font, or emphasise differently: bold, capitals, colour.
-
-[Open the font list](glyfontix:workspace?name=fonts)

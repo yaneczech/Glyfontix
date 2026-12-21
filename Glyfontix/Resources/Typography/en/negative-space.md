@@ -20,4 +20,6 @@ Empty space (negative space) matters as much as the letters. It guides the reade
 
 Set the same paragraph in two copies of a document. Increase the line spacing in one and keep the font size and column width fixed. Notice how easily your eye finds the start of the next line.
 
+![The same text without and with room around it|cramped|airy](figure:margins)
+
 [Open Pairing](glyfontix:workspace?name=pairing)

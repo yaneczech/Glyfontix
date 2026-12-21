@@ -18,6 +18,8 @@ OpenType has **tnum** (tabular) and its opposite **pnum** (proportional). Anothe
 - Numbers inside prose: **proportional**, often **old-style** in book text.
 - Dates and times in lists: tabular.
 
+![Tabular figures line up in columns|proportional|tabular](figure:numerals)
+
 [Show fonts with tabular figures](glyfontix:filter?feature=tnum&sample=0123456789%201%C2%A0111%C2%A0111)
 
 [Show fonts with old-style figures](glyfontix:filter?feature=onum&sample=0123456789)

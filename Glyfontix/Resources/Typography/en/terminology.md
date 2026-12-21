@@ -21,10 +21,14 @@ links:
 - An **ascender** extends above the mean line, as in “b”. A **descender** extends below the baseline, as in “p”.
 - **Cap height** is measured from the baseline to the top of flat capitals such as “H”.
 
+![The lines of a typeface on the word Hxbp|baseline|mean line|cap height|ascender|descender](figure:anatomy)
+
 ## Spacing
 
 - **Kerning** adjusts the space for a particular pair, such as “AV”.
 - **Tracking** or **letter spacing** adjusts letter spacing across a passage.
 - **Line spacing** is the distance from the baseline of one line to the next.
+
+![Kerning closes the hole some pairs of letters leave|without kerning|with kerning](figure:kerning)
 
 [Try the sample in the preview](glyfontix:preview?text=Hx%20bp%20AV)

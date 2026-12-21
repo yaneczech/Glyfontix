@@ -62,6 +62,9 @@ struct PairProfile: Sendable, Codable {
     var hasItalic: Bool { faces.contains { $0.italic } }
     var heaviest: Int { faces.map(\.weight).max() ?? 400 }
     var hasBold: Bool { faces.contains { !$0.italic && $0.weight >= 600 } }
+    /// Whether there is an upright style light or heavy enough to set running text. A family installed
+    /// only in Bold or UltraBlack is a heading face, however calm its letters are.
+    var hasTextWeight: Bool { faces.contains { !$0.italic && (300...500).contains($0.weight) } }
 
     /// The style for a role: headings a step heavier when the family offers one, text at its regular.
     func face(for role: PairRole, italic: Bool = false) -> String? {
@@ -79,7 +82,9 @@ struct PairProfile: Sendable, Codable {
                      font source: CTFont, faces: [FaceMetrics]) -> PairProfile {
         let font = CTFontCreateCopyWithAttributes(source, 1000, nil, nil)
         let em = 1000.0
-        let xHeight = max(1, Double(CTFontGetXHeight(font)))
+        // The outlines of x, z, v and w say how tall the small letters are; some fonts state it wrongly.
+        let outline = OutlineShape.measure(font)
+        let xHeight = max(1, outline.xHeight.map { $0 * em } ?? Double(CTFontGetXHeight(font)))
         let capHeight = Double(CTFontGetCapHeight(font))
         func advances(_ text: String) -> [CGFloat] {
             var units = Array(text.utf16)
@@ -104,7 +109,7 @@ struct PairProfile: Sendable, Codable {
                            faces: faces, vendor: vendor, designer: designer?.isEmpty == false ? designer : nil,
                            stem: superfamily(of: family),
                            coverage: CTFontCopyCharacterSet(font) as CharacterSet,
-                           outline: OutlineShape.measure(font))
+                           outline: outline)
     }
 
     /// The design a family belongs to: its first name word, with "FreightSansUPro" split as "Freight Sans U Pro".
@@ -238,7 +243,7 @@ struct PairingEngine: Sendable {
     private func evaluate(heading: PairProfile, text: PairProfile, norms: Norms, letters: String) -> PairSuggestion? {
         // Hard limits: a text face must be readable at book sizes, and both must set the sample.
         let readable: Set<FontCategory> = [.sans, .serif, .slab, .mono]
-        guard readable.contains(text.category), heading.category != .emoji,
+        guard readable.contains(text.category), text.hasTextWeight, heading.category != .emoji,
               text.covers(letters), heading.covers(letters) else { return nil }
 
         var reasons: [(PairReason, Double)] = []
@@ -482,7 +487,10 @@ extension PairProfile {
         }
         if latin != other.latin { sum += 4 }
         if category != other.category { sum += 6 }
-        return sqrt(sum)
+        // Members of one family system (Futura and Futura PT, PT Sans and PT Sans Caption) are what a
+        // designer looks for first, even where a cut's proportions or the one installed weight set them apart.
+        let related = stem != nil && stem == other.stem && category == other.category
+        return sqrt(sum) * (related ? 0.6 : 1)
     }
 
     /// The classifier's letter measures, weighted for likeness rather than for sorting into groups.
@@ -501,7 +509,7 @@ extension PairProfile {
 /// Measured profiles kept on disk, each with a fingerprint of the files it was measured from.
 /// Bump `fileName`'s version whenever `PairProfile.make` or the classifier measures differently.
 enum ProfileStore {
-    static let fileName = "shape-profiles-v3.plist"
+    static let fileName = "shape-profiles-v4.plist"
 
     struct Saved: Codable, Sendable {
         let fingerprint: String

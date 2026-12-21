@@ -54,5 +54,3 @@ Nejtenčí. Odděluje sousedící znaky, aby se nelepily, například dvojici dv
 Většina aplikací umí zobrazit skryté znaky. Samotné mezery se vkládají z Emoji a symboly (⌃⌘Space) nebo z klávesnice (⌥ Mezerník pro pevnou). Glyfontix v kartě písma ukáže, které z těchto znaků písmo obsahuje.
 
 Postup pro macOS, Windows a Linux najdete v oddílu **Jak vložit speciální znaky** v článku **Čísla, jednotky a značky**.
-
-[Otevřít seznam písem](glyfontix:workspace?name=fonts)

@@ -170,7 +170,7 @@ Open it with ⌘3. Pick an anchor font (the selected card is used when you enter
 
 ## 11. Similar fonts
 
-Press the scan button on a card (or S) to list the **40 families that look most like it**, closest first, from the same source (library or active in macOS). The measure combines letter construction (serifs, contrast, spacing, slant), x-height, width, darkness and group. Only faces of the same script are offered. ⌘[ leads back.
+Press the scan button on a card (or S) to list **up to 40 families that look most like it**, closest first, from the same source (library or active in macOS). The measure combines letter construction (serifs, contrast, spacing, slant), x-height, width, darkness and group. Only faces of the same script are offered. ⌘[ leads back.
 
 ![Similar fonts](img/similar.png)
 

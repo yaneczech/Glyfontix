@@ -8,7 +8,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Design/readme/badges-dark.svg">
-    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.4.0" height="30">
+    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.5.0" height="30">
   </picture>
 </p>
 
@@ -47,7 +47,7 @@ Keep the exact styles of a job together: drag cards onto a project in the sideba
 **Watched folders** import new and changed fonts while Glyfontix runs. **Duplicates and conflicts** shows every copy of a style with its origin and version, so you can pick the one macOS should use, switch between them or move the extra one to the Trash.
 
 ### <img src="Design/readme/icons/compass.svg" alt="" height="24"> Similar fonts, explained
-Love a face but need an alternative? **Similar** lists the 40 closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
+Love a face but need an alternative? **Similar** lists up to 40 of the closest families from your library, from letter construction, proportions and darkness. It was tuned on known look-alikes such as Helvetica–Arial, Bodoni–Didot and Garamond–Sabon.
 
 <p align="center"><img src="Design/readme/screenshots/similar.png" alt="Similar fonts: the closest families from your own library" width="880"></p>
 

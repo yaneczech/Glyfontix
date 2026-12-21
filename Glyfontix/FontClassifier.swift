@@ -10,7 +10,7 @@ enum FontCategory: String, CaseIterable, Codable, Sendable {
         case .sans: String(localized: "Bezpatková", comment: "Typeface group: sans serif")
         case .serif: String(localized: "Patková", comment: "Typeface group: serif")
         case .slab: String(localized: "Slab serif", comment: "Typeface group: slab serif (heavy, low-contrast serifs). Keep the English term if it is the usual one in your language")
-        case .script: String(localized: "Skript", comment: "Typeface group: formal script, joined calligraphic letters")
+        case .script: String(localized: "Kaligrafická", comment: "Typeface group: formal script, joined calligraphic letters")
         case .handwritten: String(localized: "Ručně psaná", comment: "Typeface group: handwriting, casual brush or marker letters")
         case .blackletter: String(localized: "Lomená", comment: "Typeface group: blackletter (Fraktur, Textura, Schwabacher)")
         case .emoji: String(localized: "Emoji", comment: "Typeface group: emoji fonts")
@@ -117,15 +117,18 @@ enum FontClassifier {
     /// word ("math" but not "InaiMathi"). The first rule that matches wins.
     private static let nameRules: [(words: [String], category: FontCategory)] = [
         (["emoji"], .emoji),
+        // Named before the rules below would catch part of their names.
+        (["monotype corsiva"], .script),
+        (["papyrus", "herculanum", "luminari"], .other),
         (["symbol", "dingbat", "ornament", "icon", "webdings", "wingdings", "braille", "math$", "uncial"], .other),
         (["blackletter", "fraktur", "textura", "rotunda", "schwabacher", "gotisch", "old english", "cloister black",
           "goudy text", "linotext", "san marco", "duc de berry", "wilhelm klingspor", "fette", "fakir", "germania"], .blackletter),
-        (["mono", "code", "courier", "console", "terminal"], .mono),
+        (["mono$", "monospace", "monospaced", "code$", "courier", "console", "terminal"], .mono),
         (["slab", "egyptian", "clarendon", "rockwell", "serifa", "memphis", "typewriter"], .slab),
         (["script", "roundhand", "chancery", "calligraph", "swash", "spencerian", "zapfino", "savoye", "snell", "signature"], .script),
-        (["handwrit", "hand", "brush", "marker", "felt", "chalk", "crayon", "sketch", "scribble", "noteworthy", "pen", "doodle", "comic"], .handwritten),
+        (["handwrit", "hand", "brush", "marker", "felt", "chalk", "crayon", "sketch", "scribble", "noteworthy", "pen$", "quill", "doodle", "comic"], .handwritten),
         (["sans", "grotesk", "grotesque", "gothic"], .sans),
-        (["serif", "antiqua", "roman", "garamond", "caslon", "bodoni", "didot", "baskerville", "mincho", "song"], .serif)
+        (["serif", "antiqua", "roman$", "garamond", "caslon", "bodoni", "didot", "baskerville", "mincho", "song"], .serif)
     ]
 
     static func byName(_ family: String) -> FontCategory? {

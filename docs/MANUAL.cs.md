@@ -108,7 +108,7 @@ Viz [oddíl 14](#14-duplicity-a-konflikty).
 
 ## 6. Třídění: skupiny, štítky, chytré sady a projekty
 
-- **Skupiny.** Devět automatických skupin písem (bezpatková, patková, slab serif, skript, ručně psaná, lomená, neproporcionální, emoji, ostatní). Je-li rodina ve špatné skupině, opravte ji na její kartě; klasifikátor se z oprav učí. Rodiny můžete přetáhnout na skupinu a ⌘-klikem či ⇧-klikem zobrazit více skupin najednou.
+- **Skupiny.** Devět automatických skupin písem (bezpatková, patková, slab serif, kaligrafická, ručně psaná, lomená, neproporcionální, emoji, ostatní). Je-li rodina ve špatné skupině, opravte ji na její kartě; klasifikátor se z oprav učí. Rodiny můžete přetáhnout na skupinu a ⌘-klikem či ⇧-klikem zobrazit více skupin najednou.
 - **Štítky.** Vytvářejte, přiřazujte a odebírejte štítky, filtrujte podle nich, nebo na ně přetáhněte rodinu či výběr.
 - **Chytré sady.** Nastavte hledání nebo filtr a stiskněte **Uložit jako sadu**. Sada se objeví v postranním panelu s živým počtem. Lze ji přejmenovat, smazat (nejdřív se zeptá) a uložit do ní změněné filtry. Blesk před sadou zapne či vypne všechny její rodiny najednou.
 - **Projekty.** Projekt je uložený výběr *konkrétních řezů* pro zakázku, včetně přesné kopie, kterou jste vybrali. Přetáhněte karty na projekt v postranním panelu, nebo na nadpis **Projekty** pro založení nového, případně použijte „Přidat do projektu“ na kartě. Blesk projektu přepíná jen jeho řezy. Smazání projektu písma nikdy nemaže.
@@ -170,7 +170,7 @@ Otevřete ho ⌘3. Vyberte kotvící písmo (při vstupu se použije vybraná ka
 
 ## 11. Podobná písma
 
-Tlačítkem skenování na kartě (nebo klávesou S) zobrazíte **40 rodin, které jí nejvíc připomínají**, od nejbližší, ze stejného zdroje (knihovna nebo aktivní v macOS). Míra spojuje konstrukci písmen (patky, kontrast, prostrkání, sklon), střední výšku, šířku, tmavost a skupinu. Nabízí se jen písma stejného písma-skriptu. ⌘[ vede zpět.
+Tlačítkem skenování na kartě (nebo klávesou S) zobrazíte **až 40 rodin, které ji nejvíc připomínají**, od nejbližší, ze stejného zdroje (knihovna nebo aktivní v macOS). Míra spojuje konstrukci písmen (patky, kontrast, prostrkání, sklon), střední výšku, šířku, tmavost a skupinu. Nabízí se jen písma stejného písma-skriptu. ⌘[ vede zpět.
 
 ![Podobná písma](img/similar.png)
 

@@ -200,7 +200,7 @@ struct TypographyWorkspace: View {
                     .background(LibraryTheme.card(scheme), in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
                 HStack(alignment: .top, spacing: 12) {
                     if let previous { neighbour(previous, label: String(localized: "Předchozí", comment: "Typography: the article before this one")) }
-                    if let next { neighbour(next, label: String(localized: "Další", comment: "Typography: the article after this one")) }
+                    if let next { neighbour(next, label: String(localized: "Další", comment: "Typography: the article after this one"), trailing: true) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -211,14 +211,15 @@ struct TypographyWorkspace: View {
         .id(Self.key(article))
     }
 
-    private func neighbour(_ article: GuideArticle, label: String) -> some View {
+    /// The next article reads from the right edge, towards where it leads.
+    private func neighbour(_ article: GuideArticle, label: String, trailing: Bool = false) -> some View {
         Button { open = Self.key(article) } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: trailing ? .trailing : .leading, spacing: 4) {
                 SectionLabel(label)
-                Text(GuideParser.typeset(article.title, language: article.language)).font(LibraryTheme.heading(size: 17)).lineLimit(2).multilineTextAlignment(.leading)
+                Text(GuideParser.typeset(article.title, language: article.language)).font(LibraryTheme.heading(size: 17)).lineLimit(2).multilineTextAlignment(trailing ? .trailing : .leading)
             }
             .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: trailing ? .topTrailing : .topLeading)
             .overlay { RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous).strokeBorder(LibraryTheme.rule(scheme)) }
             .contentShape(Rectangle())
         }
@@ -240,7 +241,7 @@ private struct ArticleCard: View {
     @Environment(\.colorScheme) private var scheme
 
     private var hasButtons: Bool {
-        GuideParser.linkTargets(in: article.blocks).contains { $0.hasPrefix("glyfontix:") }
+        GuideParser.linkTargets(in: article.blocks).contains { $0.hasPrefix("glyfontix:filter") }
     }
 
     var body: some View {
@@ -391,6 +392,9 @@ struct TypographyArticleView: View {
             ExampleTable(rows: rows, inline: inline)
         case .table(let header, let rows):
             GuideTable(header: header, rows: rows, inline: inline)
+        case .figure(let figure, let caption, let labels):
+            TypographyFigure(figure: figure, caption: GuideParser.typeset(caption, language: article.language),
+                             labels: labels, language: article.language)
         case .quote(let text):
             inline(text).font(.system(size: 15).italic()).lineSpacing(4).foregroundStyle(LibraryTheme.secondary(scheme))
                 .padding(.leading, 14)

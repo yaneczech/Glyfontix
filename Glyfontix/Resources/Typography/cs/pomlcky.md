@@ -20,6 +20,8 @@ links:
 | — | dlouhá pomlčka | U+2014 | celý čtverčík |
 | − | mínus | U+2212 | jako plus |
 
+![Čtyři čárky vedle sebe|spojovník|pomlčka|dlouhá pomlčka|mínus](figure:dashes)
+
 ## Spojovník
 
 Vyjadřuje těsné spojení: *technicko-ekonomický*, *překladatel-tlumočník*, *Brno-Slatina*, *Garmisch-Partenkirchen*. Používá se i při dělení slova na konci řádku. Píše se **bez mezer**. Mezera smí stát jen z jedné strany, když spojovník nahrazuje část slova: *dvou- až třídenní*. Je-li aspoň jeden člen víceslovný, může se u místních jmen nahradit pomlčkou s mezerami: Praha 6 – Ruzyně.

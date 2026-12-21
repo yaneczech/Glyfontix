@@ -17,5 +17,4 @@ For continuous text, about **45 to 75 characters** per line including spaces is 
 - A good start is **120 to 145 %** of the type size.
 - Faces with a large x-height, or wide columns, need more.
 - Headlines and large sizes want less.
-
-[Open the font list](glyfontix:workspace?name=fonts)
+![The same text set tight and set comfortably|tight|comfortable](figure:leading)

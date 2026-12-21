@@ -20,4 +20,6 @@ Two typefaces should either **differ clearly or be nearly the same**. The middle
 
 In **Pairing** you can try a pair on a heading and body text side by side.
 
+![A clear difference works, near twins look like a mistake|Georgia with Helvetica|Helvetica with Arial](figure:pairing)
+
 [Open Pairing](glyfontix:workspace?name=pairing)

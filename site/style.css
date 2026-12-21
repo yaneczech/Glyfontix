@@ -92,7 +92,13 @@ section { scroll-margin-top: 64px; }
 .get .sub { margin: 0 auto; color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .get .btn.primary { background: var(--sun); color: #242423; }
 .get .btn.ghost { border-color: color-mix(in srgb, var(--paper) 45%, transparent); }
-@media (prefers-color-scheme: dark) { .get { background: var(--card); } }
+/* In the dark the block is a card, so its text takes the page colours, not the inverted ones. */
+@media (prefers-color-scheme: dark) {
+  .get { background: var(--card); color: var(--ink); }
+  .get .sub { color: var(--muted); }
+  .get .btn.ghost { border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+  .get .btn.ghost:hover { border-color: var(--ink); }
+}
 
 footer { padding: 56px 0 72px; color: var(--muted); font-size: 14.5px; }
 footer .wrap { display: grid; gap: 14px; }

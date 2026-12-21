@@ -22,5 +22,3 @@ links:
 
 - Set headings in a display face, body in a text face.
 - One face for both works if it has optical sizes or is versatile enough.
-
-[Open the font list](glyfontix:workspace?name=fonts)

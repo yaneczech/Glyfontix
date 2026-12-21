@@ -31,5 +31,3 @@ A font is both software and a creative work. Its **licence** says what you may d
 On a font’s card, in the **Info** tab, the licence and a link to its terms are shown when the designer embedded them. If they are missing, ask the designer or the seller.
 
 Glyfontix is not legal advice. For an important project, read the whole licence or ask the author.
-
-[Open the font list](glyfontix:workspace?name=fonts)

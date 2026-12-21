@@ -14,6 +14,8 @@ V angličtině se rozlišuje *legibility* a *readability*. Česky se to dá ří
 
 Jak snadno se dají od sebe poznat jednotlivá písmena. Dobrá rozlišitelnost znamená, že „I“, „l“ a „1“ nejsou k nepoznání stejné, že se očka u „a“ a „e“ při malém stupni nezalijí a že číslice jsou jasné. Je to vlastnost písma, hlavně jeho kresby a střední výšky.
 
+![Znaky, které se rády pletou|Gill Sans: skoro stejné|Verdana: liší se|velké i|malé L|jednička](figure:legibility)
+
 ## Čitelnost sazby
 
 Jak pohodlně se dá číst delší text. Rozhoduje celek: velikost, délka řádku, řádkování, kontrast, zarovnání, jazyk i zvyk čtenáře. I vynikající písmo lze rozumně sázet špatně.
@@ -22,5 +24,3 @@ Jak pohodlně se dá číst delší text. Rozhoduje celek: velikost, délka řá
 
 - Pro krátké nápisy a malé velikosti hledejte rozlišitelné písmo, s větší střední výškou a otevřenou kresbou.
 - Pro souvislý text se starejte hlavně o sazbu. Obvykle pomůže zvětšit řádkování a zkrátit řádek.
-
-[Otevřít seznam písem](glyfontix:workspace?name=fonts)

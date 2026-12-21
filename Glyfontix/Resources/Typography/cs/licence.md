@@ -31,5 +31,3 @@ Písmo je software i autorské dílo. **Licence** určuje, k čemu ho smíte pou
 Na kartě písma, záložka **Info**, je uvedena licence a odkaz na její podmínky, pokud je autor do písma vložil. Chybí-li, hledejte u autora nebo prodejce.
 
 Glyfontix není právní poradce. U důležitého projektu si licenci přečtěte celou, případně se zeptejte autora.
-
-[Otevřít seznam písem](glyfontix:workspace?name=fonts)

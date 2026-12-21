@@ -20,6 +20,8 @@ OpenType k tomu má vlastnost **tnum** (tabulkové číslice). Opačná je **pnu
 
 Aplikace musí umět OpenType vlastnosti zapnout. Glyfontix zobrazí náhled s vybranou vlastností.
 
+![Tabulkové číslice stojí v sloupcích pod sebou|proporcionální|tabulkové](figure:numerals)
+
 [Ukázat písma s tabulkovými číslicemi](glyfontix:filter?feature=tnum&sample=0123456789%201%C2%A0111%C2%A0111)
 
 [Ukázat písma se skákavými číslicemi](glyfontix:filter?feature=onum&sample=0123456789)

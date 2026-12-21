@@ -20,6 +20,38 @@ enum GuideBlock: Hashable, Sendable {
     case examples([GuideExample])
     /// A Markdown table: lines starting with |, the first one naming the columns.
     case table(header: [String], rows: [[String]])
+    /// A drawn sample: `![Caption|label|label](figure:name)`. The labels are in the article's language.
+    case figure(GuideFigure, caption: String, labels: [String])
+}
+
+/// The samples the app can draw inside an article. The value is how many labels each one takes.
+enum GuideFigure: String, CaseIterable, Sendable {
+    case anatomy, kerning, ligature, italic, numerals, dashes, leading, alignment, contrast, strokes, legibility, classes, pairing, margins
+
+    var labelCount: Int {
+        switch self {
+        case .anatomy, .legibility: 5
+        case .italic, .contrast: 3
+        case .dashes: 4
+        case .classes: 10
+        case .kerning, .ligature, .numerals, .leading, .alignment, .strokes, .pairing, .margins: 2
+        }
+    }
+
+    /// `![Caption|a|b](figure:name)`, or nil when the line is something else.
+    static func block(from line: String, problems: inout [String]) -> GuideBlock? {
+        guard line.hasPrefix("!["), line.hasSuffix(")"), let split = line.range(of: "](figure:") else { return nil }
+        let name = String(line[split.upperBound..<line.index(before: line.endIndex)])
+        var parts = line[line.index(line.startIndex, offsetBy: 2)..<split.lowerBound]
+            .split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+        let caption = parts.removeFirst()
+        guard let figure = GuideFigure(rawValue: name) else { problems.append("Unknown figure \"\(name)\"."); return nil }
+        guard !caption.isEmpty, parts.count == figure.labelCount, !parts.contains("") else {
+            problems.append("Figure \(name) needs a caption and \(figure.labelCount) labels, separated by |.")
+            return nil
+        }
+        return .figure(figure, caption: caption, labels: parts)
+    }
 }
 
 /// One row of an example table: spellings to use, spellings to avoid, and why.
@@ -238,7 +270,10 @@ enum GuideParser {
                 continue
             }
             if !table.isEmpty { flush() }
-            if line.hasPrefix("#") {
+            if line.hasPrefix("![") {
+                flush()
+                if let figure = GuideFigure.block(from: line, problems: &problems) { blocks.append(figure) }
+            } else if line.hasPrefix("#") {
                 flush()
                 let text = line.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)
                 if text.isEmpty { problems.append("An empty heading.") } else { blocks.append(.heading(text)) }
@@ -264,13 +299,31 @@ enum GuideParser {
         return blocks
     }
 
-    /// Czech does not leave a one-letter preposition or conjunction at the end of a line, nor start a line
-    /// with a spaced dash. The articles are written with plain spaces; this binds them when shown.
+    /// Binds what must not be split at a line end, by the rules the articles themselves give.
+    /// The articles are written with plain spaces; this makes them non-breaking when shown.
     static func typeset(_ text: String, language: String) -> String {
-        guard language == "cs" else { return text }
-        return text
-            .replacingOccurrences(of: "(?<![\\p{L}\\p{N}])([ksvzouaiKSVZOUAI]) (?=\\S)", with: "$1\u{00A0}", options: .regularExpression)
-            .replacingOccurrences(of: " – ", with: "\u{00A0}– ")
+        var rules = [
+            // A number stays with its unit, mark or currency: 5 kg, 20 °C, 10 %.
+            #"(?<=\d) (?=(?:[%‰€$£]|°[CF]?|(?:Kč|kg|mg|g|t|km/h|km|cm|mm|m²|m³|m|ml|l|h|min|s|pt|px|em|kB|MB|GB)(?![\p{L}\p{N}])))"#,
+            // Signs between numbers: 5 × 3, 2 : 3.
+            #"(?<=\d) (?=[×=+:] \d)"#, #"(?<=\d[ \x{00A0}][×=+:]) (?=\d)"#,
+            #"(?<=[§©]) (?=\S)"#
+        ]
+        if language == "cs" {
+            rules += [
+                // One-letter prepositions and conjunctions.
+                #"(?<=(?<![\p{L}\p{N}])[ksvzouaiKSVZOUAI]) (?=\S)"#,
+                // Groups of thousands: 1 000 000.
+                #"(?<=\d) (?=\d{3}(?!\d))"#,
+                // Dates and ordinals: 1. 1. 2026, 3. vydání, III. díl.
+                #"(?<=(?<![\d.])\d{1,2}\.) (?=[\d\p{Ll}])"#, #"(?<=(?<!\p{L})[IVX]{1,6}\.) (?=\p{Ll})"#,
+                // Titles, initials and short abbreviations stay with what follows.
+                #"(?<=(?<!\p{L})(?:Ing|Mgr|Bc|MUDr|JUDr|PhDr|RNDr|Dr|doc|prof|č|s|str|tj|tzv|\p{Lu})\.) (?=[\p{Lu}\d])"#,
+                // A spaced dash does not start a line.
+                #" (?=– )"#
+            ]
+        }
+        return rules.reduce(text) { $0.replacingOccurrences(of: $1, with: "\u{00A0}", options: .regularExpression) }
     }
 
     /// All words of an article, for search and reading time.
@@ -281,6 +334,7 @@ enum GuideParser {
             case .bullets(let items), .numbered(let items): items.joined(separator: " ")
             case .examples(let rows): rows.map { ($0.good + $0.bad + [$0.note]).joined(separator: " ") }.joined(separator: " ")
             case .table(let header, let rows): (header + rows.flatMap { $0 }).joined(separator: " ")
+            case .figure(_, let caption, let labels): ([caption] + labels).joined(separator: " ")
             }
         }.joined(separator: " ")
     }
@@ -291,6 +345,7 @@ enum GuideParser {
         for block in blocks {
             switch block {
             case .heading(let text), .paragraph(let text), .quote(let text): texts.append(text)
+            case .figure(_, let caption, _): texts.append(caption)
             case .bullets(let items), .numbered(let items): texts += items
             case .examples(let rows): texts += rows.map(\.note)
             case .table(let header, let rows): texts += header + rows.flatMap { $0 }

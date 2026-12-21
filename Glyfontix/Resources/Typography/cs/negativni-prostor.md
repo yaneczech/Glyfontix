@@ -21,4 +21,6 @@ Prázdné místo (negativní prostor) je v sazbě stejně důležité jako písm
 
 Připravte si stejný odstavec ve dvou kopiích dokumentu. V jedné zvětšete řádkování a nechte stejnou velikost písma i šířku sloupce. Sledujte, jak snadno najdete začátek dalšího řádku.
 
+![Stejný text bez vzduchu a s okraji|těsné|vzdušné](figure:margins)
+
 [Otevřít Párování](glyfontix:workspace?name=pairing)

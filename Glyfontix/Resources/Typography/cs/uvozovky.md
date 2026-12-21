@@ -39,7 +39,7 @@ Uvnitř se používají **jednoduché**: „Řekl: ‚Přijdu.‘ A odešel.“ 
 
 ## Jiné druhy uvozovek
 
-Kromě dvojitých „ “ a jednoduchých ‚ ‘ se v češtině připouštějí i boční » « (hroty ke slovu) a › ‹. Podle ÚJČ jsou základní „devítky a šestky“. Uvozovky z jiných jazyků (anglické “ ” nebo francouzské « » s hroty od slova) a rovné " se v češtině považují za nesprávné. Uvozovky používejte střídmě: název nebo zvýraznění lze často vyznačit kurzivou.
+Kromě dvojitých „ “ a jednoduchých ‚ ‘ se v češtině připouštějí i boční » « (hroty ke slovu) a › ‹. Podle ÚJČ jsou základní „devítky a šestky“. Uvozovky z jiných jazyků (anglické “ ” nebo francouzské « » s hroty od slova) a rovné `"` se v češtině považují za nesprávné. Uvozovky používejte střídmě: název nebo zvýraznění lze často vyznačit kurzivou.
 
 ## Odvozené znaky
 

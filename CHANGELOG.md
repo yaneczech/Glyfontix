@@ -2,6 +2,33 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.5.0 (build 5), 21 December 2026
+
+### Fixed
+
+- The Czech interface calls the Script typeface group “Kaligrafická” instead of “Skript”.
+- Numbers stay with their units, currencies, dates and titles at line ends, in the articles and in the interface, as the typography articles themselves advise.
+- Styles in the Google Fonts detail no longer leave a large gap under a short preview.
+- Article cards say "shows fonts in the library" only when the article really filters the library.
+- Pairing no longer offers a family as body text when it has no style of normal weight (only Bold, UltraBlack or ExtraLight installed).
+- The x-height used for similar fonts and pairing is measured from the letters themselves; some font files state it wrongly.
+- Fonts such as Papyrus, Herculanum, Alexander Quill or Monotype Corsiva land in a fitting typeface group.
+- Similar fonts puts members of one family system (Futura and Futura PT, PT Sans and PT Sans Caption) much closer.
+- The Google Fonts “Central European Latin” filter says that the mark is Google’s and does not guarantee every Czech letter.
+- The legibility illustration names each of the look-alike characters.
+
+### Added
+
+- Two typography articles: paragraphs and alignment, and checking a layout before it goes out.
+- Illustrations in the typography articles (letter anatomy, kerning, ligatures, italics, numerals, dashes, leading, alignment, contrast, legibility, typeface groups, pairing, margins), drawn with macOS fonts.
+- Consistent article formatting in both languages, with automatic checks that keep it that way.
+- An article on type foundries worth knowing, Czech and Slovak ones included.
+- Articles on hyphenation, and rules for the last lines of paragraphs.
+
+### Changed
+
+- Articles no longer end with a button that only opens the font list.
+
 ## 0.4.0 (build 4), 21 December 2026
 
 ### Added

@@ -16,10 +16,14 @@ Contrast has two sides. Colour contrast is how the text differs from its backgro
 - Thin styles need more contrast, not less. At small sizes a light weight loses its edge quickly.
 - Test coloured text on coloured backgrounds in greyscale too.
 
+![Three levels of grey on white|comfortable|large text only|too faint](figure:contrast)
+
 ## Stroke contrast
 
 High-contrast faces such as Didot or Bodoni are lovely in large headlines. At small sizes their hairlines vanish. Smaller text is better in a face with lower contrast.
 
 Glyfontix has a **Contrast** slider among the shape filters.
+
+![High and low stroke contrast|Didot: high|Helvetica: low](figure:strokes)
 
 [Show serif families](glyfontix:filter?group=serif)

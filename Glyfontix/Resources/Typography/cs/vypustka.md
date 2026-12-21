@@ -22,7 +22,7 @@ Zacházejte s ní jako s kterýmkoli jiným interpunkčním znaménkem (doporuč
 - **Další interpunkce** se připojuje bez mezery: *Jestli si to nepřečteš, tak…, pravil Pepa.* Další tečka se nepíše nikdy, tedy žádná čtvrtá.
 - **Vynechání několika vět** z citátu se značí výpustkou s mezerami z obou stran, nejlépe v závorce: *(…)*. Do hranatých závorek […] se v češtině dávají hlavně vnořené případy a oborové zvyklosti.
 - **Výčty:** po čárce před výpustkou je mezera: *jedna, dva, tři, …, deset.*
-- Chcete-li vynechat **znaky uvnitř slova**, použijte několik samostatných teček: *G......* (Gagarin). Znak … se k tomu nepoužívá.
+- Chcete-li vynechat **znaky uvnitř slova**, použijte několik samostatných teček: `G......` (Gagarin). Znak … se k tomu nepoužívá.
 
 ## Časté chyby
 

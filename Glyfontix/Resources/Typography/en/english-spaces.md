@@ -10,6 +10,8 @@ links:
 - Practical Typography: Space characters | https://practicaltypography.com/ | Matthew Butterick
 - Typofix | https://typofix.org/ | Adds non-breaking spaces in text
 ---
+## Widths
+
 | Space | Unicode | Width | May break a line |
 | --- | --- | --- | --- |
 | regular | U+0020 | font-dependent | yes |
@@ -21,10 +23,10 @@ links:
 | em | U+2003 | one em | yes |
 | figure | U+2007 | width of a digit | no |
 
+## When to use which
+
 - **Non-breaking** (**⌥ Space** on a Mac) between a number and its unit (20 °C, 5 kg), between initials and surname, and where a break would split a name or date.
 - **Thin** or **narrow** around × and in digit groups.
 - **Hair** between nested quotes so they do not touch.
 - **Figure space** to align numbers.
 - One space after a full stop, never two.
-
-[Open the font list](glyfontix:workspace?name=fonts)

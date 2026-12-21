@@ -29,6 +29,14 @@ Lines that start with `|` become a table; the first row names the columns. Every
 
 In Czech articles, one-letter prepositions and spaced dashes are bound to their neighbour automatically when shown, so write plain spaces.
 
+### Figures
+
+A line `![Caption|label|label](figure:name)` draws a sample with real fonts, in light and dark. The labels are written in the article's language. The names and how many labels each takes are in `GuideFigure` (`TypographyGuide.swift`); the drawings are in `TypographyFigures.swift`. Translations of one article show the same figures.
+
+### House style
+
+Start with a short lead, then `##` sections. Show a rule with ✓ and ✗ lines where there is a right and a wrong way. Summaries are sentences; headings and captions take no full stop; use curly quotes, … and real dashes. `Tools/run-checks.sh typography` enforces this.
+
 ### Right and wrong examples
 
 Lines that start with ✓ or ✗ become a table of examples: green for the spelling to use, red with a thin line for the spelling to avoid. Fields are separated by `|`; a field without a mark is the explanation. Consecutive lines form one table, so keep them together without blank lines.

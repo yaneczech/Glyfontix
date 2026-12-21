@@ -44,10 +44,6 @@ Před výčtem a přímou řečí patří dvojtečka k předchozímu slovu, za n
 ✓ km/h | ✓ 1/2 | ✓ 2025/2026 | ✓ ano/ne | ✗ km / h | ✗ ano / ne | Lomítko mezi jednoslovnými výrazy bez mezer.
 ✓ Telefon / osobní návštěva | ✗ telefon/osobní návštěva | Je-li aspoň jedna položka víceslovná, pište mezery.
 
-
-
-
-
 [ÚJČ: Dvojtečka](https://prirucka.ujc.cas.cz/?id=161) · [ÚJČ: Lomítko](https://prirucka.ujc.cas.cz/?id=167)
 
 ## Tečka za zkratkou a slovo viz

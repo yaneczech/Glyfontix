@@ -294,6 +294,11 @@ struct DiscoverView: View {
                     section(String(localized: "Pokrytí a stavba", comment: "Google Fonts filter section: language coverage and variable fonts")) {
                         VStack(spacing: 1) {
                             OptionRow(title: String(localized: "Jen se středoevropskou latinkou", comment: "Discover filter: only families with the latin-ext subset, which covers Czech and Slovak"), selected: latinExtendedOnly) { latinExtendedOnly.toggle() }
+                            Text(String(localized: "Značka pochází od Googlu. Některým takovým písmům přesto chybějí česká písmena, ukázka je pak vypíše.", comment: "Google Fonts filter: note under the Central European Latin option, whose mark comes from Google"))
+                                .font(.system(size: 11)).foregroundStyle(LibraryTheme.secondary(scheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 10).padding(.bottom, 4)
                             OptionRow(title: String(localized: "Jen variabilní písma", comment: "Discover filter: only variable fonts"), selected: variableOnly) { variableOnly.toggle() }
                         }
                     }
@@ -942,12 +947,12 @@ private struct GoogleStylePreview: View {
     var body: some View {
         Group {
             if let font {
-                FontParagraph(text: text, font: font, height: 87, language: language, keepsWordsWhole: true)
+                FontParagraph(text: text, font: font, height: 87, language: language, keepsWordsWhole: true, fitsText: true)
             } else {
                 Text(failed ? String(localized: "Náhled se nepodařilo načíst", comment: "Discover card: the preview font could not be downloaded")
                             : String(localized: "Načítám náhled…", comment: "Discover card: the preview font is downloading"))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 87, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             }
         }
         .task(id: "\(family.name)|\(style)|\(text)") {

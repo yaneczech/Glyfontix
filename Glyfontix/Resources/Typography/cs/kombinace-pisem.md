@@ -20,4 +20,6 @@ Dvě písma se musí **buď výrazně lišit, nebo být skoro stejná**. Nejhor�
 
 V záložce **Párování** si dvojici vyzkoušíte na nadpisu a textu vedle sebe.
 
+![Zřetelný rozdíl funguje, skoro stejná písma vypadají jako chyba|Georgia a Helvetica|Helvetica a Arial](figure:pairing)
+
 [Otevřít Párování](glyfontix:workspace?name=pairing)

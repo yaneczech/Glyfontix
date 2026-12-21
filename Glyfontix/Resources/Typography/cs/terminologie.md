@@ -22,10 +22,14 @@ links:
 - **Horní dotah** (*ascender*) je část malého písmene nad střední dotažnicí, například u „b“. **Dolní dotah** (*descender*) zasahuje pod účaří, například u „p“.
 - **Výška verzálek** (*cap height*) se měří od účaří k horní hraně rovných verzálek, například „H“.
 
+![Písmová osnova na slově Hxbp|účaří|střední dotažnice|výška verzálek|horní dotah|dolní dotah](figure:anatomy)
+
 ## Rozestupy v sazbě
 
 - **Kerning** vyrovnává rozestup konkrétní dvojice, například „AV“.
 - **Prostrkání** (*tracking*, *letter spacing*) mění rozestupy v celém vybraném úseku textu.
 - **Řádkování** (*line spacing*) určuje vzdálenost od účaří jednoho řádku k účaří dalšího.
+
+![Kerning přisune k sobě písmena, která mají mezi sebou přirozenou díru|bez kerningu|s kerningem](figure:kerning)
 
 [Vyzkoušet ukázku v náhledu](glyfontix:preview?text=Hx%20bp%20AV)

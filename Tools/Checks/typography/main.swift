@@ -22,6 +22,40 @@ for article in loaded.articles {
     check(!article.category.isEmpty, "\(name): category is required")
     check(article.blocks.count >= 2, "\(name): too short to be an article")
 }
+// One house style for every article, so they read as one book.
+let categories = ["cs": ["Terminologie", "Principy sazby", "Praktické tipy", "Čeština", "Číst dál"],
+                  "en": ["Terminology", "Principles", "Practical tips", "English", "Further reading"]]
+for article in loaded.articles {
+    let name = "\(article.language)/\(article.id)"
+    if let known = categories[article.language] { check(known.contains(article.category), "\(name): unknown category \(article.category)") }
+    check(article.summary.hasSuffix(".") || article.summary.hasSuffix("?"), "\(name): the summary is a sentence")
+    // Wrong spellings are shown on purpose in examples and struck text; everything else is set properly.
+    var prose: [String] = [article.title, article.summary]
+    for block in article.blocks {
+        switch block {
+        case .heading(let text): prose.append(text); check(!text.hasSuffix("."), "\(name): a heading takes no full stop: \(text)")
+        case .paragraph(let text), .quote(let text): prose.append(text)
+        case .bullets(let items), .numbered(let items): prose += items
+        case .figure(_, let caption, _): prose.append(caption); check(!caption.hasSuffix("."), "\(name): a caption takes no full stop: \(caption)")
+        case .examples, .table: break
+        }
+    }
+    for text in prose {
+        let clean = text.replacingOccurrences(of: #"~~[^~]*~~|`[^`]*`|\]\([^)]*\)|"quotes""#, with: "", options: .regularExpression)
+        check(!clean.contains("\""), "\(name): straight quotes in: \(text)")
+        check(!clean.contains("..."), "\(name): three dots instead of … in: \(text)")
+        check(!clean.contains(" - "), "\(name): a hyphen used as a dash in: \(text)")
+    }
+    let words = GuideParser.plainText(of: article.blocks).split(separator: " ").count
+    check(words < 120 || article.blocks.contains { if case .heading = $0 { true } else { false } }, "\(name): a long article needs a heading")
+}
+// Translations show the same samples.
+for article in loaded.articles where article.language != "en" && !article.specific {
+    func figures(_ a: GuideArticle) -> [GuideFigure] { a.blocks.compactMap { if case .figure(let f, _, _) = $0 { f } else { nil } } }
+    if let other = loaded.articles.first(where: { $0.language == "en" && $0.id == article.id }) {
+        check(figures(article) == figures(other), "\(article.id): \(article.language) and en show different figures")
+    }
+}
 // Same id in the same language twice.
 var seen = Set<String>()
 for article in loaded.articles { check(seen.insert(article.language + "/" + article.id).inserted, "duplicate id \(article.language)/\(article.id)") }
@@ -56,7 +90,15 @@ if case .success(let article) = GuideParser.parse("---\nid: a\ntitle: T\n---\n| 
 } else { check(false, "a table parses") }
 if case .success = GuideParser.parse("---\nid: a\ntitle: T\n---\n| A | B |\n| only |", language: "en") { check(false, "a ragged table is refused") }
 check(GuideParser.typeset("a v Praze – s ním, k, ano", language: "cs") == "a\u{00A0}v\u{00A0}Praze\u{00A0}– s\u{00A0}ním, k, ano", "Czech prepositions are bound")
-check(GuideParser.typeset("a cat", language: "en") == "a cat", "other languages are left alone")
+check(GuideParser.typeset("a cat", language: "en") == "a cat", "other languages keep their one-letter words")
+// The rules the articles state, shown the way they ask.
+for (language, plain) in [("cs", "5 kg"), ("cs", "20 °C"), ("cs", "10 %"), ("cs", "500 Kč"), ("cs", "1 000 000"), ("cs", "1. 1. 2026"),
+                          ("cs", "3. vydání"), ("cs", "III. díl"), ("cs", "Ing. Novák"), ("cs", "J. Novák"), ("cs", "5 × 3"), ("cs", "§ 5"), ("en", "5 kg")] {
+    check(GuideParser.typeset(plain, language: language) == plain.replacingOccurrences(of: " ", with: "\u{00A0}"), "\(plain) stays together")
+}
+for plain in ["5 lidí", "rok 2026. Potom", "text mimo"] {
+    check(GuideParser.typeset(plain, language: "cs") == plain, "\(plain) may break")
+}
 
 // What a reader sees.
 let sets = [

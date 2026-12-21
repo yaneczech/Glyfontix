@@ -20,6 +20,8 @@ links:
 
 V češtině se ustálilo **kurziva** pro pravou i skloněnou, ale pozor na rozdíly mezi autory. Někteří rozlišují „italiku“ (vychází z italského kaligrafického písma) a „kurzivu“ (psané, spojované tvary), jiní používají slova jako synonyma. Terminologii si ověřte u příručky, kterou se řídíte.
 
+![Kurziva má vlastní kresbu, nakloněné vzpřímené písmo ne|vzpřímený řez|pravá kurziva|jen nakloněné](figure:italic)
+
 ## Jak to poznat
 
 - Porovnejte „a“ a „f“ v základním řezu a v šikmém. Změna tvaru je vodítko. Kresba se liší podle rodiny, proto se podívejte i na názvy řezů a popis od návrháře.
@@ -29,5 +31,3 @@ V češtině se ustálilo **kurziva** pro pravou i skloněnou, ale pozor na rozd
 ## Doporučení
 
 Pro zdůraznění v textu používejte skutečný šikmý řez. Nepravou kurzivu nevytvářejte tlačítkem „kurziva“ u písma, které žádnou nemá. Raději vyberte jiné písmo, nebo zvýraznění udělejte jinak (tučně, verzálkami, barvou).
-
-[Otevřít seznam písem](glyfontix:workspace?name=fonts)

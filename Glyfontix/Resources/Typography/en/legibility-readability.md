@@ -16,5 +16,4 @@ links:
 
 - For short labels and small sizes, choose legibility: a larger x-height and open shapes.
 - For long text, spend your effort on the setting. Usually that means more leading and a shorter line.
-
-[Open the font list](glyfontix:workspace?name=fonts)
+![Characters that are easy to confuse|Gill Sans: nearly the same|Verdana: easy to tell apart|capital i|small L|figure one](figure:legibility)
