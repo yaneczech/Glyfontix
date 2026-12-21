@@ -8,6 +8,7 @@ Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor
 
 - Testing fonts from a font editor: an overwritten file in a watched folder replaces the previous version and is activated. The replaced copy goes to the Trash. Apps that cache fonts may need a restart to show the new version.
 - Watched folder options: activate automatically, keep previous versions.
+- More Czech and Slovak foundries in the article on type foundries, with corrected details about Briefcase and Displaay.
 
 ### Changed
 

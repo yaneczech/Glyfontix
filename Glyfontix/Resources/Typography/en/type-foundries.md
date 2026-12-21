@@ -11,18 +11,23 @@ A type foundry is a studio that draws and sells typefaces. A good one shows in c
 
 - [Storm Type Foundry](https://www.stormtype.com/): František Štorm. Large families and new versions of Czech and European classics.
 - [Suitcase Type Foundry](https://www.suitcasetype.com/): Tomáš Brousil’s Prague foundry, with extensive, carefully built systems.
-- [Briefcase Type Foundry](https://www.briefcasetype.com/): Tomáš Brousil and Radek Sidun. Fonts by further designers and revivals of Czech typography.
+- [Briefcase Type Foundry](https://www.briefcasetype.com/): led by Tomáš Brousil and Radek Sidun with Petra Dočekalová. Fonts by further designers and revivals of Czech typography.
 - [Superior Type](https://superiortype.com/): the Prague studio of Vojtěch Říha.
 - [Heavyweight](https://heavyweight-type.com/): Jan Horčík and Filip Matějíček, Prague.
-- [Displaay](https://displaay.net/): a Prague foundry founded in 2014, with retail and custom typefaces.
+- [Displaay](https://displaay.net/): a Prague foundry founded by Martin Vácha in 2014, with retail and custom typefaces.
+- [Petra D](https://petra-d.com/): Petra Dočekalová’s handwritten and calligraphic fonts and lettering.
+- [Renegade Fonts](https://renegadefonts.com/): Jan Charvát’s Prague studio for type design and font engineering.
+- [KOMETA](https://kometatype.com/): an independent studio from Brno, making expressive fonts since 2018.
+- [Caron Twice](https://carontwice.com/): Martin Činčár’s families with careful language support.
 - [CarnokyType](https://carnokytype.com/): Samuel Čarnoký, Slovakia.
 - [Setup Type](https://www.setuptype.com/): Ondrej Jób’s Slovak studio for type, branding and lettering.
+- [DizajnDesign](https://dizajndesign.sk/): Ján Filipek’s fonts for European languages, with proper diacritics.
+- [Rosetta](https://rosettatype.com/): based in Brno and co-founded by David Březina, with a focus on multilingual typography.
 
 ## With Czech or Slovak roots
 
 - [Typotheque](https://www.typotheque.com/): Peter Biľak, based in The Hague. Fonts for a great many languages and writing systems.
 - [TypeTogether](https://www.type-together.com/): co-founded by Veronika Burian. Strong in text faces.
-- [Rosetta](https://rosettatype.com/): co-founded by David Březina, with a focus on multilingual typography.
 
 ## Elsewhere
 

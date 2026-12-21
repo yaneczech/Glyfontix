@@ -11,18 +11,23 @@ Písmolijna je studio, které písma kreslí a prodává. U dobré poznáte peč
 
 - [Storm Type Foundry](https://www.stormtype.com/): František Štorm. Velké rodiny a nová podoba českých i evropských klasických písem.
 - [Suitcase Type Foundry](https://www.suitcasetype.com/): pražská písmolijna Tomáše Brousila, rozsáhlé a propracované systémy.
-- [Briefcase Type Foundry](https://www.briefcasetype.com/): Tomáš Brousil a Radek Sidun. Písma dalších autorů a oživení české typografie.
+- [Briefcase Type Foundry](https://www.briefcasetype.com/): vedou ji Tomáš Brousil a Radek Sidun s Petrou Dočekalovou. Písma dalších autorů a oživení české typografie.
 - [Superior Type](https://superiortype.com/): pražské studio Vojtěcha Říhy.
 - [Heavyweight](https://heavyweight-type.com/): pražská dvojice Jan Horčík a Filip Matějíček.
-- [Displaay](https://displaay.net/): pražská písmolijna založená roku 2014, písma na prodej i na zakázku.
+- [Displaay](https://displaay.net/): pražská písmolijna, roku 2014 ji založil Martin Vácha. Písma na prodej i na zakázku.
+- [Petra D](https://petra-d.com/): Petra Dočekalová, rukopisná a kaligrafická písma, lettering.
+- [Renegade Fonts](https://renegadefonts.com/): Jan Charvát, pražské studio pro tvorbu a technické dokončování písem.
+- [KOMETA](https://kometatype.com/): nezávislé studio z Brna, výrazná písma od roku 2018.
+- [Caron Twice](https://carontwice.com/): Martin Činčár, rodiny s pečlivou jazykovou podporou.
 - [CarnokyType](https://carnokytype.com/): Samuel Čarnoký ze Slovenska.
 - [Setup Type](https://www.setuptype.com/): slovenské studio Ondreje Jóba, písma, značky a lettering.
+- [DizajnDesign](https://dizajndesign.sk/): Ján Filipek, písma pro evropské jazyky s pořádnou diakritikou.
+- [Rosetta](https://rosettatype.com/): studio se sídlem v Brně, David Březina je jeho spoluzakladatel. Zaměřuje se na vícejazyčnou sazbu.
 
 ## S českými nebo slovenskými kořeny
 
 - [Typotheque](https://www.typotheque.com/): Peter Biľak, sídlo v Haagu. Písma pro velké množství jazyků a písemných soustav.
 - [TypeTogether](https://www.type-together.com/): spoluzaložila Veronika Burian. Silná v textových písmech.
-- [Rosetta](https://rosettatype.com/): spoluzaložil David Březina. Zaměřuje se na vícejazyčnou sazbu.
 
 ## Ze světa
 
