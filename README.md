@@ -25,7 +25,7 @@ Every family is a live card set in the font itself, in your own words and your o
 
 ## Why Glyfontix
 
-Most font managers give you a list of file names. Glyfontix gives you **the type itself**.
+Glyfontix shows you **the type itself**: every family is a live specimen, in your own words.
 
 - **See it, don't guess it.** Every card is a live specimen. Glyfontix picks a sentence in a language the font fully covers, or sets your own text.
 - **No fallback fonts. Ever.** A missing glyph is drawn as a crossed box and listed by name, so you never fall in love with a font that cannot set your client's name.
