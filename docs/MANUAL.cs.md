@@ -60,7 +60,11 @@ Lze ji také sestavit ze zdrojů; viz „Build from source“ v [README](../READ
 - Glyfontix si ukládá **vlastní kopii** každého písma do své knihovny. Vaše původní soubory zůstávají, kde jsou.
 - Souborově totožné kopie se přeskočí. Zpráva po importu řekne, kolik písem přibylo a kolik bylo duplicit, a vypíše soubory, které nešly přečíst.
 - Import lze zrušit. Zrušený import nic neaktivuje.
-- **Sledované složky** importují nová a změněná písma automaticky, dokud Glyfontix běží (Nastavení → Knihovna). Smazání souboru ze sledované složky nechá jeho kopii v knihovně.
+- **Sledované složky** importují nová a změněná písma automaticky, dokud Glyfontix běží (Nastavení → Knihovna). Každá složka má dvě volby:
+  - **Automaticky aktivovat** (u nové složky zapnuto): nová a přepsaná písma se v macOS zapnou, smazaná vypnou.
+  - **Uchovávat předchozí verze** (u nové složky vypnuto): je-li vypnuto, přepsaný soubor nahradí svou starší kopii, která přejde do koše.
+
+  Kreslíte-li vlastní písmo, exportujte ho do sledované složky. Programy, které ho už načetly, mohou novou verzi ukázat až po restartu. Smazání souboru ze sledované složky nechá jeho kopii v knihovně.
 
 Podporované jsou jen soubory OTF a TTF. Kolekce TrueType a OpenType (`.ttc`, `.otc`) se zatím neimportují.
 

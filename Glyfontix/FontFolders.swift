@@ -54,6 +54,16 @@ struct ProjectFontFolder: Codable, Identifiable {
         return added.count
     }
 
+    /// A new version of a font file takes the place of the old one in every project that held it.
+    func replace(object old: String, with new: String) {
+        var changed = false
+        for index in all.indices {
+            let entries = Set(all[index].entries.map { $0.hasPrefix(old + "|") ? new + $0.dropFirst(old.count) : $0 })
+            if entries != all[index].entries { all[index].entries = entries; changed = true }
+        }
+        if changed { store() }
+    }
+
     func delete(_ id: UUID) {
         all.removeAll { $0.id == id }
         store()
@@ -93,10 +103,25 @@ struct ProjectFontMenu: View {
 struct WatchedFontFolder: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
     let url: URL
+    /// New and overwritten fonts are switched on, deleted ones off.
+    var activates: Bool
+    /// An overwritten file is kept in the library next to its new version instead of replacing it.
+    var keepsVersions: Bool
 
-    init(url: URL) {
+    init(url: URL, activates: Bool = true) {
         id = UUID()
         self.url = url
+        self.activates = activates
+        keepsVersions = false
+    }
+
+    /// Folders watched before these options existed stay as they were: nothing switched on, nothing replaced.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        url = try values.decode(URL.self, forKey: .url)
+        activates = try values.decodeIfPresent(Bool.self, forKey: .activates) ?? false
+        keepsVersions = try values.decodeIfPresent(Bool.self, forKey: .keepsVersions) ?? true
     }
 }
 

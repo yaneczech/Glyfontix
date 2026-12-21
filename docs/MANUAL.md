@@ -60,7 +60,11 @@ You can also build it from source; see "Build from source" in the [README](../RE
 - Glyfontix keeps **its own copy** of each font in its library. Your original files stay where they are.
 - Byte-identical files are skipped. The report after an import says how many fonts were added and how many were duplicates, and lists files that could not be read.
 - You can cancel an import. A cancelled import activates nothing.
-- **Watched folders** import new and changed fonts automatically while Glyfontix runs (Settings → Library). Removing a file from a watched folder leaves its copy in the library.
+- **Watched folders** import new and changed fonts automatically while Glyfontix runs (Settings → Library). Two options per folder:
+  - **Activate automatically** (on for new folders): new and overwritten fonts are switched on in macOS, deleted ones off.
+  - **Keep previous versions** (off for new folders): when it is off, an overwritten file replaces its earlier copy, which goes to the Trash.
+
+  To test a font you are drawing, export into a watched folder. Apps that have already loaded the font may need a restart to show the new version. Removing a file from a watched folder leaves its copy in the library.
 
 Only OTF and TTF files are supported. TrueType and OpenType collections (`.ttc`, `.otc`) are not imported yet.
 

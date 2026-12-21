@@ -2032,23 +2032,6 @@
         }
       }
     },
-    "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně." : {
-      "comment" : "Footer of the watched folders settings",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While Glyfontix runs, it imports new and changed OTF and TTF files, including those in subfolders. Removing a source file leaves its copy in the library."
-          }
-        }
-      }
-    },
     "Glyfontix záloha %@" : {
       "comment" : "Default file name of a backup, without extension. %@ is the date",
       "localizations" : {
@@ -9015,23 +8998,6 @@
         }
       }
     },
-    "V Nastavení → Knihovna můžete určit složky, které Glyfontix hlídá. Nová a změněná písma v nich se importují automaticky, dokud aplikace běží. Smazání souboru ze sledované složky nechá jeho kopii v knihovně." : {
-      "comment" : "Help section text",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "V Nastavení → Knihovna můžete určit složky, které Glyfontix hlídá. Nová a změněná písma v nich se importují automaticky, dokud aplikace běží. Smazání souboru ze sledované složky nechá jeho kopii v knihovně."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Settings → Library you can choose folders for Glyfontix to watch. New and changed fonts in them are imported automatically while the app runs. Deleting a file from a watched folder leaves its copy in the library."
-          }
-        }
-      }
-    },
     "V poli velikosti náhledu" : {
       "localizations" : {
         "cs" : {
@@ -11011,6 +10977,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The mark comes from Google. Some such fonts still lack Czech letters; their preview lists them."
+          }
+        }
+      }
+    },
+    "Glyfontix za běhu sleduje písma OTF a TTF i v podsložkách. S automatickou aktivací zapne nová a přepsaná písma a smazaná vypne. Nová verze nahradí v knihovně předchozí, ta přejde do koše. Smazání souboru ze složky ponechá kopii v knihovně." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix za běhu sleduje písma OTF a TTF i v podsložkách. S automatickou aktivací zapne nová a přepsaná písma a smazaná vypne. Nová verze nahradí v knihovně předchozí, ta přejde do koše. Smazání souboru ze složky ponechá kopii v knihovně."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While it runs, Glyfontix watches OTF and TTF fonts, subfolders included. With automatic activation it switches on new and overwritten fonts and switches off deleted ones. A new version replaces the previous one in the library, which goes to the Trash. Deleting a file from the folder leaves its copy in the library."
+          }
+        }
+      }
+    },
+    "Aktivovat všechna písma ze složky?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate all fonts in the folder?"
+          }
+        }
+      }
+    },
+    "Souborů s písmy ve složce: %lld. Aktivovaná písma se objeví v nabídkách všech programů." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souborů s písmy ve složce: %lld. Aktivovaná písma se objeví v nabídkách všech programů."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font files in the folder: %lld. Activated fonts appear in the menus of all apps."
+          }
+        }
+      }
+    },
+    "Sledovat a aktivovat" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sledovat a aktivovat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch and Activate"
+          }
+        }
+      }
+    },
+    "Jen sledovat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch Only"
+          }
+        }
+      }
+    },
+    "Automaticky aktivovat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate automatically"
+          }
+        }
+      }
+    },
+    "Uchovávat předchozí verze" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep previous versions"
+          }
+        }
+      }
+    },
+    "V Nastavení → Knihovna můžete určit složky, které Glyfontix hlídá, dokud běží. Nová složka písma rovnou aktivuje: přepsaný soubor nahradí předchozí verzi, ta přejde do koše, a smazaný soubor se vypne. Kopie v knihovně po smazání zůstane. Obojí se dá u každé složky vypnout. Program, který už písmo načetl, může novou verzi ukázat až po restartu." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Nastavení → Knihovna můžete určit složky, které Glyfontix hlídá, dokud běží. Nová složka písma rovnou aktivuje: přepsaný soubor nahradí předchozí verzi, ta přejde do koše, a smazaný soubor se vypne. Kopie v knihovně po smazání zůstane. Obojí se dá u každé složky vypnout. Program, který už písmo načetl, může novou verzi ukázat až po restartu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings → Library you can choose folders Glyfontix watches while it runs. A new folder activates its fonts: an overwritten file replaces the previous version, which goes to the Trash, and a deleted file is switched off. Its copy stays in the library. Both can be turned off for each folder. An app that has already loaded a font may show the new version only after a restart."
           }
         }
       }

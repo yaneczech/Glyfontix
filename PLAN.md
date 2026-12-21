@@ -135,4 +135,6 @@ Revised 19 Dec 2026. The original points 1–6 are done (icon and logo, family e
 
 **Done out of order:** Similar fonts (a button on the card and the S key, the 40 nearest families by shape). A shape filter (weight, width, x-height, contrast; in smart sets too). A compact card row in a narrow window.
 
+**Done (0.6.0): testing fonts straight from a font editor.** A watched folder replaces an overwritten font and activates the new version. Measured with a test font: a running process sees the new version through Core Text, while AppKit name lookups keep the old one until the app restarts. Still to check: InDesign, Illustrator, Figma and Affinity.
+
 **After 1.0:** indexing watched fonts in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, sync and teams. Document checking is deferred.

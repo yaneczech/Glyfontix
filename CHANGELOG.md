@@ -2,6 +2,17 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.6.0 (build 6), 22 December 2026
+
+### Added
+
+- Testing fonts from a font editor: an overwritten file in a watched folder replaces the previous version and is activated. The replaced copy goes to the Trash. Apps that cache fonts may need a restart to show the new version.
+- Watched folder options: activate automatically, keep previous versions.
+
+### Changed
+
+- New watched folders activate their fonts and switch off deleted ones; a folder with more than 30 font files asks first. Folders added earlier behave as before until you change their options.
+
 ## 0.5.0 (build 5), 21 December 2026
 
 ### Fixed

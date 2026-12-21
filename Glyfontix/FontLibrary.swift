@@ -292,6 +292,44 @@ actor FontLibrary {
     struct WatchResult: Sendable {
         var libraryChanged = false
         var issues: [UUID: [ImportIssue]] = [:]
+        /// Files seen as new or changed, with the library items earlier read from the same path.
+        var changes: [WatchChange] = []
+        /// Library items whose file has left a watched folder.
+        var vanished: [UUID: [FontRecord]] = [:]
+    }
+
+    struct WatchChange: Sendable {
+        let folder: UUID
+        let path: String
+        let record: FontRecord
+        var previous: [FontRecord] = []
+    }
+
+    /// Makes the next scan of a folder treat every file in it as new.
+    func forgetWatched(_ id: UUID) throws {
+        var index = try watchIndex ?? (try? Data(contentsOf: watchIndexFile))
+            .map { try JSONDecoder().decode([UUID: [String: WatchEntry]].self, from: $0) } ?? [:]
+        index[id] = nil
+        try JSONEncoder().encode(index).write(to: watchIndexFile, options: .atomic)
+        watchIndex = index
+    }
+
+    /// The stored form of a path whose file is gone: aliases like /var resolve only through what still exists.
+    private static func normalizedMissing(_ url: URL) -> URL {
+        let parent = url.deletingLastPathComponent()
+        guard !FileManager.default.fileExists(atPath: url.path), parent.path != url.path else { return FontActivation.normalized(url) }
+        return normalizedMissing(parent).appending(path: url.lastPathComponent)
+    }
+
+    /// An old version lets go of the path its successor was read from. Returns whether nothing else refers to it.
+    func release(_ path: String, from record: FontRecord) throws -> Bool {
+        let directory = objects.appending(path: record.id, directoryHint: .isDirectory)
+        guard var saved = readRecord(at: directory) else { return false }
+        if saved.sources == [path] { return true }
+        if saved.sourcePath == path { saved.sourcePath = nil }
+        saved.additionalSources?.remove(path)
+        try JSONEncoder().encode(saved).write(to: directory.appending(path: "record.json"), options: .atomic)
+        return false
     }
 
     private struct WatchStamp: Codable, Equatable {
@@ -321,6 +359,7 @@ actor FontLibrary {
         var updated = previous.filter { folderIDs.contains($0.key) }
         let stampKeys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .attributeModificationDateKey]
         var workspace: URL?
+        var gone: [UUID: Set<String>] = [:]
         var indexChanged = previous.count != updated.count
         defer { if let workspace { try? files.removeItem(at: workspace) } }
 
@@ -340,6 +379,8 @@ actor FontLibrary {
             if report.issues.isEmpty {
                 let paths = Set(urls.map(\.path))
                 if !Set(current.keys).isSubset(of: paths) {
+                    gone[folder.id] = Set(current.keys.filter { !paths.contains($0) }
+                        .map { Self.normalizedMissing(URL(fileURLWithPath: $0)).path })
                     current = current.filter { paths.contains($0.key) }
                     indexChanged = true
                 }
@@ -365,6 +406,9 @@ actor FontLibrary {
                     do {
                         let stored = try store(url, workspace: workspace, watchedRoot: (folder.url, root))
                         result.libraryChanged = result.libraryChanged || stored.changed
+                        if let record = readRecord(at: objects.appending(path: stored.id, directoryHint: .isDirectory)) {
+                            result.changes.append(WatchChange(folder: folder.id, path: FontActivation.normalized(url).path, record: record))
+                        }
                         current[path] = WatchEntry(stamp: stamp, issue: nil)
                         indexChanged = true
                     } catch ImportError.invalidFont {
@@ -384,6 +428,19 @@ actor FontLibrary {
         }
         if indexChanged { try JSONEncoder().encode(updated).write(to: watchIndexFile, options: .atomic) }
         watchIndex = updated
+        if !result.changes.isEmpty || !gone.isEmpty {
+            let records = try load().records
+            var bySource: [String: [FontRecord]] = [:]
+            for record in records { for path in record.sources { bySource[path, default: []].append(record) } }
+            for index in result.changes.indices {
+                let change = result.changes[index]
+                result.changes[index].previous = (bySource[change.path] ?? []).filter { $0.id != change.record.id }
+            }
+            for (folder, paths) in gone {
+                result.vanished[folder] = paths.flatMap { bySource[$0] ?? [] }
+                    .filter { record in !record.sources.contains { files.fileExists(atPath: $0) } }
+            }
+        }
         return result
     }
 

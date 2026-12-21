@@ -686,6 +686,10 @@ private struct LibrarySettings: View {
                             Button(String(localized: "Přestat sledovat", comment: "Button removing a watched folder")) { model.removeWatchedFolder(folder.id) }
                         }
                         Text(folder.url.path).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        Toggle(String(localized: "Automaticky aktivovat", comment: "Watched folder option: switch its fonts on in macOS"),
+                               isOn: Binding(get: { folder.activates }, set: { value in Task { await model.setWatchedFolder(folder.id, activates: value) } }))
+                        Toggle(String(localized: "Uchovávat předchozí verze", comment: "Watched folder option: keep the old copy when a file is overwritten"),
+                               isOn: Binding(get: { folder.keepsVersions }, set: { value in Task { await model.setWatchedFolder(folder.id, keepsVersions: value) } }))
                         if let issues = model.watchIssues[folder.id] {
                             DisclosureGroup(String(localized: "Problémy při čtení: \(issues.count)", comment: "Count of files in a watched folder that could not be read")) {
                                 ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
@@ -706,7 +710,7 @@ private struct LibrarySettings: View {
             } header: {
                 Text(String(localized: "Sledované složky", comment: "Settings section with folders watched for new fonts"))
             } footer: {
-                Text(String(localized: "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně.", comment: "Footer of the watched folders settings"))
+                Text(String(localized: "Glyfontix za běhu sleduje písma OTF a TTF i v podsložkách. S automatickou aktivací zapne nová a přepsaná písma a smazaná vypne. Nová verze nahradí v knihovně předchozí, ta přejde do koše. Smazání souboru ze složky ponechá kopii v knihovně.", comment: "Footer of the watched folders settings"))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }

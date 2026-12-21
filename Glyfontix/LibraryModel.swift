@@ -700,11 +700,52 @@ final class LibraryModel {
         panel.prompt = String(localized: "Sledovat složku", comment: "Button of the open panel choosing a folder to watch for new fonts")
         panel.begin { [weak self, weak panel] result in
             guard result == .OK, let url = panel?.url else { return }
-            self?.addWatchedFolder(url)
+            self?.confirmWatchedFolder(url)
         }
     }
 
-    func addWatchedFolder(_ url: URL) {
+    /// A folder holding many fonts would fill every app's font menu: ask before switching them all on.
+    private func confirmWatchedFolder(_ url: URL) {
+        let count = Self.fontFileCount(in: url, upTo: 1000)
+        guard count > Self.manyFonts else { addWatchedFolder(url); return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Aktivovat všechna písma ze složky?", comment: "Title of the question asked when a watched folder holds many fonts")
+        alert.informativeText = String(localized: "Souborů s písmy ve složce: \(count). Aktivovaná písma se objeví v nabídkách všech programů.", comment: "Text of the question asked when a watched folder holds many fonts. %lld is the number of font files")
+        alert.addButton(withTitle: String(localized: "Sledovat a aktivovat", comment: "Button: watch the folder and switch its fonts on"))
+        alert.addButton(withTitle: String(localized: "Jen sledovat", comment: "Button: watch the folder without switching its fonts on"))
+        alert.addButton(withTitle: String(localized: "Zrušit", comment: "Cancel button"))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: addWatchedFolder(url)
+        case .alertSecondButtonReturn: addWatchedFolder(url, activates: false)
+        default: break
+        }
+    }
+
+    private static let manyFonts = 30
+
+    private static func fontFileCount(in folder: URL, upTo limit: Int) -> Int {
+        let children = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants])
+        var count = 0
+        while count < limit, let child = children?.nextObject() as? URL {
+            if FontFormat(rawValue: child.pathExtension.lowercased()) != nil { count += 1 }
+        }
+        return count
+    }
+
+    func setWatchedFolder(_ id: UUID, activates: Bool? = nil, keepsVersions: Bool? = nil) async {
+        guard let index = watchedFolders.firstIndex(where: { $0.id == id }) else { return }
+        let switchedOn = activates == true && !watchedFolders[index].activates
+        if let activates { watchedFolders[index].activates = activates }
+        if let keepsVersions { watchedFolders[index].keepsVersions = keepsVersions }
+        storeWatchedFolders()
+        guard switchedOn else { return }
+        do { try await library.forgetWatched(id) }
+        catch { watchError = error.localizedDescription }
+        dirtyWatchIDs.insert(id)
+        await runWatchedScan()
+    }
+
+    func addWatchedFolder(_ url: URL, activates: Bool = true) {
         let folder = FontActivation.normalized(url)
         let path = folder.path
         let libraryRoot = FontActivation.normalized(libraryLocation.deletingLastPathComponent()).path
@@ -714,7 +755,7 @@ final class LibraryModel {
             return
         }
         guard !watchedFolders.contains(where: { $0.url.path == path }) else { return }
-        let watched = WatchedFontFolder(url: folder)
+        let watched = WatchedFontFolder(url: folder, activates: activates)
         watchedFolders.append(watched)
         storeWatchedFolders()
         startWatchingFolders(initial: [watched.id])
@@ -792,10 +833,55 @@ final class LibraryModel {
             }
             watchError = nil
             if result.libraryChanged { await refresh() }
+            await applyWatched(result)
         } catch {
             watchError = error.localizedDescription
             await refresh()
         }
+    }
+
+    /// Switches on what arrived, lets a new version take the place of the old one and switches off what was deleted.
+    private func applyWatched(_ result: FontLibrary.WatchResult) async {
+        var replaced: [FontRecord] = []
+        var failure: String?
+        for change in result.changes {
+            guard let folder = watchedFolders.first(where: { $0.id == change.folder }) else { continue }
+            let file = library.fileURL(for: change.record)
+            let old = change.previous.map(library.fileURL(for:))
+            let active = FontActivation.activeFiles()
+            let wasActive = old.contains { active.contains(FontActivation.normalized($0)) }
+            if folder.activates || (wasActive && !folder.keepsVersions) {
+                do { try await Task.detached(priority: .userInitiated) { try FontActivation.replaceCopies(with: file, managedConflicts: old) }.value }
+                catch {
+                    // The old version stays in use when the new one cannot be switched on.
+                    failure = failure ?? error.localizedDescription
+                    continue
+                }
+                unrestored.subtract(old.map(FontActivation.normalized))
+            }
+            guard !folder.keepsVersions else { continue }
+            for record in change.previous {
+                do {
+                    if try await library.release(change.path, from: record) {
+                        replaced.append(record)
+                        ProjectFontFolders.shared.replace(object: record.id, with: change.record.id)
+                    }
+                } catch { failure = failure ?? error.localizedDescription }
+            }
+        }
+        for (id, records) in result.vanished where watchedFolders.first(where: { $0.id == id })?.activates == true {
+            let files = records.map(library.fileURL(for:))
+            do { try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: false) }.value }
+            catch { failure = failure ?? error.localizedDescription }
+        }
+        if !replaced.isEmpty {
+            // To the Trash, not deleted: an overwritten version can still be brought back.
+            do { _ = try await library.trashCopies(replaced, deactivating: true) }
+            catch { failure = failure ?? error.localizedDescription }
+        }
+        if !result.changes.isEmpty || !result.vanished.isEmpty { await refresh() }
+        refreshActivation()
+        if let failure { activationError = failure }
     }
 
     // MARK: Backup
