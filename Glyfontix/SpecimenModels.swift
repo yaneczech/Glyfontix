@@ -102,8 +102,9 @@ struct SpecimenPalette: Identifiable, Equatable {
     let paper: PaletteColor
     var id: String { name }
 
-    static func preview(ink: String, paper: String) -> Self {
-        let preset = presets[0]
+    /// Until colours are chosen, specimens follow the appearance: dark ink on paper, or linen on carbon.
+    static func preview(ink: String, paper: String, dark: Bool) -> Self {
+        let preset = presets.first { dark ? $0.ink.rgb == 0xE8EDDF : $0.ink.rgb == 0x34384D } ?? presets[0]
         return Self(name: preset.name, ink: PaletteColor(hex: ink) ?? preset.ink, paper: PaletteColor(hex: paper) ?? preset.paper)
     }
 

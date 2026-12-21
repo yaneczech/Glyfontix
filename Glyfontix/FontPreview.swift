@@ -58,7 +58,7 @@ struct FontPreview: View {
                     let previewFont = settings.apply(to: CTFontCreateCopyWithAttributes(font, size, nil, nil))
                     if wraps {
                         FontParagraph(text: sample, font: previewFont, height: (size * 3.1).rounded(), color: color,
-                                      language: lineLanguage, alignment: settings.alignment, hyphenates: true)
+                                      language: lineLanguage, alignment: settings.alignment, keepsWordsWhole: true)
                     } else {
                         FontLine(text: sample, language: lineLanguage, font: previewFont, height: height, color: color, alignment: settings.alignment)
                     }
@@ -101,7 +101,7 @@ struct FontPreview: View {
             SectionLabel(title)
             if wraps {
                 FontParagraph(text: featureText, font: CTFontCreateCopyWithAttributes(font, min(size, 24), nil, nil),
-                              height: 64, color: color, language: featureLanguage, hyphenates: true)
+                              height: 64, color: color, language: featureLanguage, keepsWordsWhole: true)
             } else {
                 FontLine(text: featureText, language: featureLanguage, font: font, height: 56, color: color)
             }
@@ -177,9 +177,27 @@ struct FontLine: View {
         }
         let origin = CGPoint(x: x, y: max(descent, (size.height / scale - ascent + descent) / 2))
 
+        let clipsLeft = x < -0.5
+        let clipsRight = x + width > size.width / scale + 0.5
+        graphics.beginTransparencyLayer(auxiliaryInfo: nil)
         StrictText.prepare(graphics, font: font, ink: ink, scale: scale)
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
             StrictText.draw(run, of: text as NSString, font: font, at: origin, in: graphics)
+        }
+        fade(clipsLeft: clipsLeft, clipsRight: clipsRight, width: size.width / scale, length: 56 / scale, in: graphics)
+        graphics.endTransparencyLayer()
+    }
+
+    /// Fades out the ink toward each edge the line runs past.
+    private static func fade(clipsLeft: Bool, clipsRight: Bool, width: CGFloat, length: CGFloat, in graphics: CGContext) {
+        let colors = [CGColor(gray: 0, alpha: 1), CGColor(gray: 0, alpha: 0)] as CFArray
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(), colors: colors, locations: [0, 1]) else { return }
+        graphics.setBlendMode(.destinationIn)
+        for (clips, start, end) in [(clipsLeft, length, 0), (clipsRight, width - length, width)] where clips {
+            graphics.saveGState()
+            graphics.clip(to: CGRect(x: min(start, end), y: -10_000, width: length, height: 20_000))
+            graphics.drawLinearGradient(gradient, start: CGPoint(x: start, y: 0), end: CGPoint(x: end, y: 0), options: [])
+            graphics.restoreGState()
         }
     }
 

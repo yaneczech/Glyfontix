@@ -11,6 +11,7 @@ struct LibraryFamily: Identifiable, Sendable {
         let face: FontFace
         let file: URL?
         let systemSource: SystemFont?
+        let originalPaths: [String]
         let nameIndex: String
 
         var searchEntry: FontSearchEntry { FontSearchEntry(id: id, file: file, face: face) }
@@ -21,6 +22,7 @@ struct LibraryFamily: Identifiable, Sendable {
             id = "\(record.id)|\(face.postScriptName)|\(face.style)"
             fileName = record.originalName
             systemSource = nil
+            originalPaths = record.sources
             nameIndex = "\(face.family) \(face.style) \(face.postScriptName) \(fileName)".searchKey
         }
 
@@ -30,6 +32,7 @@ struct LibraryFamily: Identifiable, Sendable {
             fileName = system.file?.lastPathComponent ?? face.postScriptName
             file = nil
             systemSource = system
+            originalPaths = []
             nameIndex = "\(face.family) \(face.style) \(face.postScriptName) \(fileName) \(system.origin)".searchKey
         }
     }
@@ -64,7 +67,7 @@ final class LibraryModel {
     private var libraryFiles: Set<URL> = []
     private var normalizedLibraryPaths: [URL: URL] = [:]
     private var refreshGeneration = 0
-    private var pendingOpens: [(urls: [URL], activate: Bool)] = []
+    private var pendingOpens: [(urls: [URL], activate: Bool, notifyActivation: Bool)] = []
     /// Downloads waiting for the library to be free; woken whenever an import or the launch finishes.
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     /// Remembered files that could not be activated again at launch (a conflict, a moved file). They stay in the
@@ -79,6 +82,10 @@ final class LibraryModel {
     private var systemFontsByName: [String: SystemFont] = [:]
     private var systemRefreshGeneration = 0
     private(set) var fileCount = 0
+    /// A backup is being written or restored.
+    private(set) var backupBusy = false
+    /// How the last backup or restore ended.
+    private(set) var backupNote: String?
     private(set) var unreadableItems = 0
     private(set) var libraryError: String?
     private(set) var tagsByFamily: [String: Set<String>] = [:]
@@ -146,6 +153,7 @@ final class LibraryModel {
             guard let self else { return }
             autoActivated = Array((events + autoActivated).prefix(20))
             refreshActivation()
+            ActivationNotifications.automatic(events)
         }
         setAutoActivation(UserDefaults.standard.bool(forKey: Self.autoActivationKey))
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
@@ -283,7 +291,7 @@ final class LibraryModel {
             if changed || stored.count != before { ProfileStore.save(stored, to: store) }
             return profiles
         }.value
-        for profile in made { pairProfiles[profile.family] = profile }
+        pairProfiles.merge(made.lazy.map { ($0.family, $0) }) { _, measured in measured }
         profilingPairs = false
     }
 
@@ -306,12 +314,12 @@ final class LibraryModel {
 
     /// The span of each shape axis over a source's families, for the filter's sliders. Nil until every family is measured.
     func shapeDomains(system: Bool) -> [ShapeFilter.Axis: ClosedRange<Double>]? {
+        let key = CacheKey(system: system, profiles: pairProfiles.count, revision: system ? systemRevision : libraryRevision)
+        if let cached = domainCache[system], cached.key == key { return cached.domains }
         let pool = system ? systemFamilies : families
         let profiles = pool.compactMap { pairProfiles[$0.name] }
         // Still measuring: the sliders wait rather than jump as profiles arrive.
         if profilingPairs && profiles.count < pool.count { return nil }
-        let key = CacheKey(system: system, profiles: profiles.count, revision: system ? systemRevision : libraryRevision)
-        if let cached = domainCache[key] { return cached }
         var domains: [ShapeFilter.Axis: ClosedRange<Double>] = [:]
         for axis in ShapeFilter.Axis.allCases {
             let values = profiles.compactMap { axis.value(of: $0) }.filter(\.isFinite).sorted()
@@ -327,7 +335,7 @@ final class LibraryModel {
                 domains[axis] = min(reference.lowerBound, values.first ?? reference.lowerBound)...max(reference.upperBound, values.last ?? reference.upperBound)
             }
         }
-        domainCache = [key: domains]
+        domainCache[system] = (key, domains)
         return domains
     }
 
@@ -339,7 +347,7 @@ final class LibraryModel {
         var family = ""
         var categories = 0
     }
-    @ObservationIgnored private var domainCache: [CacheKey: [ShapeFilter.Axis: ClosedRange<Double>]] = [:]
+    @ObservationIgnored private var domainCache: [Bool: (key: CacheKey, domains: [ShapeFilter.Axis: ClosedRange<Double>])] = [:]
     @ObservationIgnored private var similarCache: [CacheKey: [(name: String, distance: Double)]] = [:]
 
     /// Families that look most like `family`, closest first, from the library or from macOS.
@@ -620,24 +628,61 @@ final class LibraryModel {
         return recordsByFace[entry.face.postScriptName]?.first { library.fileURL(for: $0) == file }
     }
 
+    struct RemovedFonts {
+        let files: [FontLibrary.RemovedCopy]
+        let preferences: [String: String]
+        let unrestored: Set<URL>
+    }
+
     func trashCopy(_ record: FontRecord, deactivating: Bool = false) async throws {
+        _ = try await trashCopies([record], deactivating: deactivating)
+    }
+
+    func trashCopies(_ records: [FontRecord], deactivating: Bool = true) async throws -> RemovedFonts {
+        try beginRemovalChange()
+        defer { busy = false; wakeIdleWaiters(); openPending() }
+        let paths = Set(records.map { normalizedManagedPath(library.fileURL(for: $0)) })
+        let ids = Set(records.map(\.id))
+        let preferences = preferredCopies.filter { ids.contains($0.value) }
+        let previousUnrestored = unrestored.intersection(paths)
+        let removed: [FontLibrary.RemovedCopy]
+        do { removed = try await library.trashCopies(records, deactivating: deactivating) }
+        catch {
+            await refresh()
+            await refreshSystem()
+            throw error
+        }
+        unrestored.subtract(paths)
+        preferredCopies = preferredCopies.filter { !ids.contains($0.value) }
+        UserDefaults.standard.set(preferredCopies, forKey: "PreferredFontCopies")
+        await refresh()
+        await refreshSystem()
+        return RemovedFonts(files: removed, preferences: preferences, unrestored: previousUnrestored)
+    }
+
+    func restoreCopies(_ removal: RemovedFonts) async throws -> [String] {
+        try beginRemovalChange()
+        defer { busy = false; wakeIdleWaiters(); openPending() }
+        let issues: [String]
+        do { issues = try await library.restoreCopies(removal.files) }
+        catch {
+            await refresh()
+            await refreshSystem()
+            throw error
+        }
+        preferredCopies.merge(removal.preferences) { current, _ in current }
+        unrestored.formUnion(removal.unrestored)
+        UserDefaults.standard.set(preferredCopies, forKey: "PreferredFontCopies")
+        await refresh()
+        await refreshSystem()
+        return issues
+    }
+
+    private func beginRemovalChange() throws {
         guard !busy else {
             throw FontActivation.Failure.coreText(String(localized: "Knihovna je právě zaneprázdněná. Zkuste to za chvíli.", comment: "Error when a removal is started while the library is busy importing or changing fonts"))
         }
         busy = true
-        defer { busy = false; wakeIdleWaiters(); openPending() }
-        let file = normalizedManagedPath(library.fileURL(for: record))
-        do { try await library.trashCopy(record, deactivating: deactivating) }
-        catch {
-            refreshActivation()
-            await refreshSystem()
-            throw error
-        }
-        unrestored.remove(file)
-        preferredCopies = preferredCopies.filter { $0.value != record.id }
-        UserDefaults.standard.set(preferredCopies, forKey: "PreferredFontCopies")
-        await refresh()
-        await refreshSystem()
     }
 
     private func bulkFiles(_ families: [LibraryFamily], active: Bool, exact: Bool = false) -> Set<URL> {
@@ -750,6 +795,73 @@ final class LibraryModel {
         } catch {
             watchError = error.localizedDescription
             await refresh()
+        }
+    }
+
+    // MARK: Backup
+
+    /// Saves the library and its settings as one ZIP the user picks the place for.
+    func exportBackup() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.zip]
+        panel.nameFieldStringValue = String(localized: "Glyfontix záloha \(Date.now.formatted(.iso8601.year().month().day()))", comment: "Default file name of a backup, without extension. %@ is the date")
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        backupBusy = true
+        backupNote = nil
+        let parts = library.backupParts
+        let logos = FoundryLogos.shared.folder
+        let preferences = LibraryBackup.preferencesData()
+        let count = fileCount
+        Task {
+            do {
+                _ = try await Task.detached(priority: .utility) {
+                    try LibraryBackup.write(parts: parts, logos: logos, preferences: preferences, fontCount: count, to: url)
+                }.value
+                backupNote = String(localized: "Záloha je uložená.", comment: "Backup: the backup file was written")
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch {
+                backupNote = error.localizedDescription
+            }
+            backupBusy = false
+        }
+    }
+
+    /// Adds what a backup holds: fonts, tags, projects and sets the library lacks. Nothing is replaced.
+    func importBackup() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.zip]
+        panel.allowsMultipleSelection = false
+        panel.message = String(localized: "Vyberte zálohu Glyfontixu. Přidá se jen to, co v knihovně chybí.", comment: "Message of the open panel when restoring a backup")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        backupBusy = true
+        backupNote = nil
+        Task {
+            var unpacked: URL?
+            do {
+                let (folder, _) = try await Task.detached(priority: .userInitiated) { try LibraryBackup.unpack(url) }.value
+                unpacked = folder
+                let report = try await library.merge(backup: folder)
+                LibraryBackup.mergeLogos(from: folder, into: FoundryLogos.shared.folder)
+                FoundryLogos.shared.reload()
+                let settings = LibraryBackup.restorePreferences(from: folder)
+                await refresh()
+                tagsByFamily = try await library.tags()
+                categoryOverrides = try await library.categoryOverrides()
+                decideCategories()
+                var lines = [String(localized: "Přidáno písem: \(report.fontsAdded) · už v knihovně: \(report.fontsPresent)", comment: "Backup restored. First %lld is the number of font files added, second the number already in the library")]
+                if report.fontsRejected > 0 {
+                    lines.append(String(localized: "Přeskočeno poškozených: \(report.fontsRejected)", comment: "Backup restored: %lld font files were damaged and skipped"))
+                }
+                if settings > 0 {
+                    lines.append(String(localized: "Doplněno nastavení a obsahu: \(settings). Některé změny se projeví po restartu.", comment: "Backup restored: %lld settings, projects or sets were added. Some need a restart"))
+                }
+                backupNote = lines.joined(separator: "\n")
+            } catch {
+                backupNote = error.localizedDescription
+            }
+            if let unpacked { try? FileManager.default.removeItem(at: unpacked.deletingLastPathComponent()) }
+            backupBusy = false
         }
     }
 
@@ -940,12 +1052,12 @@ final class LibraryModel {
 
     /// Files handed over by Finder: the Services menu activates them, Open With and the Dock only add them.
     /// While the library loads or another import runs they wait in line instead of being dropped.
-    func open(_ urls: [URL], activate: Bool) {
+    func open(_ urls: [URL], activate: Bool, notifyActivation: Bool = false) {
         guard !urls.isEmpty else { return }
-        guard !busy else { pendingOpens.append((urls, activate)); return }
+        guard !busy else { pendingOpens.append((urls, activate, notifyActivation)); return }
         beginImport()
         operation = Task {
-            await importAndActivate(urls, activate: activate)
+            await importAndActivate(urls, activate: activate, notifyActivation: notifyActivation)
             openPending()
         }
     }
@@ -953,7 +1065,7 @@ final class LibraryModel {
     private func openPending() {
         guard !busy, !pendingOpens.isEmpty else { return }
         let next = pendingOpens.removeFirst()
-        open(next.urls, activate: next.activate)
+        open(next.urls, activate: next.activate, notifyActivation: next.notifyActivation)
     }
 
     /// Files Discover downloaded: waits for the import, so the caller can remove them afterwards.
@@ -968,20 +1080,31 @@ final class LibraryModel {
         openPending()
     }
 
-    private func importAndActivate(_ urls: [URL], activate: Bool) async {
+    private func importAndActivate(_ urls: [URL], activate: Bool, notifyActivation: Bool = false) async {
         let result = await finishImport(urls, unreadableDrops: 0)
         // A stopped import switches nothing on, and only the files this import ended in are activated:
         // new ones and their duplicates already in the library, never an older version found by name.
-        guard activate, let result, !result.cancelled, !Task.isCancelled, !result.objectIDs.isEmpty else { return }
+        guard activate, result?.cancelled != true, !Task.isCancelled else { return }
+        guard let result, !result.objectIDs.isEmpty else {
+            if notifyActivation { await ActivationNotifications.external(report: result, activatedFiles: 0, activationFailed: true) }
+            return
+        }
         let files = Array(Set(families.flatMap(\.entries).compactMap(\.file)
             .filter { result.objectIDs.contains($0.deletingLastPathComponent().lastPathComponent) }))
-        guard !files.isEmpty else { return }
-        do {
-            try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: true) }.value
-        } catch {
-            activationError = error.localizedDescription
+        var activationFailed = files.isEmpty
+        if !files.isEmpty {
+            do {
+                try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: true) }.value
+            } catch {
+                activationFailed = true
+                activationError = error.localizedDescription
+            }
+            refreshActivation()
         }
-        refreshActivation()
+        if notifyActivation {
+            await ActivationNotifications.external(report: result, activatedFiles: activationFailed ? 0 : files.count,
+                                                   activationFailed: activationFailed)
+        }
     }
 
     func add(_ urls: [URL]) {

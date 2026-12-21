@@ -2,9 +2,9 @@ import CoreText
 import SwiftUI
 
 /// The two workspaces of the main column.
-enum Workspace: Hashable { case fonts, foundries, pairing, discover }
+enum Workspace: Hashable { case fonts, foundries, pairing, discover, typography }
 
-/// Text tabs above the page title. The current one is ink with a coral rule; ⌘1 to ⌘4 switch.
+/// Text tabs above the page title. The current one is ink with a coral rule; ⌘1 to ⌘5 switch.
 struct WorkspaceTabs: View {
     @Binding var selection: Workspace
     @Environment(\.colorScheme) private var scheme
@@ -14,7 +14,8 @@ struct WorkspaceTabs: View {
             tab(.fonts, String(localized: "Písma", comment: "Workspace tab: the list of font cards"), key: "1")
             tab(.foundries, String(localized: "Písmolijny", comment: "Workspace tab: fonts organised in folders by foundry"), key: "2")
             tab(.pairing, String(localized: "Párování", comment: "Workspace tab: Pairing Studio, which suggests font combinations"), key: "3")
-            tab(.discover, String(localized: "Objevit", comment: "Workspace tab: browse free fonts from Google Fonts and add them to the library"), key: "4")
+            tab(.discover, "Google Fonts", key: "4")
+            tab(.typography, String(localized: "Typografie", comment: "Workspace tab: short articles about typography, with buttons that set filters in the library"), key: "5")
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Pracoviště", comment: "VoiceOver label of the workspace tabs"))
@@ -33,7 +34,7 @@ struct WorkspaceTabs: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // ⌘1 to ⌘4 live in the View menu, where they can be found.
+        // ⌘1 to ⌘5 live in the View menu, where they can be found.
         .help(Text(verbatim: "\(title) (⌘\(key.character))"))
         .accessibilityAddTraits(current ? [.isSelected, .isButton] : .isButton)
     }
@@ -71,7 +72,7 @@ struct PairingStudio: View {
     private enum ListTab { case suggestions, saved }
 
     private var secondary: Color { LibraryTheme.secondary(scheme) }
-    private var palette: SpecimenPalette { .preview(ink: previewInk, paper: previewPaper) }
+    private var palette: SpecimenPalette { .preview(ink: previewInk, paper: previewPaper, dark: scheme == .dark) }
     private var chosen: PairSuggestion? { suggestions.first { $0.id == chosenID } ?? suggestions.first }
 
     /// The built-in copy, with any part the user rewrote.
@@ -286,6 +287,7 @@ struct PairingStudio: View {
                         PairSpecimen(pair: pair, sample: sample, palette: palette, columnWidth: columnWidth)
                             .padding(24)
                             .background(palette.paper.color, in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
+                            .overlay { RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous).strokeBorder(LibraryTheme.rule(scheme)).allowsHitTesting(false) }
                     }
                     footer(shown, pair: pair)
                 }

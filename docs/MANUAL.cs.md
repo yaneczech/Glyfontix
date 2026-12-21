@@ -22,7 +22,7 @@ Manuál provede Glyfontixem od prvního importu až po detaily. Stručný výče
 10. [Párování](#10-párování)
 11. [Podobná písma](#11-podobná-písma)
 12. [Písmolijny](#12-písmolijny)
-13. [Objevit (Google Fonts)](#13-objevit-google-fonts)
+13. [Google Fonts](#13-google-fonts)
 14. [Duplicity a konflikty](#14-duplicity-a-konflikty)
 15. [Odebrání písma z knihovny](#15-odebrání-písma-z-knihovny)
 16. [Nastavení](#16-nastavení)
@@ -49,7 +49,8 @@ Lze ji také sestavit ze zdrojů; viz „Build from source“ v [README](../READ
 ![Knihovna: každá karta je živá ukázka písma](img/library.png)
 
 - **Postranní panel.** Nahoře dva zdroje: **Knihovna** (písma, která Glyfontix spravuje) a **Aktivní v macOS** (všechna písma, která macOS právě poskytuje, s původem). Pod nimi **Skupiny**, **Projekty** a **Chytré sady**. Dole je tlačítko **Přidat písma**.
-- **Pracovní plochy.** Záložky nad seznamem přepínají mezi **Písma**, **Písmolijny**, **Párování** a **Objevit** (⌘1 až ⌘4).
+- **Pracovní plochy.** Záložky nad seznamem přepínají mezi **Písma**, **Písmolijny**, **Párování**, **Google Fonts** a **Typografie** (⌘1 až ⌘5).
+- **Typografie.** Otevřete ji zkratkou ⌘5. V nabídce **Jazyk článků** vyberte jazyk. Hledání prochází názvy, popisy a kategorie v tomto jazyce. Tlačítka v článcích mohou nastavit ukázkový text nebo filtry v Písmech.
 - **Lišta nástrojů.** Pole hledání, pole s textem náhledu s nabídkou **Ukázky** a volbou jazyka, **Filtry**, velikost náhledu (posuvník, číselné pole a tlačítka A), přepínač negativu a **Porovnání**. Dvě tlačítka vpravo nahoře přepínají **Řádky** a **Karty**.
 - **Karty.** Každá rodina je živá ukázka vysazená tím písmem. Blesk před názvem ji aktivuje.
 
@@ -78,6 +79,7 @@ Písmo v knihovně není dostupné ostatním aplikacím, dokud ho **neaktivujete
 
 - **Obnovení.** Zapněte „Po spuštění znovu aktivovat písma z minula“. Rodina, která se nepodaří obnovit, nezdrží ostatní.
 - **Automatická aktivace.** Když aplikace otevře dokument s písmem, které macOS nemá, ale vaše knihovna ano, Glyfontix ho aktivuje do odhlášení. Funguje jen při běžícím Glyfontixu a aplikace z App Storu o písma nežádají.
+- **Oznámení o aktivaci písem.** Zapněte je v Nastavení → Aktivace a povolte v macOS. Dozvíte se o nové automatické aktivaci nebo o výsledku aktivace z Finderu či Docku.
 - **Řádek nabídek.** „Ikona v řádku nabídek“ přidá ikonu s počtem aktivních písem, přepínačem automatické aktivace, příkazem Deaktivovat všechna písma a zkratkami pro otevření aplikace a nastavení.
 
 ### Když je písmo už aktivní odjinud
@@ -100,7 +102,7 @@ Viz [oddíl 14](#14-duplicity-a-konflikty).
   - **Pokrytí jazyka** (latinské ortografie z Hyperglotu a CLDR).
   - **Znaky:** konkrétní znaky nebo kódy `U+`.
   - **Funkce OpenType:** vyberte několik jako čipy a určete, zda je písmo musí mít všechny, nebo stačí některá. Pole napovídá značky podle kódu i názvu („figures“ najde `onum`, `lnum`, `tnum`).
-  - **Tvar:** posuvníky pro tloušťku, šířku, x-výšku a kontrast, změřené z obrysů.
+  - **Tvar:** posuvníky pro tloušťku, šířku, střední výšku a kontrast, změřené z obrysů.
   - **Aktivace:** aktivní, částečně aktivní nebo neaktivní rodiny.
 - Aktivní filtry se zobrazí jako čipy, které lze odebrat, a hlavička ukáže, kolik rodin prošlo („16 z 329 rodin“).
 
@@ -134,7 +136,7 @@ Detail rodiny otevřete tlačítkem **Detail** na kartě. Vedle mřížky se ote
 
 ![Detail rodiny: Glyfy](img/details-glyphs.png)
 
-Klikněte na glyf pro jeho detail: velký obrys s metrickými čarami (horní délka, výška verzálek, x-výška, účaří, dolní délka), šířka a boční mezery, unicodový název a kód, kategorie, název a ID glyfu, HTML entita a bajty UTF-8. Šipkami přejdete na předchozí či další glyf, můžete zkopírovat znak nebo jeho kód, nebo ho přetáhnout do jiné aplikace.
+Klikněte na glyf pro jeho detail: velký obrys s metrickými čarami (horní délka, výška verzálek, střední výška, účaří, dolní délka), šířka a boční mezery, unicodový název a kód, kategorie, název a ID glyfu, HTML entita a bajty UTF-8. Šipkami přejdete na předchozí či další glyf, můžete zkopírovat znak nebo jeho kód, nebo ho přetáhnout do jiné aplikace.
 
 ![Glyf zblízka](img/glyph-detail.png)
 
@@ -159,7 +161,7 @@ Otevřete ho ⌘3. Vyberte kotvící písmo (při vstupu se použije vybraná ka
 
 ![Párování](img/pairing.png)
 
-- Návrhy jsou seřazené podle skóre s krátkými důvody: kontrast mezi skupinami, společná nadrodina, shodná x-výška, klidné textové písmo, dostupná kurzíva a tučné řezy.
+- Návrhy jsou seřazené podle skóre s krátkými důvody: kontrast mezi skupinami, společná nadrodina, shodná střední výška, klidné textové písmo, dostupná kurzíva a tučné řezy.
 - Živá ukázka zobrazí nadpis, úvod, odstavec a popisek. Čtyři texty lze upravit nebo vrátit.
 - Partnera lze vybrat ručně, prohodit nadpis a text, nebo poslat oba řezy do porovnání.
 - **Páry ukládejte** v záložce Uložené a později je znovu otevřete či odeberte.
@@ -168,7 +170,7 @@ Otevřete ho ⌘3. Vyberte kotvící písmo (při vstupu se použije vybraná ka
 
 ## 11. Podobná písma
 
-Tlačítkem skenování na kartě (nebo klávesou S) zobrazíte **40 rodin, které jí nejvíc připomínají**, od nejbližší, ze stejného zdroje (knihovna nebo aktivní v macOS). Míra spojuje konstrukci písmen (patky, kontrast, prostrkání, sklon), x-výšku, šířku, tmavost a skupinu. Nabízí se jen písma stejného písma-skriptu. ⌘[ vede zpět.
+Tlačítkem skenování na kartě (nebo klávesou S) zobrazíte **40 rodin, které jí nejvíc připomínají**, od nejbližší, ze stejného zdroje (knihovna nebo aktivní v macOS). Míra spojuje konstrukci písmen (patky, kontrast, prostrkání, sklon), střední výšku, šířku, tmavost a skupinu. Nabízí se jen písma stejného písma-skriptu. ⌘[ vede zpět.
 
 ![Podobná písma](img/similar.png)
 
@@ -178,16 +180,17 @@ Pracovní plochu otevřete ⌘2. Každá písmolijna je dlaždice s ukázkou „
 
 ![Písmolijny](img/foundries.png)
 
-Dlaždici otevřete jako složku; ⌘[ vede zpět. Nahoře hledáte písmolijny i rodiny. Rodiny bez známé písmolijny se shromáždí v dlaždici „Neuvedená“. Písmolijně můžete dát vlastní logo přetažením souboru SVG, PDF nebo PNG; loga se zobrazují jednobarevně.
+Dlaždici otevřete jako složku; ⌘[ vede zpět. Nahoře hledáte písmolijny i rodiny. Rodiny bez známé písmolijny se shromáždí v dlaždici „Neuvedená“. Logo ve formátu SVG, PDF nebo PNG přetáhněte z Finderu přímo na dlaždici konkrétní písmolijny v přehledu. Pravým tlačítkem na dlaždici otevřete nabídku Vybrat logo… nebo Odebrat logo. Loga se zobrazují jednobarevně.
 
-## 13. Objevit (Google Fonts)
+## 13. Google Fonts
 
 Pracovní plochu otevřete ⌘4. Je **vypnutá, dokud nesouhlasíte**, a nic se předem nestahuje. Zapnete ji v Nastavení → Obecné.
 
 ![Obecné nastavení](img/settings-general.png)
 
 - Procházejte veřejný katalog Google Fonts (téměř 2 000 rodin) jako živé náhledy. Katalog se ukládá a obnovuje, je-li starší než den.
-- Objevit má vlastní text náhledu. U vlastního textu Google dostane jen jeho znaky, seřazené a bez opakování, nikdy ne text samotný.
+- Kliknutím na kartu rodinu vyberete. Dvojklikem nebo kliknutím na počet řezů otevřete detail. Záložka **Info** obsahuje údaje katalogu a u variabilních rodin rozsahy os.
+- Záložka Google Fonts má vlastní text náhledu. U vlastního textu Google dostane jen jeho znaky, seřazené a bez opakování, nikdy ne text samotný.
 - Hledejte podle rodiny nebo autora; filtrujte podle skupiny, pokrytí středoevropské latinky a proměnlivých písem; řaďte podle oblíbenosti, trendu, novosti nebo názvu.
 - Blesk před názvem rodinu **přidá a aktivuje**. „Jen přidat“ ji stáhne do knihovny. Rodiny, které už máte, ukazují „V knihovně“.
 
@@ -216,15 +219,24 @@ Nastavení otevřete ⌘, nebo z nabídky Glyfontix.
 
 | Záložka | Co obsahuje |
 | --- | --- |
-| **Obecné** | Vzhled (světlý, tmavý, podle macOS), jazyk aplikace (podle macOS, čeština, angličtina; vyžaduje restart), výchozí text a velikost náhledu, přepínač Objevit. |
+| **Obecné** | Vzhled (světlý, tmavý, podle macOS), jazyk aplikace (podle macOS, čeština, angličtina; vyžaduje restart), výchozí text a velikost náhledu, přepínač Google Fonts. |
 | **Aktivace** | Rozsah, obnovení po spuštění, aktivace písem přetažených na ikonu v Docku, automatická aktivace s posledními událostmi, ikona v řádku nabídek. |
-| **Knihovna** | Umístění s tlačítkem „Zobrazit ve Finderu“, počty, poškozené položky, sledované složky a „Zobrazit duplicity a konflikty“. |
+| **Knihovna** | Umístění s tlačítkem „Zobrazit ve Finderu“, počty, záloha a obnovení, poškozené položky, sledované složky a „Zobrazit duplicity a konflikty“. |
 | **Ukázky** | Vlastní skupiny ukázkových řetězců, jeden na řádek, každá skupina je podnabídkou nabídky Ukázky. Import, export a obnovení výchozích. |
 | **About** | Verze a build, licence, oznámení třetích stran a kontrola aktualizací. |
 
 ![Nastavení knihovny](img/settings-library.png)
 
 ![Nastavení ukázek](img/settings-samples.png)
+
+### Záloha a obnovení
+
+**Nastavení → Knihovna → Záloha** (také v nabídce Soubor) uloží vše, co jste vytvořili, do jednoho souboru ZIP: soubory písem z knihovny, tagy, ručně nastavené skupiny, projekty, uložené sady a páry, vlastní ukázkové texty a nastavení zobrazení.
+
+- **Exportovat zálohu…** soubor zapíše, kam určíte. Uschovejte ho na jiném disku nebo v cloudu.
+- **Obnovit ze zálohy…** jen **přidává**: písma, tagy, projekty a sady, které v knihovně chybí. Nic nenahrazuje ani neodstraňuje a nastavení doplní jen tam, kde ho tento Mac nemá. Je tedy bezpečné i na Macu, který už knihovnu má, a takto se stěhujete na nový.
+- Záloha nepřenáší to, co v macOS něco zapíná: automatickou aktivaci, ikonu v řádku nabídek, oznámení, která písma jsou aktivní, souhlas s Google Fonts a sledované složky. Na novém Macu je nastavte znovu.
+- Písma se při načtení kontrolují: poškozené nebo pozměněné se přeskočí a oznámí.
 
 ## 17. Aktualizace
 
@@ -240,38 +252,52 @@ Glyfontix vás upozorní, když je na GitHubu zveřejněná nová verze.
 
 - **Ikona v Docku.** Písma a složky přetažené na ikonu se importují a ve výchozím stavu aktivují (přepíná se v Nastavení → Aktivace).
 - **Otevřít v aplikaci** z Finderu písma jen importuje, neaktivuje.
-- **Activate with Glyfontix** (služba Finderu) vybraná písma a složky vždy importuje a aktivuje.
+- **Aktivovat pomocí Glyfontix** (služba Finderu) vybraná písma a složky vždy importuje a aktivuje.
 - **Řádek nabídek.** Při zapnuté ikoně v řádku nabídek nebo automatické aktivaci Glyfontix běží dál i po zavření posledního okna.
 
 ## 19. Klávesové zkratky
 
-Nabídka **Zobrazení** (View) vypisuje pracovní plochy, velikost náhledu, Negativ a Porovnání s jejich zkratkami.
+⌘ je Command, ⇧ je Shift a Esc je Escape. Klávesy ve zkratce stiskněte současně. Lomítko znamená, že si vyberete jednu z kláves.
+
+### V hlavním okně
 
 | Zkratka | Akce |
 | --- | --- |
-| ⌘1 · ⌘2 · ⌘3 · ⌘4 | Písma · Písmolijny · Párování · Objevit |
 | ⌘O | Přidat písma |
-| ⌘F | Najít písmo (skok do hledání) |
-| ⌘, | Nastavení |
-| ⌘[ | Zpět (z písmolijny nebo podobných písem) |
-| ⌘− · ⌘= | Menší · větší náhled (po 8 bodech) |
-| ⇧⌘N | Negativ pro všechny karty |
-| ⇧⌘P | Zobrazit nebo skrýt lištu porovnání |
+| ⌘F | Přejít do hledání písem |
+| ⌘, | Otevřít Nastavení |
+| ⌘1 | Otevřít Písma |
+| ⌘2 | Otevřít Písmolijny |
+| ⌘3 | Otevřít Párování |
+| ⌘4 | Otevřít Google Fonts, pokud jsou povolené v Nastavení |
+| ⌘5 | Otevřít Typografii |
+| ⌘= | Zvětšit náhled o 8 bodů |
+| ⌘- | Zmenšit náhled o 8 bodů |
+| ⌘⇧N | Přepnout negativ všech náhledů |
+| ⌘⇧P | Zobrazit nebo skrýt Porovnání |
+| ⌘[ | Vrátit se z písmolijny nebo z podobných písem |
+| Esc | Ukončit prohlídku, zavřít detail či vzorník nebo zrušit výběr |
 
-V seznamu písem:
+### Po kliknutí do seznamu písem
 
-| Klávesa | Akce |
+| Zkratka | Akce |
 | --- | --- |
-| ↑ · ↓ | Výběr karty (⇧ rozšíří výběr; ⌘A vybere všechny zobrazené) |
-| ← · → | Změna řezu karty |
-| Mezerník | Rozbalit nebo sbalit vybrané karty |
-| Return | Otevřít typografickou ukázku |
-| N | Přepnout negativ |
-| P | Přidat do porovnání |
-| S | Zobrazit podobná písma |
-| Esc | Zavřít inspektor nebo zrušit výběr |
+| ↑ / ↓ | Vybrat rodinu nahoře nebo dole |
+| ← / → | V Řádcích změnit řez, v Kartách vybrat sousední kartu |
+| ⇧ + ↑ / ↓ | Rozšířit výběr nahoru nebo dolů |
+| ⇧ + ← / → | Rozšířit výběr doleva nebo doprava v Kartách |
+| ⌘A | Vybrat všechny zobrazené rodiny |
+| Mezerník | V Řádcích rozbalit nebo sbalit vybrané rodiny, v Kartách otevřít nebo zavřít boční detail |
+| Return | Otevřít vzorník vybrané rodiny |
+| N | Přepnout světlý text na tmavém pozadí u výběru |
+| P | Přidat vybrané řezy do Porovnání |
+| S | Najít podobná písma |
 
-V poli velikosti mění ↑ / ↓ velikost o 1 bod.
+### V poli velikosti náhledu
+
+| Zkratka | Akce |
+| --- | --- |
+| ↑ / ↓ | Zvětšit nebo zmenšit náhled o 1 bod |
 
 ## 20. Přístupnost a jazyk
 
@@ -284,7 +310,7 @@ V poli velikosti mění ↑ / ↓ velikost o 1 bod.
 
 - **„Písmo nelze aktivovat, řez je už aktivní z jiného souboru.“** Stejný řez je aktivní z jiné kopie, často jde o systémové písmo. Otevřete *Duplicity a konflikty* a aktivujte kopii, kterou chcete.
 - **Písmo se v jiné aplikaci neobjevuje.** Zkontrolujte, že je aktivní (žlutý blesk) a že vám vyhovuje rozsah. Některé aplikace potřebují restart, aby nová písma zaznamenaly.
-- **Přetažení na ikonu v Docku neaktivuje.** Zkontrolujte Nastavení → Aktivace. *Otevřít v aplikaci* z principu jen importuje; k aktivaci použijte službu *Activate with Glyfontix*.
+- **Přetažení na ikonu v Docku neaktivuje.** Zkontrolujte Nastavení → Aktivace. *Otevřít v aplikaci* z principu jen importuje; k aktivaci použijte službu *Aktivovat pomocí Glyfontix*.
 - **Kolekce `.ttc` nebo `.otc` se neimportuje.** Kolekce zatím nejsou podporované; viz [plán](../PLAN.md).
 - **Kde jsou moje písma?** Ve složce knihovny uvedené v Nastavení → Knihovna. Vaše původní soubory se nikdy nepřesouvají ani neupravují.
 - **Našli jste chybu?** [Založte issue](https://github.com/yaneczech/Glyfontix/issues/new).

@@ -17,7 +17,7 @@ struct ShapeFilter: Codable, Hashable, Sendable {
             switch self {
             case .weight: String(localized: "Tloušťka", comment: "Shape filter axis: how dark the regular style is")
             case .width: String(localized: "Šířka", comment: "Shape filter axis: how wide the letters are")
-            case .xHeight: String(localized: "Výška x", comment: "Shape filter axis: height of lowercase letters against the em")
+            case .xHeight: String(localized: "Střední výška", comment: "Shape filter axis: height of lowercase letters against the em")
             case .contrast: String(localized: "Kontrast", comment: "Shape filter axis: difference between thick and thin strokes")
             }
         }

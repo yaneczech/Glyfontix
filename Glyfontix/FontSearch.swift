@@ -312,16 +312,48 @@ actor FontSearch {
             let font = CTFontCreateWithName(entry.face.postScriptName as CFString, size, nil)
             return CTFontCopyPostScriptName(font) as String == entry.face.postScriptName ? font : nil
         }
-        let descriptors = CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor] ?? []
-        guard let descriptor = descriptors.first(where: {
-            CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String == entry.face.postScriptName &&
-            CTFontDescriptorCopyAttribute($0, kCTFontStyleNameAttribute) as? String == entry.face.style
-        }) else { return nil }
+        let key = [file, entry.face.postScriptName, entry.face.style] as NSArray
+        let cache = managedDescriptors.values
+        let cached = cache.object(forKey: key)
+        let descriptor: CTFontDescriptor
+        if let cached {
+            descriptor = cached.value
+        } else {
+            let descriptors = CTFontManagerCreateFontDescriptorsFromURL(file as CFURL) as? [CTFontDescriptor] ?? []
+            guard let match = descriptors.first(where: {
+                CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String == entry.face.postScriptName &&
+                CTFontDescriptorCopyAttribute($0, kCTFontStyleNameAttribute) as? String == entry.face.style
+            }) else { return nil }
+            descriptor = match
+        }
         let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
         guard let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL,
-              url.resolvingSymlinksInPath() == file.resolvingSymlinksInPath() else { return nil }
+              url.resolvingSymlinksInPath() == file.resolvingSymlinksInPath() else {
+            cache.removeObject(forKey: key)
+            return nil
+        }
+        if cached == nil { cache.setObject(ManagedDescriptor(descriptor), forKey: key) }
         return font
     }
+
+    private final class ManagedDescriptor {
+        let value: CTFontDescriptor
+
+        init(_ value: CTFontDescriptor) {
+            self.value = value
+        }
+    }
+
+    // Managed files are content-addressed. The descriptor is independent of preview size.
+    private final class ManagedDescriptors: @unchecked Sendable {
+        let values = NSCache<NSArray, ManagedDescriptor>()
+
+        init() {
+            values.countLimit = 192
+        }
+    }
+
+    private static let managedDescriptors = ManagedDescriptors()
 
     static func setting(_ tag: String, enabled: Bool, on font: CTFont) -> CTFont {
         setting([tag], enabled: enabled, on: font)

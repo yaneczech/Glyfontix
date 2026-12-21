@@ -22,7 +22,7 @@ This manual walks through Glyfontix from the first import to the details. For a 
 10. [Pairing studio](#10-pairing-studio)
 11. [Similar fonts](#11-similar-fonts)
 12. [Foundries](#12-foundries)
-13. [Discover (Google Fonts)](#13-discover-google-fonts)
+13. [Google Fonts](#13-google-fonts)
 14. [Duplicates and conflicts](#14-duplicates-and-conflicts)
 15. [Removing fonts from the library](#15-removing-fonts-from-the-library)
 16. [Settings](#16-settings)
@@ -49,7 +49,8 @@ You can also build it from source; see "Build from source" in the [README](../RE
 ![The library: every card is a live specimen](img/library.png)
 
 - **Sidebar.** Two sources at the top: **Library** (the fonts Glyfontix manages) and **Active in macOS** (every font macOS currently provides, with its origin). Below them: **Groups**, **Projects** and **Smart sets**. **Add fonts** sits at the bottom.
-- **Workspaces.** The tabs above the list switch between **Fonts**, **Foundries**, **Pairing** and **Discover** (⌘1 to ⌘4).
+- **Workspaces.** The tabs above the list switch between **Fonts**, **Foundries**, **Pairing**, **Google Fonts** and **Typography** (⌘1 to ⌘5).
+- **Typography.** Open it with ⌘5. Choose a language from **Article language**. Search matches titles, summaries and categories in that language. Article buttons can set sample text or apply filters in Fonts.
 - **Toolbar.** A search field, the preview text field with a **Samples** menu and a language choice, **Filters**, the preview size (slider, number field and A buttons), the negative toggle, and **Comparison**. The two buttons at the top right switch between **Rows** and **Cards**.
 - **Cards.** Every family is a live specimen set in the font itself. The bolt before the name activates it.
 
@@ -78,6 +79,7 @@ A font in the library is not available to other apps until you **activate** it.
 
 - **Restore.** Turn on *Reactivate last session's fonts at launch* to bring back yesterday's fonts. A family that fails to restore does not hold up the others.
 - **Automatic activation.** When an app opens a document with a font macOS lacks but your library has, Glyfontix activates it until logout. It works only while Glyfontix is running, and apps from the App Store do not ask for fonts.
+- **Font activation notifications.** Turn them on in Settings → Activation and allow them in macOS to see new automatic activations and the result of activation from Finder or the Dock.
 - **Menu bar.** *Show in menu bar* adds an icon with the number of active fonts, the automatic-activation switch, *Deactivate All*, and shortcuts to open the app and its settings.
 
 ### When a font is already active elsewhere
@@ -178,16 +180,17 @@ Open the workspace with ⌘2. Every foundry is a tile with an "Aa" specimen, a f
 
 ![The foundries workspace](img/foundries.png)
 
-Open a tile like a folder; ⌘[ leads back. Search foundries and families at the top. Families without a known foundry are collected in a "Not named" tile. You can give a foundry your own logo by dropping an SVG, PDF or PNG file onto it; logos are shown in one colour.
+Open a tile like a folder; ⌘[ leads back. Search foundries and families at the top. Families without a known foundry are collected in a "Not named" tile. Drag an SVG, PDF, or PNG file from Finder onto the named foundry tile in the overview. Right-click that tile to choose or remove its logo. Logos are shown in one colour.
 
-## 13. Discover (Google Fonts)
+## 13. Google Fonts
 
 Open the workspace with ⌘4. It is **off until you agree**, and nothing is downloaded beforehand. Enable it in Settings → General.
 
 ![General settings](img/settings-general.png)
 
+- Click the card to select a family. Double-click it or click the style count to open the detail. The **Info** tab contains catalogue metadata and axis ranges for variable families.
 - Browse the public Google Fonts catalogue (nearly 2,000 families) as live previews. The catalogue is cached and refreshed when it is more than a day old.
-- Discover has its own preview text. For a custom text, Google receives only its characters, sorted and without repeats, never the text itself.
+- The Google Fonts tab has its own preview text. For a custom text, Google receives only its characters, sorted and without repeats, never the text itself.
 - Search by family or designer; filter by group, Central European Latin coverage and variable fonts; sort by popularity, trending, newest or name.
 - The bolt before the name **adds and activates** a family. *Add only* downloads it into the library. Families you already have show "In library".
 
@@ -216,15 +219,24 @@ Open Settings with ⌘, or from the Glyfontix menu.
 
 | Tab | What it holds |
 | --- | --- |
-| **General** | Appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English; needs a relaunch), default preview text and size, the Discover switch. |
+| **General** | Appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English; needs a relaunch), default preview text and size, the Google Fonts switch. |
 | **Activation** | Scope, restore at launch, activating fonts dropped on the Dock icon, automatic activation with recent events, the menu bar icon. |
-| **Library** | Location with *Show in Finder*, counts, damaged items, watched folders and *Show Duplicates and Conflicts*. |
+| **Library** | Location with *Show in Finder*, counts, backup and restore, damaged items, watched folders and *Show Duplicates and Conflicts*. |
 | **Samples** | Your own groups of sample strings, one per line, each group a submenu of the Samples menu. Import, export and restore defaults. |
 | **About** | Version and build, licence, third-party notices and the update check. |
 
 ![Library settings](img/settings-library.png)
 
 ![Samples settings](img/settings-samples.png)
+
+### Backup and restore
+
+**Settings → Library → Backup** (also in the File menu) saves everything you built in one ZIP: the font files in the library, tags, hand-set groups, projects, saved sets and pairs, your sample texts and the display settings.
+
+- **Export Backup…** writes the file where you choose. Keep it on another disk or in the cloud.
+- **Restore from Backup…** only **adds**: fonts, tags, projects and sets the library lacks. It never replaces or removes anything, and a setting is filled in only where this Mac has none. So it is safe on a Mac that already has a library, and it is how you move to a new one.
+- A backup does not carry what switches things on in macOS: automatic activation, the menu bar icon, notifications, which fonts are active, the Google Fonts consent and watched folders. Set those again on the new Mac.
+- Fonts in a backup are checked on the way in: a damaged or altered font is skipped and reported.
 
 ## 17. Updates
 
@@ -245,33 +257,47 @@ Glyfontix can tell you when a new version is published on GitHub.
 
 ## 19. Keyboard shortcuts
 
-The **View** menu lists the workspaces, preview size, Negative and Comparison with their shortcuts.
+⌘ is Command, ⇧ is Shift, and Esc is Escape. Press the keys in a shortcut together. A slash means you can use either key.
+
+### In the main window
 
 | Shortcut | Action |
 | --- | --- |
-| ⌘1 · ⌘2 · ⌘3 · ⌘4 | Fonts · Foundries · Pairing · Discover |
 | ⌘O | Add fonts |
-| ⌘F | Find a font (jump to search) |
-| ⌘, | Settings |
-| ⌘[ | Back (from a foundry or similar fonts) |
-| ⌘− · ⌘= | Smaller · larger preview (8 pt steps) |
-| ⇧⌘N | Negative for all cards |
-| ⇧⌘P | Show or hide the comparison shelf |
+| ⌘F | Focus font search |
+| ⌘, | Open Settings |
+| ⌘1 | Open Fonts |
+| ⌘2 | Open Foundries |
+| ⌘3 | Open Pairing |
+| ⌘4 | Open Google Fonts if enabled in Settings |
+| ⌘5 | Open Typography |
+| ⌘= | Increase preview size by 8 points |
+| ⌘- | Decrease preview size by 8 points |
+| ⌘⇧N | Toggle negative mode for all previews |
+| ⌘⇧P | Show or hide Comparison |
+| ⌘[ | Go back from a foundry or similar fonts |
+| Esc | Exit the tour, close the inspector or specimen, or clear the selection |
 
-In the font list:
+### When the font list has focus
 
-| Key | Action |
+| Shortcut | Action |
 | --- | --- |
-| ↑ · ↓ | Select a card (⇧ extends the selection; ⌘A selects all shown) |
-| ← · → | Change a card's style |
-| Space | Expand or collapse the selected cards |
-| Return | Open the type specimen |
-| N | Switch negative |
-| P | Add to comparison |
-| S | Show similar fonts |
-| Esc | Close the inspector or clear the selection |
+| ↑ / ↓ | Select the family above or below |
+| ← / → | Change style in Rows or select an adjacent card in Cards |
+| ⇧ + ↑ / ↓ | Extend the selection up or down |
+| ⇧ + ← / → | Extend the selection left or right in Cards |
+| ⌘A | Select all visible families |
+| Space | Expand or collapse selected families in Rows or toggle the inspector in Cards |
+| Return | Open the specimen for the selected family |
+| N | Toggle light text on a dark background for the selection |
+| P | Add the selected styles to Comparison |
+| S | Find similar fonts |
 
-In the size field, ↑ / ↓ change the size by 1 pt.
+### In the preview size field
+
+| Shortcut | Action |
+| --- | --- |
+| ↑ / ↓ | Increase or decrease preview size by 1 point |
 
 ## 20. Accessibility and language
 

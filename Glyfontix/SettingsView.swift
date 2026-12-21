@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UserNotifications
 
 enum LibraryAppearance: String, CaseIterable, Identifiable {
     case light, dark, system
@@ -325,9 +326,9 @@ private struct GeneralSettings: View {
             }
             .onChange(of: language) { _, value in value.apply() }
             Section {
-                Toggle(String(localized: "Objevit: načítat písma z Google Fonts", comment: "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews"), isOn: $discover)
+                Toggle(String(localized: "Načítat písma z Google Fonts", comment: "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews"), isOn: $discover)
             } footer: {
-                Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v Objevit dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma.", comment: "Settings footer under the Discover toggle"))
+                Text(String(localized: "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v záložce Google Fonts dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma.", comment: "Settings footer under the Discover toggle"))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -570,6 +571,8 @@ private struct ActivationSettings: View {
     @AppStorage(LibraryModel.autoActivationKey) private var automatic = false
     @AppStorage("ShowsMenuBarExtra") private var menuBar = false
     @AppStorage(AppDelegate.dockActivatesKey) private var dockActivates = true
+    @AppStorage(ActivationNotifications.storageKey) private var notifications = false
+    @State private var notificationsUnavailable = false
 
     var body: some View {
         Form {
@@ -577,39 +580,48 @@ private struct ActivationSettings: View {
                 Picker(String(localized: "Aktivovaná písma zůstanou", comment: "Settings: how long activated fonts stay active"), selection: $scope) {
                     ForEach(ActivationScope.allCases) { Text($0.title).tag($0) }
                 }
-                .pickerStyle(.radioGroup)
                 Toggle(String(localized: "Po spuštění znovu aktivovat písma z minula", comment: "Settings toggle: re-activate the fonts that were active last time"), isOn: $restore)
             } footer: {
-                Text(String(localized: "Změna platí pro písma, která aktivujete od teď. Trvale aktivní písma vidí i aplikace spuštěné po restartu, i když Glyfontix neběží.", comment: "Settings footer under the activation scope"))
+                Text("Délka platí pro nově aktivovaná písma.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section {
-                Toggle(String(localized: "Písma přetažená na ikonu v Docku aktivovat", comment: "Settings toggle: fonts and folders dropped on the Dock icon are activated as well as added"), isOn: $dockActivates)
-            } footer: {
-                Text(String(localized: "Písma i složky přetažené na ikonu se přidají do knihovny. „Otevřít v aplikaci“ z Finderu je jen přidá, služba „Aktivovat pomocí Glyfontix“ je vždy i aktivuje.", comment: "Settings footer under the Dock drop toggle"))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            Section {
+                Toggle("Aktivovat písma přetažená na Dock", isOn: $dockActivates)
+                    .help("Přetažením do Docku písma přidáte do knihovny. Po zapnutí této volby se také aktivují.")
                 Toggle(String(localized: "Automatická aktivace", comment: "Settings toggle: activate library fonts that other apps ask for"), isOn: $automatic)
                     .onChange(of: automatic) { _, on in model.setAutoActivation(on) }
-                if !model.autoActivated.isEmpty {
-                    ForEach(model.autoActivated.prefix(5)) { event in
-                        LabeledContent(event.font) {
-                            Text(event.app.map { "\($0) · \(event.date.formatted(date: .omitted, time: .shortened))" } ?? event.date.formatted(date: .omitted, time: .shortened))
-                                .foregroundStyle(.secondary)
+                    .help("Glyfontix aktivuje písma z knihovny, když si je jiná aplikace vyžádá od macOS.")
+                Toggle("Oznámení o aktivaci písem", isOn: $notifications)
+                    .onChange(of: notifications) { _, enabled in
+                        notificationsUnavailable = false
+                        guard enabled else { return }
+                        Task {
+                            let allowed = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) ?? false
+                            notificationsUnavailable = notifications && !allowed
                         }
-                        .font(.callout)
                     }
+                    .help("Oznámí automatickou aktivaci i výsledek aktivace z Finderu nebo Docku.")
+                if notificationsUnavailable {
+                    Text("Povolte oznámení pro Glyfontix v Nastavení systému → Oznámení.")
+                        .foregroundStyle(.secondary)
                 }
-            } footer: {
-                Text(String(localized: "Když aplikace otevře dokument s písmem, které chybí v macOS, ale je v knihovně, Glyfontix ho aktivuje do odhlášení. Funguje, jen když Glyfontix běží. Aplikace z App Store o písma nežádají.", comment: "Settings footer explaining automatic activation"))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            Section {
                 Toggle(String(localized: "Ikona v řádku nabídek", comment: "Settings toggle: show Glyfontix in the menu bar"), isOn: $menuBar)
             } footer: {
-                Text(String(localized: "S ikonou nebo automatickou aktivací zůstane Glyfontix spuštěný i po zavření okna.", comment: "Settings footer under the menu bar toggle"))
+                Text("S ikonou nebo automatickou aktivací zůstane Glyfontix spuštěný i po zavření okna.")
                     .font(.callout).foregroundStyle(.secondary)
+            }
+            if !model.autoActivated.isEmpty {
+                Section {
+                    DisclosureGroup("Poslední automatické aktivace") {
+                        ForEach(model.autoActivated.prefix(5)) { event in
+                            LabeledContent(event.font) {
+                                Text(event.app.map { "\($0) · \(event.date.formatted(date: .omitted, time: .shortened))" } ?? event.date.formatted(date: .omitted, time: .shortened))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .font(.callout)
+                        }
+                    }
+                }
             }
         }
         .formStyle(.grouped)
@@ -636,6 +648,22 @@ private struct LibrarySettings: View {
                     Text(String(localized: "Rodiny: \(model.families.count) · soubory: \(model.fileCount)", comment: "Settings: library contents. First %lld is the number of families, second the number of font files"))
                         .monospacedDigit()
                 }
+            }
+            Section {
+                HStack(spacing: 10) {
+                    Button(String(localized: "Exportovat zálohu…", comment: "Settings button that saves the library and its settings as a backup file"), action: model.exportBackup)
+                    Button(String(localized: "Obnovit ze zálohy…", comment: "Settings button that adds the contents of a backup file to the library"), action: model.importBackup)
+                    if model.backupBusy { ProgressView().controlSize(.small) }
+                }
+                .disabled(model.backupBusy || model.busy)
+                if let note = model.backupNote {
+                    Text(note).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+                }
+            } header: {
+                Text(String(localized: "Záloha", comment: "Settings section: backup and restore"))
+            } footer: {
+                Text(String(localized: "Záloha je jeden soubor ZIP s písmy v knihovně, tagy, skupinami, projekty, uloženými sadami a páry a nastavením zobrazení. Obnovení jen přidává: nic nepřepíše ani neodstraní. Aktivaci písem v macOS nepřenáší.", comment: "Footer of the backup settings section"))
+                    .font(.callout).foregroundStyle(.secondary)
             }
             Section(String(localized: "Údržba", comment: "Settings section: library maintenance")) {
                 LabeledContent(String(localized: "Poškozené položky", comment: "Settings: library items that cannot be read")) {
@@ -683,7 +711,7 @@ private struct LibrarySettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 470)
+        .frame(height: 560)
     }
 }
 
@@ -738,26 +766,32 @@ enum MenuBarIcon {
 /// Keeps Glyfontix running with its window closed while the menu bar icon or automatic activation needs it.
 /// Also takes font files and folders from Finder: Open With adds them, the Dock icon adds and (by the setting)
 /// activates them, the Services menu item "Activate with Glyfontix" always adds and activates them.
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     @MainActor static var model: LibraryModel?
     /// Files that arrive before the model exists, as when Finder launches the app to open them.
     @MainActor private static var waiting: [(urls: [URL], activate: Bool)] = []
 
     @MainActor static func hand(_ urls: [URL], activate: Bool) {
         guard let model else { waiting.append((urls, activate)); return }
-        model.open(urls, activate: activate)
+        model.open(urls, activate: activate, notifyActivation: activate)
         NSApp.activate()
     }
 
     @MainActor static func modelReady(_ model: LibraryModel) {
         self.model = model
-        for item in waiting { model.open(item.urls, activate: item.activate) }
+        for item in waiting { model.open(item.urls, activate: item.activate, notifyActivation: item.activate) }
         waiting = []
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list]
     }
 
     static let dockActivatesKey = "DockDropActivates"
@@ -783,5 +817,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         let defaults = UserDefaults.standard
         return !defaults.bool(forKey: "ShowsMenuBarExtra") && !defaults.bool(forKey: LibraryModel.autoActivationKey)
+    }
+}
+
+
+@MainActor
+enum ActivationNotifications {
+    static let storageKey = "ActivationNotifications"
+    private static var pendingNames: [String] = []
+    private static var pendingAutomatic: Task<Void, Never>?
+    private static var enabled: Bool { UserDefaults.standard.bool(forKey: storageKey) }
+
+    static func automatic(_ events: [FontAutoActivation.Event]) {
+        guard enabled else { return }
+        let names = events.filter(\.newlyActivated).map(\.font)
+        guard !names.isEmpty else { return }
+        pendingNames.append(contentsOf: names)
+        guard pendingAutomatic == nil else { return }
+        pendingAutomatic = Task {
+            try? await Task.sleep(for: .seconds(1))
+            let names = Array(Set(pendingNames)).sorted()
+            pendingNames.removeAll()
+            pendingAutomatic = nil
+            let visible = names.prefix(3).formatted(.list(type: .and))
+            let body = names.count > 3
+                ? String(localized: "\(visible) a další písma (celkem \(names.count)).")
+                : visible
+            await deliver(String(localized: "Písma byla automaticky aktivována"), body: body)
+        }
+    }
+
+    static func external(report: ImportReport?, activatedFiles: Int, activationFailed: Bool) async {
+        guard enabled, report?.cancelled != true else { return }
+        if activationFailed || activatedFiles == 0 {
+            await deliver(String(localized: "Písma se nepodařilo aktivovat"),
+                          body: String(localized: "Podrobnosti najdete v Glyfontixu."))
+        } else {
+            let title = report?.issues.isEmpty == false
+                ? String(localized: "Některá písma se nepodařilo přidat")
+                : String(localized: "Písma jsou aktivní")
+            await deliver(title, body: String(localized: "Počet aktivních souborů z výběru: \(activatedFiles)."))
+        }
+    }
+
+    private static func deliver(_ title: String, body: String) async {
+        guard enabled else { return }
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        guard enabled, settings.authorizationStatus == .authorized else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        try? await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 }

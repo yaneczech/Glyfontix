@@ -96,6 +96,9 @@ struct LibraryView: View {
     @State private var advancedResult: (request: SearchRequest, ids: Set<String>)?
     /// The smart set last opened; its row stays marked while the filters are changed, so they can be saved back.
     @State private var smartSet: SmartSet.ID?
+    /// The filters a typography article set, while they are unchanged; the banner above the list belongs to them.
+    @State private var guideRules: SmartSet?
+    @State private var guideTitle = ""
     @State private var naming: SetNaming?
     private let sets = SmartSets.shared
     private let projects = ProjectFontFolders.shared
@@ -129,9 +132,15 @@ struct LibraryView: View {
     @State private var selection: Set<String> = []
     @State private var selectionAnchor: String?
     @State private var board = ComparisonBoard()
-    @State private var pendingRemoval: LibraryFamily.Entry?
+    private struct RemovalRequest: Identifiable {
+        let id = UUID()
+        let records: [FontRecord]
+    }
+    @State private var pendingRemoval: RemovalRequest?
+    @State private var lastRemoval: LibraryModel.RemovedFonts?
+    @State private var restoredFonts = false
+    @State private var showsShapeControls = false
     @State private var removalError: String?
-    @State private var confirmsRemoval = false
     @State private var showsComparison = false
     @State private var workspace = Workspace.fonts
     /// The family whose look-alikes the list shows, closest first; nil for the normal list.
@@ -194,6 +203,32 @@ struct LibraryView: View {
         smartSet = set.id
     }
 
+    /// Carries out a link from a typography article. The library shows what the article talks about.
+    private func applyGuide(_ action: GuideAction, article: String) {
+        switch action {
+        case .workspace(let name):
+            workspace = ["foundries": .foundries, "pairing": .pairing, "discover": .discover][name] ?? .fonts
+        case .preview(let text):
+            workspace = .fonts
+            previewText = text
+        case .filter(let filter):
+            var rules = SmartSet(name: "")
+            rules.system = filter.macOS
+            rules.query = filter.query
+            rules.categories = filter.groups.isEmpty ? nil : Set(filter.groups.compactMap(FontCategory.init(rawValue:)))
+            rules.characters = filter.characters
+            rules.feature = filter.feature
+            rules.featureAny = filter.featureAny
+            rules.featureSample = filter.featureSample
+            rules.language = filter.language
+            open(rules)
+            workspace = .fonts
+            guideTitle = article
+            // What `open` left on screen is what the banner is compared with.
+            DispatchQueue.main.async { guideRules = rules }
+        }
+    }
+
     /// Families a set matches now, when that is known without reading the fonts.
     private func count(of set: SmartSet) -> Int? {
         guard !set.searchesGlyphs else { return nil }
@@ -231,6 +266,24 @@ struct LibraryView: View {
     private var secondary: Color { LibraryTheme.secondary(colorScheme) }
     private var accent: Color { LibraryTheme.accent(colorScheme) }
 
+    @Binding var showsTour: Bool
+    var didFinishTour: () -> Void
+    @State private var tourStep = TourStep.sources
+
+    private func finishTour() {
+        showsTour = false
+        didFinishTour()
+    }
+
+    private func moveTour(_ offset: Int) {
+        let steps = TourStep.allCases
+        let next = tourStep.rawValue + offset
+        guard steps.indices.contains(next) else { finishTour(); return }
+        if tourStep == .filters, case .filters? = panel { panel = nil }
+        workspace = .fonts
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.12)) { tourStep = steps[next] }
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             sidebar
@@ -258,18 +311,35 @@ struct LibraryView: View {
         .environment(\.styleActivation, StyleActivation(
             state: { model.styleActivation(of: $0) },
             set: { entry, active in Task { await model.setActive(styles: [entry], active) } },
-            only: { entry in Task { await model.activateOnly(entry) } }))
+            only: { entry in Task { await model.activateOnly(entry) } },
+            remove: { entry in requestRemoval([entry]) }))
         .overlay(alignment: .trailing) {
             if let panel, panel.familyName == nil {
-                inspector(panel).transition(.move(edge: .trailing).combined(with: .opacity))
+                inspector(panel)
+                    .tourTarget(.filterPanel, active: showsTour && tourStep == .filters)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .animation(.easeOut(duration: 0.18), value: panel != nil)
         .overlay { if targeted && !model.busy { dropTarget } }
+        .overlayPreferenceValue(TourAnchors.self) { anchors in
+            if showsTour {
+                LibraryTourOverlay(step: tourStep, anchors: anchors, previous: { moveTour(-1) },
+                                   next: { moveTour(1) }, finish: finishTour)
+            }
+        }
+        .onChange(of: showsTour) { _, visible in
+            if visible {
+                tourStep = .sources
+                workspace = .fonts
+                panel = nil
+            }
+        }
         .ignoresSafeArea(edges: .top)
         .onDrop(of: [.fileURL], isTargeted: $targeted, perform: model.receiveDrop)
         .onExitCommand {
-            if panel != nil { panel = nil }
+            if showsTour { finishTour() }
+            else if panel != nil { panel = nil }
             else if specimen != nil { specimen = nil }
             else { selection = []; selectionAnchor = nil }
         }
@@ -309,8 +379,8 @@ struct LibraryView: View {
         }
         .task(id: similarTo) { if similarTo != nil { await model.preparePairing() } }
         // The shape filter reads the pairing profiles: measured once the filters open or a set uses them.
-        .task(id: ShapeNeed(active: filtersOpen || !shape.isEmpty, revision: model.libraryRevision &+ model.systemRevision)) {
-            if filtersOpen || !shape.isEmpty { await model.preparePairing() }
+        .task(id: ShapeNeed(active: (filtersOpen && showsShapeControls) || !shape.isEmpty, revision: model.libraryRevision &+ model.systemRevision)) {
+            if (filtersOpen && showsShapeControls) || !shape.isEmpty { await model.preparePairing() }
         }
         .onChange(of: model.tags) { _, available in
             if let tag, !available.contains(tag) { self.tag = nil }
@@ -331,16 +401,10 @@ struct LibraryView: View {
             }
             Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { model.activationError = nil }
         } message: { Text(model.activationError ?? "") }
-        .alert(String(localized: "Odebrat písmo z knihovny?", comment: "Confirmation title for removing a managed font"), isPresented: $confirmsRemoval, presenting: pendingRemoval) { entry in
-            Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
-                Task { await removeManagedFont(entry) }
-            }
-            Button(String(localized: "Zrušit", comment: "Cancel button of a confirmation"), role: .cancel) {}
-        } message: { entry in
-            let styles = model.managedRecord(for: entry)?.faces.map { "\($0.family) \($0.style)" }.joined(separator: ", ") ?? entry.face.style
-            Text(String(localized: "Spravovaný soubor \(entry.fileName) se případně deaktivuje a přesune do koše. Původní soubor zůstane na místě. Řezy v souboru: \(styles).", comment: "Removal confirmation listing the managed filename and every affected style"))
+        .sheet(item: $pendingRemoval) { request in
+            removalConfirmation(request.records)
         }
-        .alert(String(localized: "Písmo nelze odebrat", comment: "Error title for failed library removal"), isPresented: Binding(
+        .alert(String(localized: "Změnu v knihovně nelze dokončit"), isPresented: Binding(
             get: { removalError != nil }, set: { if !$0 { removalError = nil } }
         )) {
             Button(String(localized: "OK", comment: "Button that dismisses an alert"), role: .cancel) { removalError = nil }
@@ -405,6 +469,7 @@ struct LibraryView: View {
                             selected: showsSystem) { select(system: true, tag: nil) }
             }
             .clipShape(RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
+            .tourTarget(.sources, active: showsTour)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -418,7 +483,7 @@ struct LibraryView: View {
                                 TagPill(title: value, selected: !showsSystem && tag == value) {
                                     select(system: false, tag: tag == value && !showsSystem ? nil : value)
                                 }
-                                .modifier(DropTarget(shape: Capsule()) { assignTag(value, $0) })
+        .modifier(DropTarget(shape: Capsule()) { assignTag(value, $0) })
                                 .contextMenu {
                                     let project = model.families(matching: "", tag: value)
                                     if let state = model.activation(of: project) { projectMenu(project, state, key: "tag:\(value)") }
@@ -440,6 +505,7 @@ struct LibraryView: View {
                 Text(String(localized: "Přidat písma", comment: "Main sidebar button that imports fonts"))
             }
             .buttonStyle(PillActionButtonStyle(icon: "plus"))
+            .tourTarget(.importFonts, active: showsTour)
             .disabled(model.busy)
             .help(String(localized: "Přidat soubory OTF, TTF nebo složky (⌘O)", comment: "Tooltip of the Add fonts button"))
             Text(String(localized: "Nebo přetáhněte soubory do okna.", comment: "Hint under the Add fonts button"))
@@ -722,7 +788,9 @@ struct LibraryView: View {
 
     private var main: some View {
         Group {
-            if workspace == .discover {
+            if workspace == .typography {
+                TypographyWorkspace(workspace: $workspace) { action, article in applyGuide(action, article: article) }
+            } else if workspace == .discover {
                 DiscoverView(model: model, workspace: $workspace)
             } else if workspace == .pairing {
                 PairingStudio(model: model, workspace: $workspace, anchor: pairingAnchor) { entries in
@@ -762,6 +830,7 @@ struct LibraryView: View {
                 VStack(spacing: 0) {
                     if showsComparison { comparisonShelf.transition(.move(edge: .bottom).combined(with: .opacity)) }
                     statusBar
+                        .task(id: model.report.map { "\($0.imported)-\($0.duplicates)" }) { await dismissCleanReport() }
                 }
                 .animation(.easeOut(duration: 0.2), value: showsComparison)
             }
@@ -860,6 +929,12 @@ struct LibraryView: View {
             } else if let openFoundry {
                 FoundryBreadcrumbs(foundry: openFoundry) { foundry = nil }
                     .padding(.bottom, -8)
+            } else if let guideRules, guideRules.sameRules(as: currentRules) {
+                GuideBanner(title: guideTitle) {
+                    open(SmartSet(name: ""))
+                    self.guideRules = nil
+                }
+                .padding(.bottom, -8)
             }
             // Title and counts share one baseline, the counts a step smaller and quieter.
             // In a narrow window the counts drop to a second line instead of being cut.
@@ -875,9 +950,9 @@ struct LibraryView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                familyLayoutPicker
+                familyLayoutPicker.tourTarget(.layout, active: showsTour)
             }
-            if !currentFamilies.isEmpty {
+            if !currentFamilies.isEmpty || showsTour {
                 toolbar
                 secondaryBar
             } else if !board.candidates.isEmpty {
@@ -938,6 +1013,7 @@ struct LibraryView: View {
             }
             .modifier(WorkspaceField())
             .frame(width: 240)
+            .tourTarget(.search, active: showsTour)
 
             HStack(spacing: 8) {
                 previewSamplesMenu
@@ -951,6 +1027,7 @@ struct LibraryView: View {
             }
             .modifier(WorkspaceField())
             .frame(minWidth: 160)
+            .tourTarget(.preview, active: showsTour)
 
             Button { panel = .filters } label: {
                 HStack(spacing: 7) {
@@ -967,6 +1044,7 @@ struct LibraryView: View {
             }
             .buttonStyle(WorkspaceButtonStyle())
             .help(String(localized: "Jazyk, znaky a funkce OpenType", comment: "Tooltip of the Filters button"))
+            .tourTarget(.filters, active: showsTour)
         }
     }
 
@@ -1141,12 +1219,13 @@ struct LibraryView: View {
             HStack(spacing: 7) {
                 LibraryIcon(name: "columns-2", size: 14)
                 Text(String(localized: "Porovnání", comment: "Title of the comparison shelf where pinned font styles are shown side by side"))
-                if !board.candidates.isEmpty {
-                    Text(verbatim: "\(board.candidates.count)").font(.system(size: 11).monospacedDigit()).foregroundStyle(secondary)
-                }
+                // The room for the count is always there, so the controls beside it do not shift.
+                Text(verbatim: "\(board.candidates.count)").font(.system(size: 11).monospacedDigit()).foregroundStyle(secondary)
+                    .opacity(board.candidates.isEmpty ? 0 : 1).accessibilityHidden(board.candidates.isEmpty)
             }
         }
         .buttonStyle(WorkspaceButtonStyle(compact: true))
+        .tourTarget(.compare, active: showsTour)
         .modifier(DropTarget(shape: Capsule()) { addToComparison($0, before: nil) })
         .accessibilityAddTraits(showsComparison ? .isSelected : [])
         .help(String(localized: "Zobrazit porovnání. Karty sem můžete přetáhnout.", comment: "Tooltip of the comparison button in the header"))
@@ -1290,10 +1369,10 @@ struct LibraryView: View {
                                                                 save: { projectNaming = ProjectFontFolder(name: "", entries: ids) },
                                                                 remove: { if let projectID { projects.remove(ids, from: projectID) } })
                                      },
-                                     removeFromLibrary: model.busy ? nil : { entry in
-                                         pendingRemoval = entry
-                                         confirmsRemoval = true
-                                     },
+                                     removeFromLibrary: model.busy ? nil : { entry in requestRemoval([entry]) },
+                                     removeSelection: !showsSystem && !model.busy && selection.contains(family.name) && selection.count > 1
+                                         ? { requestRemoval(families.filter { selection.contains($0.name) }.compactMap { currentEntry(of: $0) }) }
+                                         : nil,
                                      openSpecimen: { openSpecimen(for: family) },
                                      dragItem: { dragPayload(for: family, in: families) },
                                      dragTitle: { dragTitle(for: family) },
@@ -1419,14 +1498,65 @@ struct LibraryView: View {
         return family.entries.first { $0.id == id } ?? family.entries.first
     }
 
-    private func removeManagedFont(_ entry: LibraryFamily.Entry) async {
-        do {
-            guard let record = model.managedRecord(for: entry) else { throw CocoaError(.fileNoSuchFile) }
-            try await model.trashCopy(record, deactivating: true)
-            board.candidates.removeAll { $0.entry.file == entry.file }
-        } catch {
-            removalError = error.localizedDescription
+    private func requestRemoval(_ entries: [LibraryFamily.Entry]) {
+        guard !model.busy else { return }
+        var seen = Set<String>()
+        let records = entries.compactMap(model.managedRecord(for:)).filter { seen.insert($0.id).inserted }
+        if !records.isEmpty { pendingRemoval = RemovalRequest(records: records) }
+    }
+
+    private func removalConfirmation(_ records: [FontRecord]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Odebrat z knihovny?").font(LibraryTheme.heading(size: 19))
+            Text(String(localized: "Počet spravovaných souborů: \(records.count). Aktivní kopie se deaktivují a soubory se přesunou do koše. Původní soubory zůstanou na místě."))
+                .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(records) { record in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(record.originalName).fontWeight(.semibold)
+                            ForEach(record.faces, id: \.self) { face in
+                                Text("\(face.family) · \(face.style)").foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: min(250, CGFloat(records.reduce(0) { $0 + 34 + $1.faces.count * 18 })))
+            HStack {
+                Spacer()
+                Button(String(localized: "Zrušit", comment: "Cancel button of a confirmation")) { pendingRemoval = nil }
+                    .keyboardShortcut(.cancelAction)
+                Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
+                    pendingRemoval = nil
+                    Task { await removeManagedFonts(records) }
+                }
+            }
         }
+        .padding(22)
+        .frame(width: 465)
+    }
+
+    private func removeManagedFonts(_ records: [FontRecord]) async {
+        do {
+            let removed = try await model.trashCopies(records)
+            let ids = Set(records.map(\.id))
+            board.candidates.removeAll { item in
+                item.entry.file.map { ids.contains($0.deletingLastPathComponent().lastPathComponent) } ?? false
+            }
+            lastRemoval = removed
+            restoredFonts = false
+        } catch { removalError = error.localizedDescription }
+    }
+
+    private func undoRemoval(_ removal: LibraryModel.RemovedFonts) async {
+        do {
+            let issues = try await model.restoreCopies(removal)
+            lastRemoval = nil
+            restoredFonts = true
+            if !issues.isEmpty { removalError = issues.joined(separator: "\n") }
+        } catch { removalError = error.localizedDescription }
     }
 
     private func openSpecimen(for family: LibraryFamily) {
@@ -1558,7 +1688,7 @@ struct LibraryView: View {
     // MARK: Comparison
 
     private var comparisonPalette: SpecimenPalette {
-        SpecimenPalette.preview(ink: comparisonInk, paper: comparisonPaper)
+        SpecimenPalette.preview(ink: comparisonInk, paper: comparisonPaper, dark: colorScheme == .dark)
     }
 
     /// The shelf keeps at least 180 pt and leaves room for the header and a card above it.
@@ -1746,7 +1876,8 @@ struct LibraryView: View {
                 LibraryFilters(languages: model.languages, characters: $characterQuery, language: $language,
                                feature: $featureTag, featureAny: $featureAny, context: $featureSample, shape: $shape,
                                activation: $activationFilter, showsActivation: !showsSystem,
-                               shapeDomains: model.shapeDomains(system: showsSystem))
+                               shapeDomains: (showsShapeControls || !shape.isEmpty) ? model.shapeDomains(system: showsSystem) : nil,
+                               showsShapeControls: $showsShapeControls)
             case .tags(let name):
                 FamilyTags(name: name, model: model)
             case .palette:
@@ -1774,6 +1905,15 @@ struct LibraryView: View {
 
     // MARK: Status bar
 
+    /// A clean import result needs no action, so it leaves by itself. One with problems, a stopped one,
+    /// and anything read aloud by VoiceOver stay until closed.
+    private func dismissCleanReport() async {
+        guard let report = model.report, report.issues.isEmpty, !report.cancelled,
+              !NSWorkspace.shared.isVoiceOverEnabled else { return }
+        do { try await Task.sleep(for: .seconds(6)) } catch { return }
+        model.clearReport()
+    }
+
     @ViewBuilder private var statusBar: some View {
         if model.importing {
             footer {
@@ -1788,6 +1928,24 @@ struct LibraryView: View {
                 Spacer()
                 Button(action: model.cancelImport) { IconLabel(icon: "x", title: String(localized: "Zastavit", comment: "Button that cancels the running import"), size: 12) }
                     .buttonStyle(WorkspaceButtonStyle())
+            }
+        } else if let removal = lastRemoval {
+            footer {
+                Text(String(localized: "Přesunuto do koše: \(removal.files.count)"))
+                Spacer()
+                Button(String(localized: "Zpět")) { Task { await undoRemoval(removal) } }
+                    .buttonStyle(WorkspaceButtonStyle(compact: true)).disabled(model.busy)
+                Button { lastRemoval = nil } label: { LibraryIcon(name: "x", size: 12) }
+                    .accessibilityLabel(String(localized: "Zavřít výsledek", comment: "VoiceOver label of the button that hides the import result"))
+                    .buttonStyle(WorkspaceButtonStyle(compact: true))
+            }
+        } else if restoredFonts {
+            footer {
+                Text("Písma obnovena do knihovny")
+                Spacer()
+                Button { restoredFonts = false } label: { LibraryIcon(name: "x", size: 12) }
+                    .accessibilityLabel(String(localized: "Zavřít výsledek", comment: "VoiceOver label of the button that hides the import result"))
+                    .buttonStyle(WorkspaceButtonStyle(compact: true))
             }
         } else if let report = model.report {
             footer {
@@ -2180,7 +2338,7 @@ private struct TagPill: View {
     }
 }
 
-private struct FilterChip: View {
+struct FilterChip: View {
     let icon: String
     let title: String
     let remove: () -> Void
@@ -2202,7 +2360,7 @@ private struct FilterChip: View {
 }
 
 /// The preview size slider, in the look every slider shares. VoiceOver and the keyboard get a system slider underneath.
-private struct RoundSlider: View {
+struct RoundSlider: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     private let knob = SliderLook.knob
@@ -2234,7 +2392,7 @@ private struct RoundSlider: View {
 }
 
 /// The preview size as an editable number: type a value and press Return, or use ↑ ↓ to step by one point.
-private struct SizeField: View {
+struct SizeField: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     @State private var text = ""

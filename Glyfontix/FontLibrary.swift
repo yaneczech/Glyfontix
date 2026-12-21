@@ -116,24 +116,95 @@ actor FontLibrary {
         return moved
     }
 
+    struct RemovedCopy: Sendable {
+        let record: FontRecord
+        let trashURL: URL
+        let scope: CTFontManagerScope?
+        let whileRunning: Bool
+    }
+
     func trashCopy(_ record: FontRecord, deactivating: Bool) throws {
-        let file = fileURL(for: record)
-        let directory = file.deletingLastPathComponent()
+        _ = try trashCopies([record], deactivating: deactivating)
+    }
+
+    func trashCopies(_ records: [FontRecord], deactivating: Bool = true) throws -> [RemovedCopy] {
         try FontActivation.serialized {
-            let folder = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-            let font = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-            guard folder.isDirectory == true, folder.isSymbolicLink != true,
-                  font.isRegularFile == true, font.isSymbolicLink != true,
-                  readRecord(at: directory)?.id == record.id else { throw CocoaError(.fileNoSuchFile) }
-            let active = FontActivation.activeFiles().contains(FontActivation.normalized(file))
-            if active && !deactivating {
+            let paths = records.map(fileURL(for:))
+            for (record, file) in zip(records, paths) {
+                let directory = file.deletingLastPathComponent()
+                let folder = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                let font = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+                guard folder.isDirectory == true, folder.isSymbolicLink != true,
+                      font.isRegularFile == true, font.isSymbolicLink != true,
+                      readRecord(at: directory)?.id == record.id else { throw CocoaError(.fileNoSuchFile) }
+            }
+            let active = FontActivation.activeFiles()
+            let registered = paths.filter { active.contains(FontActivation.normalized($0)) }
+            let temporary = Set(FontActivation.whileRunningFiles.map(FontActivation.normalized))
+            if !registered.isEmpty && !deactivating {
                 throw FontActivation.Failure.coreText(String(localized: "Před přesunem do koše kopii deaktivujte.", comment: "Error when trying to trash a font copy that is still active"))
             }
-            try FontActivation.replacing(active ? [file] : [], unregister: FontActivation.unregisterRecordingScope,
-                                         restore: FontActivation.register) {
-                try files.trashItem(at: directory, resultingItemURL: nil)
+            var scopes: [URL: CTFontManagerScope] = [:]
+            var removed: [RemovedCopy] = []
+            try FontActivation.replacing(registered, unregister: { file in
+                let scope = try FontActivation.unregisterRecordingScope(file)
+                scopes[file] = scope
+                return scope
+            }, restore: FontActivation.register) {
+                do {
+                    for (record, file) in zip(records, paths) {
+                        var destination: NSURL?
+                        try files.trashItem(at: file.deletingLastPathComponent(), resultingItemURL: &destination)
+                        guard let destination else { throw CocoaError(.fileWriteUnknown) }
+                        removed.append(RemovedCopy(record: record, trashURL: destination as URL,
+                                                   scope: scopes[file], whileRunning: temporary.contains(FontActivation.normalized(file))))
+                    }
+                } catch {
+                    var issues: [String] = []
+                    for item in removed.reversed() {
+                        do { try files.moveItem(at: item.trashURL, to: fileURL(for: item.record).deletingLastPathComponent()) }
+                        catch { issues.append(error.localizedDescription) }
+                    }
+                    if !issues.isEmpty {
+                        throw FontActivation.Failure.rollback(deactivation: error.localizedDescription, restoration: issues)
+                    }
+                    throw error
+                }
             }
-            if active { FontActivation.markWhileRunning([file], false) }
+            FontActivation.markWhileRunning(registered, false)
+            return removed
+        }
+    }
+
+    /// The files stay restored if macOS refuses to register one or more of them.
+    func restoreCopies(_ removed: [RemovedCopy]) throws -> [String] {
+        try FontActivation.serialized {
+            var restored: [RemovedCopy] = []
+            do {
+                for item in removed {
+                    let directory = fileURL(for: item.record).deletingLastPathComponent()
+                    try files.moveItem(at: item.trashURL, to: directory)
+                    restored.append(item)
+                }
+            } catch {
+                var issues: [String] = []
+                for item in restored.reversed() {
+                    do { try files.moveItem(at: fileURL(for: item.record).deletingLastPathComponent(), to: item.trashURL) }
+                    catch { issues.append(error.localizedDescription) }
+                }
+                if !issues.isEmpty {
+                    throw FontActivation.Failure.rollback(deactivation: error.localizedDescription, restoration: issues)
+                }
+                throw error
+            }
+            var issues: [String] = []
+            for item in restored {
+                guard let scope = item.scope else { continue }
+                let setting: ActivationScope = item.whileRunning ? .whileRunning : scope == .persistent ? .persistent : .session
+                do { try FontActivation.setActiveLocked([fileURL(for: item.record)], active: true, scope: setting) }
+                catch { issues.append("\(item.record.originalName): \(error.localizedDescription)") }
+            }
+            return issues
         }
     }
 
@@ -543,7 +614,7 @@ enum FontActivation {
         try serialized { try setActiveLocked(files, active: active, scope: scope) }
     }
 
-    private static func setActiveLocked(_ files: [URL], active: Bool, scope: ActivationScope) throws {
+    fileprivate static func setActiveLocked(_ files: [URL], active: Bool, scope: ActivationScope) throws {
         let current = activeFiles()
         if active {
             let pending = files.filter { !current.contains(normalized($0)) }
@@ -746,6 +817,7 @@ enum FontAutoActivation {
         let font: String
         let app: String?
         let date: Date
+        let newlyActivated: Bool
     }
 
     /// Library files by PostScript name and by family name, kept current by the model.
@@ -810,23 +882,93 @@ enum FontAutoActivation {
         let app = NSRunningApplication(processIdentifier: pid)?.localizedName
         // A batch switching fonts on or off may be running detached: wait for it, then look at what is active.
         FontActivation.serialized {
-            let active = FontActivation.activeFiles()
+            var active = FontActivation.activeFiles()
             for (name, files) in wanted {
                 var any = false
+                var newlyActivated = false
                 for file in files {
-                    if !active.contains(FontActivation.normalized(file)) {
+                    let path = FontActivation.normalized(file)
+                    if !active.contains(path) {
                         // Same lifetime as a font switched on by hand, so quitting releases it under the "while running" scope.
                         let scope = ActivationScope.current
                         guard (try? FontActivation.register(file, scope: scope.coreText)) != nil else { continue }
                         FontActivation.markWhileRunning([file], scope == .whileRunning)
+                        active.insert(path)
+                        newlyActivated = true
                     }
                     answered.append(file)
                     any = true
                 }
-                if any { events.append(Event(font: name, app: app, date: .now)) }
+                if any { events.append(Event(font: name, app: app, date: .now, newlyActivated: newlyActivated)) }
             }
         }
         if !events.isEmpty { self.answered(events) }
         return Array(Set(answered))
+    }
+}
+
+// MARK: Backup
+
+/// What a restore added to the library, and what it left alone.
+struct BackupMergeReport: Sendable {
+    var fontsAdded = 0
+    var fontsPresent = 0
+    var fontsRejected = 0
+    var tagsAdded = 0
+}
+
+extension FontLibrary {
+    /// The library's own files, for a backup: the font folders, the tags and the hand-set groups.
+    nonisolated var backupParts: (fonts: URL, tags: URL, categories: URL) { (objects, tagFile, categoryFile) }
+
+    /// Adds what a backup holds and the library lacks. Nothing here is replaced or removed.
+    /// The backup is untrusted: each item must be a readable font whose name is the fingerprint of its file.
+    func merge(backup: URL) throws -> BackupMergeReport {
+        var report = BackupMergeReport()
+        try files.createDirectory(at: objects, withIntermediateDirectories: true)
+        let source = backup.appending(path: "Fonts", directoryHint: .isDirectory)
+        let directories = (try? files.contentsOfDirectory(at: source, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)) ?? []
+        let decoder = JSONDecoder()
+        for directory in directories {
+            try Task.checkCancellation()
+            let id = directory.lastPathComponent
+            guard id.utf8.count == 64, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { continue }
+            let destination = objects.appending(path: id, directoryHint: .isDirectory)
+            if readRecord(at: destination) != nil { report.fontsPresent += 1; continue }
+            guard let record = readRecord(at: directory, decoder: decoder),
+                  record.storedName == URL(fileURLWithPath: record.storedName).lastPathComponent,
+                  let fingerprint = try? fingerprint(of: directory.appending(path: record.storedName)), fingerprint == id else {
+                report.fontsRejected += 1
+                continue
+            }
+            let staging = objects.appending(path: ".restore-\(UUID().uuidString)", directoryHint: .isDirectory)
+            defer { try? files.removeItem(at: staging) }
+            do {
+                try files.copyItem(at: directory, to: staging)
+                if files.fileExists(atPath: destination.path) { try files.removeItem(at: destination) }
+                try files.moveItem(at: staging, to: destination)
+                report.fontsAdded += 1
+            } catch {
+                report.fontsRejected += 1
+            }
+        }
+
+        if let data = try? Data(contentsOf: backup.appending(path: "tags.json")),
+           let theirs = try? decoder.decode([String: Set<String>].self, from: data) {
+            var current = try tags()
+            for (family, tags) in theirs {
+                let before = current[family, default: []].count
+                current[family, default: []].formUnion(tags)
+                report.tagsAdded += current[family, default: []].count - before
+            }
+            try JSONEncoder().encode(current).write(to: tagFile, options: .atomic)
+        }
+        if let data = try? Data(contentsOf: backup.appending(path: "categories.json")),
+           let theirs = try? decoder.decode([String: FontCategory].self, from: data) {
+            var current = try categoryOverrides()
+            for (family, category) in theirs where current[family] == nil { current[family] = category }
+            try JSONEncoder().encode(current).write(to: categoryFile, options: .atomic)
+        }
+        return report
     }
 }

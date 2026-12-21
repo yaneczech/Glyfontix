@@ -18,9 +18,13 @@ struct FoundryFolder: Identifiable, Hashable {
     private(set) var revision = 0
     private var cache: [String: NSImage] = [:]
 
-    private var folder: URL {
+    /// Where the logos are kept; a restored backup copies its own here.
+    var folder: URL {
         URL.applicationSupportDirectory.appending(path: "Glyfontix/FoundryLogos", directoryHint: .isDirectory)
     }
+
+    /// Forgets what was read, after logos were added from a backup.
+    func reload() { cache.removeAll(); revision += 1 }
 
     private static let kinds = ["svg", "pdf", "png"]
 
@@ -133,12 +137,22 @@ struct FoundryBrowser: View {
         }
     }
 
+    /// "2 foundries · 7 families", plus the families whose fonts name no foundry, which have a tile of their own.
+    private var summary: String {
+        var parts = [Plural.foundries(folders.filter { !$0.name.isEmpty }.count), Plural.families(familyCount)]
+        let unlisted = folders.filter { $0.name.isEmpty }.reduce(0) { $0 + $1.families.count }
+        if unlisted > 0 {
+            parts.append(String(localized: "\(unlisted) bez uvedení", comment: "Foundries header: number of families whose fonts name no foundry"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 16) {
             WorkspaceTabs(selection: $workspace)
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text(String(localized: "Písmolijny", comment: "Foundries workspace page title")).font(LibraryTheme.heading(size: 32)).accessibilityAddTraits(.isHeader)
-                Text(verbatim: "\(Plural.foundries(folders.filter { !$0.name.isEmpty }.count)) · \(Plural.families(familyCount))")
+                Text(verbatim: summary)
                     .font(LibraryTheme.heading(size: 22)).foregroundStyle(secondary).monospacedDigit()
             }
             .lineLimit(1)

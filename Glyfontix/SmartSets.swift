@@ -132,6 +132,16 @@ extension SmartSet {
         store()
     }
 
+    /// Adds the sets of a backup whose ids are not here yet. Returns how many.
+    func merge(_ data: Data) -> Int {
+        guard let stored = try? JSONDecoder().decode([Stored].self, from: data) else { return 0 }
+        let known = Set(all.map(\.id))
+        let added = stored.compactMap(\.set).filter { !known.contains($0.id) }
+        all += added
+        if !added.isEmpty { store() }
+        return added.count
+    }
+
     func remove(_ id: SmartSet.ID) { all.removeAll { $0.id == id }; store() }
 
     private func store() {

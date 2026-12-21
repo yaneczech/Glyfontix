@@ -13,6 +13,7 @@ struct LibraryFilters: View {
     /// Off for the macOS source, where every font is active.
     var showsActivation = true
     let shapeDomains: [ShapeFilter.Axis: ClosedRange<Double>]?
+    @Binding var showsShapeControls: Bool
     @State private var languageSearch = ""
     @State private var showsLanguages = false
     /// The tag being typed, before it joins the chosen ones.
@@ -26,7 +27,7 @@ struct LibraryFilters: View {
                         hint: String(localized: "Rodiny z knihovny podle toho, kolik z nich je zapnuto v macOS. Lze zvolit víc stavů.", comment: "Hint under the Activation filter")) {
                     VStack(spacing: 1) {
                         ForEach(ActivationFilter.allCases, id: \.self) { state in
-                            OptionRow(title: state.title, selected: activation.contains(state)) {
+                            OptionRow(title: state.title, selected: activation.contains(state), checkbox: true) {
                                 if activation.contains(state) { activation.remove(state) } else { activation.insert(state) }
                             }
                         }
@@ -61,7 +62,12 @@ struct LibraryFilters: View {
                 }
             }
             section(String(localized: "Tvar", comment: "Filter section title: filter fonts by measured letter shape"), hint: String(localized: "Měří se běžný řez každé rodiny. Rozsah posuvníků odpovídá písmům v aktuálním zdroji.", comment: "Hint under the Shape filter")) {
-                ShapeFilterSection(shape: $shape, domains: shapeDomains)
+                if showsShapeControls || !shape.isEmpty {
+                    ShapeFilterSection(shape: $shape, domains: shapeDomains)
+                } else {
+                    Button(String(localized: "Zobrazit filtry tvaru")) { showsShapeControls = true }
+                        .buttonStyle(WorkspaceButtonStyle())
+                }
             }
             Hairline()
             Button {
@@ -121,12 +127,22 @@ struct OptionRow: View {
     let title: String
     var detail: String? = nil
     let selected: Bool
+    /// For rows where several can be on at once: an empty box says so before anything is chosen.
+    var checkbox = false
     let action: () -> Void
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
+                if checkbox {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(selected ? LibraryTheme.accent(scheme) : .clear)
+                        .strokeBorder(selected ? LibraryTheme.accent(scheme) : LibraryTheme.control(scheme), lineWidth: 1.5)
+                        .overlay { if selected { LibraryIcon(name: "check", size: 10).foregroundStyle(LibraryTheme.card(scheme)) } }
+                        .frame(width: 15, height: 15)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).lineLimit(1).font(.system(size: 12.5, weight: selected ? .semibold : .regular))
                     if let detail {
@@ -134,7 +150,7 @@ struct OptionRow: View {
                     }
                 }
                 Spacer()
-                if selected { LibraryIcon(name: "check", size: 13).foregroundStyle(LibraryTheme.accent(scheme)) }
+                if selected, !checkbox { LibraryIcon(name: "check", size: 13).foregroundStyle(LibraryTheme.accent(scheme)) }
             }.frame(maxWidth: .infinity, minHeight: 24, alignment: .leading).padding(.vertical, 3)
         }
         .buttonStyle(WorkspaceButtonStyle(compact: true))
@@ -170,6 +186,7 @@ struct LibraryFamilyRow: View {
     var activateShown: (() -> Void)? = nil
     var projectMenu: ((LibraryFamily.Entry) -> ProjectFontMenu)? = nil
     var removeFromLibrary: ((LibraryFamily.Entry) -> Void)? = nil
+    var removeSelection: (() -> Void)? = nil
     let openSpecimen: () -> Void
     let dragItem: () -> ComparisonDrag
     let dragTitle: () -> String
@@ -321,6 +338,9 @@ struct LibraryFamilyRow: View {
                 Divider()
                 Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
                     removeFromLibrary(entry)
+                }
+                if let removeSelection {
+                    Button(String(localized: "Odebrat výběr z knihovny"), role: .destructive, action: removeSelection)
                 }
             }
         }
@@ -475,6 +495,9 @@ struct LibraryFamilyRow: View {
                 Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
                     removeFromLibrary(entry)
                 }
+                if let removeSelection {
+                    Button(String(localized: "Odebrat výběr z knihovny"), role: .destructive, action: removeSelection)
+                }
             }
         }
     }
@@ -484,7 +507,7 @@ struct LibraryFamilyRow: View {
 /// The pull of a roller blind on a card's bottom edge: click it, or drag it down, to open the card on its styles,
 /// glyphs and info. While the card is open the same pull also sits right under the row, where the eye still is,
 /// so a long card closes without scrolling to its end. The arrow says which way the card will move.
-private struct CardPull: View {
+struct CardPull: View {
     @Binding var expanded: Bool
     let ink: Color
     let secondary: Color
@@ -494,6 +517,7 @@ private struct CardPull: View {
     var rail = false
     /// Shared with the card's other pull, so the shape can move between them.
     var space: Namespace.ID? = nil
+    var expandHelp: String? = nil
     @State private var hovering = false
     @State private var drag: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -535,7 +559,7 @@ private struct CardPull: View {
         .onDisappear { if hovering { NSCursor.pop(); hovering = false } }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: hovering)
         .help(expanded ? String(localized: "Sbalit kartu (mezerník)", comment: "Tooltip of the button that collapses a font card's styles, glyphs and info")
-                       : String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card"))
+                       : (expandHelp ?? String(localized: "Řezy, glyfy a informace o písmu (mezerník)", comment: "Tooltip of the button that expands a font card")))
         .accessibilityLabel(expanded ? String(localized: "Sbalit kartu", comment: "VoiceOver label of the handle that closes a font card")
                                      : String(localized: "Rozbalit kartu", comment: "VoiceOver label of the handle that opens a font card"))
     }
@@ -800,6 +824,7 @@ private struct OpenTypeFeaturePicker: View {
     @Binding var featureAny: Bool
     @Binding var draft: String
     @Environment(\.colorScheme) private var scheme
+    @FocusState private var draftFocused: Bool
 
     private static let quick = ["liga", "dlig", "salt", "ss01", "smcp", "onum"]
     /// Tags offered while typing: the discretionary ones by name, plus the shaping features people look for.
@@ -842,6 +867,7 @@ private struct OpenTypeFeaturePicker: View {
                 LibraryIcon(name: "search", size: 13).foregroundStyle(secondary)
                 TextField(String(localized: "Kód nebo název funkce", comment: "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name"), text: $draft)
                     .accessibilityLabel(String(localized: "Přidat funkci OpenType", comment: "VoiceOver label of the OpenType feature field"))
+                    .focused($draftFocused)
                     .onSubmit(commit)
             }
             .modifier(WorkspaceField())
@@ -862,7 +888,7 @@ private struct OpenTypeFeaturePicker: View {
                         }
                     }
                 }
-            } else {
+            } else if draftFocused {
                 let matches = suggestions.isEmpty ? FeatureTags.parse(draft).filter { !tags.contains($0) } : suggestions
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(matches, id: \.self) { tag in
@@ -1053,6 +1079,7 @@ struct StyleActivation {
     var state: @MainActor (LibraryFamily.Entry) -> StyleActivationState? = { _ in nil }
     var set: @MainActor (LibraryFamily.Entry, Bool) -> Void = { _, _ in }
     var only: @MainActor (LibraryFamily.Entry) -> Void = { _ in }
+    var remove: (@MainActor (LibraryFamily.Entry) -> Void)? = nil
 }
 
 extension EnvironmentValues {
@@ -1060,6 +1087,21 @@ extension EnvironmentValues {
 }
 
 /// Every style of a family under one another, ordered by width, then weight, uprights before their italics.
+struct FontStyleLabel: View {
+    let name: String
+    let weight: Int?
+    var selected = false
+    let secondary: Color
+
+    var body: some View {
+        Text(name).font(.system(size: 11.5, weight: selected ? .semibold : .medium))
+        if let weight, weight > 0 {
+            Text(verbatim: "\(weight)").font(.system(size: 11).monospacedDigit())
+                .foregroundStyle(secondary)
+        }
+    }
+}
+
 struct FamilyStyles: View {
     private struct Order: Sendable { let id: String; let weight: Int; let width: Int; let italic: Bool }
 
@@ -1070,6 +1112,10 @@ struct FamilyStyles: View {
             Button(String(localized: "Aktivovat tento řez", comment: "Menu item switching one style of a family on, leaving the others as they are")) { activation.set(entry, true) }
         }
         Button(String(localized: "Aktivovat jen tento řez", comment: "Menu item switching one style on and every other style of the family off")) { activation.only(entry) }
+        if entry.file != nil, let remove = activation.remove {
+            Divider()
+            Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) { remove(entry) }
+        }
     }
 
     /// The tooltip of a style's bolt; a style sharing its file says that the others come with it.
@@ -1095,6 +1141,7 @@ struct FamilyStyles: View {
     let settings: TypeSettings
     let secondaryOpacity: Double
     var wrapsPreview = false
+    var inspectorInset: CGFloat? = nil
     @Binding var selectedID: String
     @State private var order: [Order] = []
     @State private var hovered: String?
@@ -1102,6 +1149,7 @@ struct FamilyStyles: View {
     @Environment(\.styleActivation) private var activation
 
     var body: some View {
+        let highlightInset = inspectorInset ?? 18
         let ranked = order.compactMap { item in entries.first { $0.id == item.id }.map { ($0, item) } }
         VStack(alignment: .leading, spacing: 4) {
             ForEach(ranked, id: \.0.id) { entry, item in
@@ -1109,11 +1157,8 @@ struct FamilyStyles: View {
                 let style = activation.state(entry)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(entry.face.style).font(.system(size: 11.5, weight: current ? .semibold : .medium))
-                        if item.weight > 0 {
-                            Text(verbatim: "\(item.weight)").font(.system(size: 11).monospacedDigit())
-                                .foregroundStyle(Color(color).opacity(secondaryOpacity))
-                        }
+                        FontStyleLabel(name: entry.face.style, weight: item.weight, selected: current,
+                                       secondary: Color(color).opacity(secondaryOpacity))
                         if let style {
                             // Each style can be switched on its own, right beside its name, so the switch reads as
                             // part of the label. An inactive bolt stays out of sight until the row is pointed at,
@@ -1136,13 +1181,13 @@ struct FamilyStyles: View {
                 }
                 // The style shown in the card above sits on a quiet field, like a selected row in a list, with a coral
                 // dot in the margin: no line of its own, so nothing meets the coral rule of the open tab above.
-                // The field bleeds 18 pt into the margin, so the type keeps its column with the tabs.
-                .padding(.horizontal, 18)
+                // Extend the field into the margin while keeping the sample aligned with the tabs.
+                .padding(.horizontal, highlightInset)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(color).opacity(current ? 0.07 : (hovered == entry.id ? 0.035 : 0)),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(.horizontal, -18)
+                            in: RoundedRectangle(cornerRadius: inspectorInset == nil ? 10 : 0, style: .continuous))
+                .padding(.horizontal, -highlightInset)
                 .contentShape(Rectangle())
                 .onHover { hovered = $0 ? entry.id : (hovered == entry.id ? nil : hovered) }
                 .onTapGesture { selectedID = entry.id }

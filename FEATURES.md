@@ -107,22 +107,28 @@ A native macOS font manager (macOS 14 or later, SwiftUI). See the [roadmap](PLAN
 - Save pairs (Saved tab) and reopen or remove them. A saved pair that cannot be read does not empty the list.
 - 👍 / 👎 ratings personalise the scoring weights. Ratings can be taken back, and learned weights can be reset (asks first).
 
-## Discover (Google Fonts)
+## Typography
 
-- Discover workspace (⌘4), off until you agree; nothing is downloaded beforehand.
+- Typography workspace (⌘5): short practical articles on terms, typesetting principles and Czech and English punctuation, with right and wrong examples.
+- Search through the full text; choose the article language.
+- Article buttons set sample text or filters in the library.
+
+## Google Fonts
+
+- Google Fonts workspace (⌘4), off until you agree; nothing is downloaded beforehand.
 - Browse the public Google Fonts catalog (nearly 2,000 families). The catalog is cached and refreshed when it is older than a day; it can also be refreshed by hand.
 - Live previews in each family, using small font subsets for the text shown. Missing characters are reported (for example Czech letters a font lacks).
-- Discover has its own preview text, separate from the library's. For a custom text Google receives only its characters, sorted and without repeats, never the text itself.
+- Google Fonts has its own preview text, separate from the library's. For a custom text Google receives only its characters, sorted and without repeats, never the text itself.
 - Search by family or designer. Filter by group, Central European Latin coverage and variable fonts. Sort by popularity, trending, newest or name.
 - The bolt before the name adds and activates a family; Add only downloads it into the library. Families you already have show "In library", and their bolt toggles activation.
 - Context menu: add, add and activate, open on fonts.google.com.
 
 ## Settings
 
-- **General:** appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English) with relaunch, default preview text and size, and the Discover switch.
+- **General:** appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English) with relaunch, default preview text and size, and the Google Fonts switch.
 - **Samples:** your own groups of sample strings for the Samples menu, editable and reorderable. Removing a group asks first.
 - **Activation:** scope, restore on launch, activation of fonts dropped on the Dock icon, automatic activation with recent events, menu bar icon.
-- **Library:** location and counts with Reveal in Finder, move unreadable items to the Trash, manage watched folders and open Duplicates and Conflicts.
+- **Library:** backup and restore in one ZIP (restoring only adds what is missing and checks every font), location and counts with Reveal in Finder, move unreadable items to the Trash, manage watched folders and open Duplicates and Conflicts.
 - **About:** version and build, licence (GPL), notices for Lucide, Hyperglot and CLDR. Check for updates (menu and About): asks GitHub for the latest release and opens its page; an optional daily check at launch is off by default. Nothing is downloaded or installed.
 
 ## macOS integration
@@ -136,7 +142,7 @@ A native macOS font manager (macOS 14 or later, SwiftUI). See the [roadmap](PLAN
 ## Keyboard
 
 - The **View** menu lists the workspaces, preview size, Negative and Comparison with their shortcuts.
-- ⌘1–⌘4: Fonts, Foundries, Pairing, Discover.
+- ⌘1–⌘5: Fonts, Foundries, Pairing, Google Fonts, Typography.
 - ⌘O: add fonts. ⌘F: find a font (jumps to the search field). ⌘,: Settings. ⌘[: back from a foundry.
 - ⌘− / ⌘=: preview size in 8 pt steps.
 - ⇧⌘N: negative for all cards. ⇧⌘P: show or hide the comparison shelf.

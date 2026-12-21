@@ -181,8 +181,8 @@ enum PairReason: Sendable, Hashable {
         case let .sameFoundry(name): String(localized: "Stejná písmolijna \(name)", comment: "Pairing reason. %@ is the foundry or vendor code")
         case let .sameDesigner(name): String(localized: "Stejný autor: \(name)", comment: "Pairing reason. %@ is the type designer's name")
         case let .xHeight(percent):
-            percent == 0 ? String(localized: "Stejná výška x", comment: "Pairing reason: both fonts have the same x-height")
-                : String(localized: "Výška x ±\(percent) %", comment: "Pairing reason: the x-heights differ by at most %lld percent")
+            percent == 0 ? String(localized: "Stejná střední výška", comment: "Pairing reason: both fonts have the same x-height")
+                : String(localized: "Střední výška ±\(percent) %", comment: "Pairing reason: the x-heights differ by at most %lld percent")
         case .width: String(localized: "Příbuzná šířka", comment: "Pairing reason: the letters are similarly wide")
         case .bookText: String(localized: "Klidné písmo pro text", comment: "Pairing reason: the text font is calm and readable at small sizes")
         case .fullFamily: String(localized: "Text má kurzívu i tučný řez", comment: "Pairing reason: the text family includes italic and bold styles")

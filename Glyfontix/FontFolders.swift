@@ -44,6 +44,16 @@ struct ProjectFontFolder: Codable, Identifiable {
         save(folder)
     }
 
+    /// Adds the projects of a backup whose ids are not here yet. Returns how many.
+    func merge(_ data: Data) -> Int {
+        guard let theirs = try? JSONDecoder().decode([ProjectFontFolder].self, from: data) else { return 0 }
+        let known = Set(all.map(\.id))
+        let added = theirs.filter { !known.contains($0.id) }
+        all += added
+        if !added.isEmpty { store() }
+        return added.count
+    }
+
     func delete(_ id: UUID) {
         all.removeAll { $0.id == id }
         store()

@@ -12,6 +12,16 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ · Přetáhnout do porovnání" : {
       "comment" : "Tooltip of a specimen style. %@ is the style name; dragging adds it to the comparison",
       "localizations" : {
@@ -19,6 +29,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · Drag to the comparison"
+          }
+        }
+      }
+    },
+    "%@ a další písma (celkem %lld)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and more (%2$lld fonts in total)."
           }
         }
       }
@@ -105,6 +125,17 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld min čtení" : {
+      "comment" : "Typography card: reading time. %lld is minutes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min read"
           }
         }
       }
@@ -396,6 +427,27 @@
         }
       }
     },
+    "⌘ je Command, ⇧ je Shift a Esc je Escape. Klávesy ve zkratce stiskněte současně. Lomítko znamená, že si vyberete jednu z kláves." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘ is Command, ⇧ is Shift, and Esc is Escape. Press the keys in a shortcut together. A slash means you can use either key."
+          }
+        }
+      }
+    },
+    "⌘-klik a ⇧-klik vyberou víc karet. Výběr pak přetáhněte na štítek, skupinu nebo do Porovnání." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘-click and ⇧-click select several cards. Then drag the selection onto a tag, a group or Comparison."
+          }
+        }
+      }
+    },
     "⌘-klik přidá nebo odebere skupinu, Shift-klik vybere úsek skupin." : {
       "comment" : "Tooltip of a typeface group in the sidebar: how to choose several groups",
       "localizations" : {
@@ -403,6 +455,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘-click adds or removes a group; Shift-click selects a range of groups."
+          }
+        }
+      }
+    },
+    "1. Přidejte písma: tlačítko Přidat písma, ⌘O, nebo je přetáhněte do okna.\n2. Projděte karty a vyzkoušejte vlastní text v poli náhledu.\n3. Klikněte na blesk před názvem rodiny, aby se písmo zapnulo a objevilo v ostatních aplikacích." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Add fonts: the Add fonts button, ⌘O, or drop them onto the window.\n2. Browse the cards and try your own text in the preview field.\n3. Click the bolt before a family name to switch the font on so other apps can use it."
           }
         }
       }
@@ -451,6 +514,17 @@
         }
       }
     },
+    "Aktivace písem" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activating fonts"
+          }
+        }
+      }
+    },
     "Aktivní" : {
       "comment" : "Activation filter option: families fully active in macOS\nSwitch label: the font is active in macOS for other apps",
       "localizations" : {
@@ -469,6 +543,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Active: %1$lld of %2$lld styles"
+          }
+        }
+      }
+    },
+    "Aktivní filtry" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active filters"
+          }
+        }
+      }
+    },
+    "Aktivní filtry se zobrazují nad seznamem písem. Kliknutím na křížek u filtru ho odeberete. Počet v záhlaví ukazuje, kolik rodin odpovídá, například 16 z 329." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active filters appear above the font list. Click the cross next to a filter to remove it. The header shows how many families match, for example 16 of 329."
           }
         }
       }
@@ -557,6 +653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activate Only This Style"
+          }
+        }
+      }
+    },
+    "Aktivovat písma přetažená na Dock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate fonts dropped on the Dock"
           }
         }
       }
@@ -704,6 +810,17 @@
         }
       }
     },
+    "Archiv se nepodařilo vytvořit nebo rozbalit." : {
+      "comment" : "Backup error: the system archiving tool failed",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The archive could not be created or unpacked."
+          }
+        }
+      }
+    },
     "Auto" : {
       "comment" : "Short label of the typesetting language menu when the language is detected automatically",
       "localizations" : {
@@ -716,12 +833,23 @@
       }
     },
     "Automatická aktivace" : {
-      "comment" : "Settings toggle: activate library fonts that other apps ask for",
+      "comment" : "Help section heading\nSettings toggle: activate library fonts that other apps ask for",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic activation"
+          }
+        }
+      }
+    },
+    "Automatickou aktivaci zapnete v Nastavení → Aktivace. Když aplikace požádá macOS o chybějící písmo a Glyfontix má jeho kopii v knihovně, aktivuje ji do odhlášení. Glyfontix musí běžet a záleží na tom, zda druhá aplikace o písmo požádá." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable automatic activation in Settings → Activation. If an app asks macOS for a missing font and Glyfontix has a copy in its library, it activates that copy until you log out. Glyfontix must be running, and the other app must request the font."
           }
         }
       }
@@ -814,6 +942,17 @@
         }
       }
     },
+    "Blesk" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bolt"
+          }
+        }
+      }
+    },
     "Břidlice" : {
       "comment" : "Preset palette name: pale blue ink on a slate-gray card",
       "localizations" : {
@@ -858,6 +997,18 @@
         }
       }
     },
+    "Čeština" : {
+      "comment" : "Google Fonts detail: whether the family has Czech letters",
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czech"
+          }
+        }
+      }
+    },
     "Chybí %@" : {
       "comment" : "Top-right note on a preview. %@ lists the characters the font does not contain",
       "localizations" : {
@@ -870,7 +1021,7 @@
       }
     },
     "Chytré sady" : {
-      "comment" : "Small uppercase sidebar label above the saved searches (smart sets)",
+      "comment" : "Help section heading\nSmall uppercase sidebar label above the saved searches (smart sets)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -913,6 +1064,38 @@
         }
       }
     },
+    "Číst dál" : {
+      "comment" : "Heading above the books and websites at the end of a typography article",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Further reading"
+          }
+        }
+      }
+    },
+    "Články a ukázky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Articles and examples"
+          }
+        }
+      }
+    },
+    "Co Glyfontix dělá" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Glyfontix does"
+          }
+        }
+      }
+    },
     "Copyright" : {
       "comment" : "Font info: copyright notice",
       "localizations" : {
@@ -935,6 +1118,17 @@
         }
       }
     },
+    "cyrilice" : {
+      "comment" : "Writing system covered by a Google font: Cyrillic",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyrillic"
+          }
+        }
+      }
+    },
     "ď ť ů € nebo U+20AC" : {
       "comment" : "Placeholder of the Characters filter field: example characters or a Unicode code point. Replace the letters with characters typical for your language",
       "localizations" : {
@@ -942,6 +1136,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "é ß ø € or U+20AC"
+          }
+        }
+      }
+    },
+    "Další" : {
+      "comment" : "Typography: the article after this one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
           }
         }
       }
@@ -1078,6 +1283,16 @@
         }
       }
     },
+    "Délka platí pro nově aktivovaná písma." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The duration applies to newly activated fonts."
+          }
+        }
+      }
+    },
     "Detail" : {
       "comment" : "Button that opens a font family's detail in the grid inspector",
       "localizations" : {
@@ -1085,6 +1300,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Details"
+          }
+        }
+      }
+    },
+    "Detail a řezy…" : {
+      "comment" : "Discover context menu: show every style and details of the family",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details and styles…"
           }
         }
       }
@@ -1111,6 +1337,17 @@
         }
       }
     },
+    "Detail rodiny a glyfy" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family details and glyphs"
+          }
+        }
+      }
+    },
     "Diakritika" : {
       "comment" : "Samples menu: accented letters of Central European languages",
       "localizations" : {
@@ -1133,6 +1370,17 @@
         }
       }
     },
+    "Do pole Vlastní text náhledu napište slova, která chcete porovnat ve více písmech. V nabídce Ukázky najdete připravené věty s různými písmeny a vlastní ukázky z Nastavení → Ukázky. Google Fonts má vlastní pole náhledu. Jazyk sazby ovlivňuje místní tvary znaků a směr textu. Aplikace ho ve výchozím nastavení odhaduje z textu." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the words you want to compare in the Custom Preview Text field. The Samples menu includes example sentences with varied letters and your own samples from Settings → Samples. Google Fonts has its own preview field. Typesetting language affects local character forms and text direction. The app detects it from the text by default."
+          }
+        }
+      }
+    },
     "Dobrá dvojice písem funguje jako rozhovor: nadpis zvedne hlas, text v klidu vypráví dál a čtenář nepozná, kde jedno končí a druhé začíná." : {
       "comment" : "Pairing Studio sample lead paragraph, one or two sentences",
       "localizations" : {
@@ -1140,6 +1388,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A good font pairing works like a conversation: the heading raises its voice, the text calmly carries the story, and the reader never notices where one ends and the other begins."
+          }
+        }
+      }
+    },
+    "Dobré dvojice uložte do záložky Uložené. Hodnocení palcem nahoru či dolů učí skórování vašemu vkusu a lze je vzít zpět nebo vynulovat." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save good pairs in the Saved tab. Rating with a thumbs up or down teaches the scoring your taste, and ratings can be taken back or reset."
           }
         }
       }
@@ -1177,6 +1436,17 @@
         }
       }
     },
+    "Doplněno nastavení a obsahu: %lld. Některé změny se projeví po restartu." : {
+      "comment" : "Backup restored: %lld settings, projects or sets were added. Some need a restart",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings and items added: %lld. Some changes take effect after a restart."
+          }
+        }
+      }
+    },
     "Drobné kapitálky" : {
       "comment" : "OpenType feature pcap (petite capitals)",
       "localizations" : {
@@ -1188,25 +1458,56 @@
         }
       }
     },
-    "Duplicitní řezy" : {
-      "comment" : "Settings: styles that exist in more than one library file",
-      "extractionState" : "stale",
+    "Duplicity a chyby" : {
+      "comment" : "Help section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duplicate styles"
+            "value" : "Duplicates and errors"
           }
         }
       }
     },
     "Duplicity a konflikty" : {
-      "comment" : "Title of the sheet listing styles with several copies (duplicates and version conflicts)",
+      "comment" : "Help section heading\nTitle of the sheet listing styles with several copies (duplicates and version conflicts)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duplicates and Conflicts"
+          }
+        }
+      }
+    },
+    "Duplicity a odebrání z knihovny" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicates and removing fonts"
+          }
+        }
+      }
+    },
+    "Dva pohledy na písma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two views of your fonts"
+          }
+        }
+      }
+    },
+    "Dva zdroje" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two sources"
           }
         }
       }
@@ -1233,6 +1534,17 @@
         }
       }
     },
+    "Exportovat zálohu…" : {
+      "comment" : "Settings button that saves the library and its settings as a backup file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Backup…"
+          }
+        }
+      }
+    },
     "Exportovat…" : {
       "comment" : "Settings button that saves the sample groups to a JSON file",
       "localizations" : {
@@ -1245,7 +1557,7 @@
       }
     },
     "Filtry" : {
-      "comment" : "Title of the filters panel and the toolbar button that opens it",
+      "comment" : "Help section heading\nTitle of the filters panel and the toolbar button that opens it",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1255,13 +1567,46 @@
         }
       }
     },
+    "Filtry z článku „%@“" : {
+      "comment" : "Banner above the font list. %@ is the title of the typography article that set the filters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters from “%@”"
+          }
+        }
+      }
+    },
+    "Finder" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder"
+          }
+        }
+      }
+    },
     "Funkce OpenType" : {
-      "comment" : "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)",
+      "comment" : "Filter section title: filter by OpenType layout feature (ligatures, stylistic sets…)\nHelp section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenType feature"
+          }
+        }
+      }
+    },
+    "Funkce OpenType mění podobu sazby. Například tabulkové číslice mají stejnou šířku a v tabulce snáze lícují. Hledejte podle názvu nebo kódu tnum. Vyberete-li více funkcí, můžete požadovat všechny nebo alespoň jednu. Se zkušebním textem se zobrazí jen písma, u nichž funkce ukázku změní." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenType features change how text is set. For example, tabular figures have equal widths, which helps align numbers in a table. Search by name or enter tnum. When selecting multiple features, you can require all of them or at least one. With sample text, the filter shows fonts whose feature changes the sample."
           }
         }
       }
@@ -1299,6 +1644,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glyfontix %@ is up to date."
+          }
+        }
+      }
+    },
+    "Glyfontix aktivuje písma z knihovny, když si je jiná aplikace vyžádá od macOS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix activates fonts from the library when another app requests them from macOS."
+          }
+        }
+      }
+    },
+    "Glyfontix je správce písem. Přidaná písma si můžete v knihovně prohlížet a zkoušet na vlastním textu. Pokud chcete písmo použít i v jiné aplikaci, aktivujte ho. V knihovně můžete mít i písma, která právě aktivní nejsou." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix manages fonts. You can browse fonts in the library and try them with your own text. Activate a font to use it in another app. Your library can also hold fonts that are currently inactive."
           }
         }
       }
@@ -1347,6 +1713,17 @@
         }
       }
     },
+    "Glyfontix si ukládá vlastní kopii každého písma. Vaše původní soubory se nikdy nepřesouvají ani neupravují." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix keeps its own copy of every font. Your original files are never moved or changed."
+          }
+        }
+      }
+    },
     "Glyfontix za běhu importuje nová a změněná písma OTF a TTF i z podsložek. Odebrání souboru ze sledované složky ponechá jeho kopii v knihovně." : {
       "comment" : "Footer of the watched folders settings",
       "localizations" : {
@@ -1358,13 +1735,35 @@
         }
       }
     },
+    "Glyfontix záloha %@" : {
+      "comment" : "Default file name of a backup, without extension. %@ is the date",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix backup %@"
+          }
+        }
+      }
+    },
     "Glyfy" : {
-      "comment" : "Card tab: grid of every character in the font",
+      "comment" : "Card tab: grid of every character in the font\nHelp section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glyphs"
+          }
+        }
+      }
+    },
+    "Google Fonts" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Fonts"
           }
         }
       }
@@ -1431,6 +1830,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Looking for font files…"
+          }
+        }
+      }
+    },
+    "Hledání" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "Hledání a filtry" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search and filters"
           }
         }
       }
@@ -1545,6 +1966,27 @@
         }
       }
     },
+    "Hledat v článcích" : {
+      "comment" : "Placeholder of the search field in the typography workspace",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search articles"
+          }
+        }
+      }
+    },
+    "Hledat v nápovědě" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the help"
+          }
+        }
+      }
+    },
     "Hodnota: %@" : {
       "comment" : "VoiceOver label of an axis value field. %@ is the axis name",
       "localizations" : {
@@ -1589,8 +2031,19 @@
         }
       }
     },
+    "Ikona v Docku" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Dock icon"
+          }
+        }
+      }
+    },
     "Ikona v řádku nabídek" : {
-      "comment" : "Settings toggle: show Glyfontix in the menu bar",
+      "comment" : "Help section heading\nSettings toggle: show Glyfontix in the menu bar",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1607,6 +2060,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import"
+          }
+        }
+      }
+    },
+    "Import písem" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing fonts"
           }
         }
       }
@@ -1634,7 +2098,7 @@
       }
     },
     "Info" : {
-      "comment" : "Card tab: font details such as designer, version and licence",
+      "comment" : "Card tab: font details such as designer, version and licence\nHelp section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1666,6 +2130,17 @@
         }
       }
     },
+    "Integrace s macOS" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS integration"
+          }
+        }
+      }
+    },
     "Interpunkce" : {
       "comment" : "Glyph filter: punctuation\nSamples menu: quotes, dashes, brackets and other punctuation",
       "localizations" : {
@@ -1677,6 +2152,17 @@
         }
       }
     },
+    "Jak dlouho písma zůstanou" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long fonts stay on"
+          }
+        }
+      }
+    },
     "Jak je napsáno" : {
       "comment" : "Letter case option: as typed",
       "localizations" : {
@@ -1684,6 +2170,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As typed"
+          }
+        }
+      }
+    },
+    "Jak přidat písma" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to add fonts"
           }
         }
       }
@@ -1706,6 +2203,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App language"
+          }
+        }
+      }
+    },
+    "Jazyk článků" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article language"
           }
         }
       }
@@ -1831,6 +2338,17 @@
         }
       }
     },
+    "Jednotlivé řezy" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single styles"
+          }
+        }
+      }
+    },
     "Jednotný tah" : {
       "comment" : "Low end of the contrast shape filter: strokes of even thickness",
       "localizations" : {
@@ -1930,24 +2448,35 @@
         }
       }
     },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu dostane Google jeho znaky, seřazené a bez opakování. Text z knihovny Objevit nepoužívá. Vypnout to jde kdykoli v Nastavení." : {
+    "Karty a náhled" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards and preview"
+          }
+        }
+      }
+    },
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu dostane Google jeho znaky, seřazené a bez opakování. Text z knihovny Google Fonts nepoužívá. Vypnout to jde kdykoli v Nastavení." : {
       "comment" : "Discover consent card: privacy note before anything is requested from Google",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text, Google receives its characters, sorted and without repeats. Discover never uses the library's text. You can turn this off at any time in Settings."
+            "value" : "The catalogue and previews load from Google’s servers, which will see your IP address. For a preview of your own text, Google receives only its characters, sorted and without repeats. Text from your library is not used. You can turn this off at any time in Settings."
           }
         }
       }
     },
-    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v Objevit dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
+    "Katalog a náhledy se načítají ze serverů Google, které tak uvidí vaši IP adresu. Pro náhled vlastního textu v záložce Google Fonts dostane Google jeho znaky, seřazené a bez opakování; text náhledu v knihovně se neposílá. Písma z Google Fonts jsou pod licencemi OFL, Apache nebo Ubuntu Font Licence; text licence najdete v Info na kartě písma." : {
       "comment" : "Settings footer under the Discover toggle",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The catalogue and previews load from Google's servers, which therefore see your IP address. To preview your own text in Discover, Google receives its characters, sorted and without repeats; the library's preview text is never sent. Google Fonts families are licensed under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font card."
+            "value" : "The catalogue and previews load from Google’s servers, which will see your IP address. For a preview of your own text in the Google Fonts tab, Google receives only its characters, sorted and without repeats; the library preview text is not sent. Google Fonts are under the OFL, Apache or Ubuntu Font Licence; the licence text is in Info on the font’s card."
           }
         }
       }
@@ -1974,13 +2503,34 @@
         }
       }
     },
-    "Když aplikace otevře dokument s písmem, které chybí v macOS, ale je v knihovně, Glyfontix ho aktivuje do odhlášení. Funguje, jen když Glyfontix běží. Aplikace z App Store o písma nežádají." : {
-      "comment" : "Settings footer explaining automatic activation",
+    "Kde co najdete" : {
+      "comment" : "Help section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When an app opens a document with a font that macOS lacks but your library has, Glyfontix activates it until logout. Works only while Glyfontix is running. Apps from the App Store do not ask for fonts."
+            "value" : "Where to find things"
+          }
+        }
+      }
+    },
+    "Klávesa N přepne světlý text na tmavém pro kartu, ⇧⌘N pro všechny. Klik na název rodiny nebo Return otevře vzorník s nadpisem, plynulým textem, číslicemi a osami." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The N key switches light-on-dark for a card, ⇧⌘N for all. Clicking a family name or pressing Return opens the specimen with a headline, running text, figures and axes."
+          }
+        }
+      }
+    },
+    "Klávesové zkratky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard shortcuts"
           }
         }
       }
@@ -1992,6 +2542,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calm, readable text face"
+          }
+        }
+      }
+    },
+    "Klikněte na tlačítko s šipkou pro rozbalení karty nebo vyberte rodinu v seznamu a stiskněte mezerník. V Řádcích se detail otevře pod rodinou. V Kartách se otevře vpravo. Nahoře v detailu vyberte Řezy, Glyfy nebo Info." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the expand arrow on a card, or select a family in the font list and press Space. In Rows, the detail opens below the family. In Cards, it opens on the right. Choose Styles, Glyphs, or Info at the top of the detail."
           }
         }
       }
@@ -2040,6 +2601,16 @@
         }
       }
     },
+    "Knihovna obsahuje vaše importovaná písma. V sekci Aktivní v macOS najdete i písma dostupná z jiných aplikací a služeb. Zkuste mezi oběma pohledy přepnout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Library holds the fonts you imported. Active in macOS also shows fonts available from other apps and services. Try switching between the two views."
+          }
+        }
+      }
+    },
     "Knihovnu nelze otevřít" : {
       "comment" : "Error state when the library folder cannot be read",
       "localizations" : {
@@ -2058,6 +2629,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Feature tag or name"
+          }
+        }
+      }
+    },
+    "Kolekce písem (.ttc, .otc) se zatím neimportují." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font collections (.ttc, .otc) are not imported yet."
+          }
+        }
+      }
+    },
+    "Kolekce TTC a OTC" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TTC and OTC collections"
           }
         }
       }
@@ -2117,6 +2710,17 @@
         }
       }
     },
+    "Kontrola aktualizací" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for updates"
+          }
+        }
+      }
+    },
     "Kontrolovat aktualizace při spuštění" : {
       "comment" : "Settings About toggle: once a day at launch, ask GitHub whether a newer version exists",
       "localizations" : {
@@ -2172,6 +2776,17 @@
         }
       }
     },
+    "Kurzíva" : {
+      "comment" : "Variation axis: italic",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italic"
+          }
+        }
+      }
+    },
     "Laguna" : {
       "comment" : "Preset palette name: deep blue-green lettering on a bright cyan ground",
       "localizations" : {
@@ -2179,6 +2794,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lagoon"
+          }
+        }
+      }
+    },
+    "latinka" : {
+      "comment" : "Writing system covered by a Google font: Latin",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latin"
+          }
+        }
+      }
+    },
+    "latinka rozšířená (střední Evropa)" : {
+      "comment" : "Writing system covered by a Google font: extended Latin, which includes Czech, Slovak and Polish letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extended Latin (Central Europe)"
           }
         }
       }
@@ -2260,6 +2897,17 @@
         }
       }
     },
+    "Lišta porovnání" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The comparison shelf"
+          }
+        }
+      }
+    },
     "Lomená" : {
       "comment" : "Typeface group: blackletter (Fraktur, Textura, Schwabacher)",
       "localizations" : {
@@ -2282,6 +2930,17 @@
         }
       }
     },
+    "macOS umí používat jen jednu kopii řezu najednou. Okno Duplicity a konflikty (Nastavení → Knihovna nebo z upozornění při neúspěšné aktivaci) ukáže všechny kopie s původem, verzí a cestou. Kopii můžete upřednostnit, aktivovat místo jiné, deaktivovat, ukázat ve Finderu nebo přesunout do Koše." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS can only use one copy of a style at a time. The Duplicates and Conflicts window (Settings → Library, or from the alert when an activation fails) lists all copies with origin, version and path. You can prefer a copy, activate it instead of another, deactivate it, reveal it in Finder or move it to the Trash."
+          }
+        }
+      }
+    },
     "Máte nejnovější verzi" : {
       "comment" : "Update check result title: the installed version is the latest",
       "localizations" : {
@@ -2300,6 +2959,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have version %@."
+          }
+        }
+      }
+    },
+    "Matematické znaky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "math symbols"
           }
         }
       }
@@ -2344,6 +3013,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Measuring letter shapes…"
+          }
+        }
+      }
+    },
+    "Mezerník" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
           }
         }
       }
@@ -2403,6 +3082,50 @@
         }
       }
     },
+    "Na kartě klikněte na Porovnat nebo vyberte kartu a stiskněte P. Řez můžete také přetáhnout na otevřenou lištu Porovnání dole v okně. Lištu zobrazíte nebo skryjete zkratkou ⇧⌘P. Všechny přidané řezy sdílejí stejný text. Pořadí měňte úchytem nebo šipkami a výšku lišty tažením za horní okraj." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Compare on a card, or select the card and press P. You can also drag a style onto the open Comparison shelf at the bottom of the window. Press ⇧⌘P to show or hide the shelf. All added styles share the same text. Reorder them with the handle or arrows, and resize the shelf by dragging its top edge."
+          }
+        }
+      }
+    },
+    "Na kartě klikněte na tlačítko pro podobná písma nebo vyberte rodinu a stiskněte S. Výsledky se řadí od nejpodobnějších a používají stejný systém písma, například latinku. Zpět se vrátíte zkratkou ⌘[." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the similar fonts button on a card, or select a family and press S. Results use the same writing system, such as Latin, and are ordered by similarity. Press ⌘[ to go back."
+          }
+        }
+      }
+    },
+    "Na každé kartě nabízí zarovnání, velikost písmen (včetně kapitálek, má-li je písmo), volitelné funkce OpenType, které písmo opravdu obsahuje, a osy proměnlivých písem. Tečka na Aa označuje změněnou kartu." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On every card it offers alignment, letter case (including small caps if the font has them), the optional OpenType features the font really contains, and variable axes. A dot on Aa marks a changed card."
+          }
+        }
+      }
+    },
+    "Na stránce najdete i text licence." : {
+      "comment" : "Tooltip of the link to a family's page on fonts.google.com",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The page also has the licence text."
+          }
+        }
+      }
+    },
     "Na střed" : {
       "comment" : "Alignment option: centre",
       "localizations" : {
@@ -2421,6 +3144,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trending"
+          }
+        }
+      }
+    },
+    "Nabídka Aa" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Aa menu"
           }
         }
       }
@@ -2465,6 +3199,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading preview…"
+          }
+        }
+      }
+    },
+    "Načítat písma z Google Fonts" : {
+      "comment" : "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load fonts from Google Fonts"
           }
         }
       }
@@ -2546,6 +3291,26 @@
         }
       }
     },
+    "Najděte písmo podle znaků a funkcí" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a font by characters and features"
+          }
+        }
+      }
+    },
+    "Najděte rodinu nebo řez" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a family or style"
+          }
+        }
+      }
+    },
     "Najít písma podobná %@" : {
       "comment" : "VoiceOver label of the find similar button. %@ is the font family name",
       "localizations" : {
@@ -2553,6 +3318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find fonts similar to %@"
+          }
+        }
+      }
+    },
+    "Najít podobná písma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find similar fonts"
           }
         }
       }
@@ -2568,6 +3343,26 @@
         }
       }
     },
+    "Napište pár slov z vlastního projektu. Text se promítne do všech náhledů. Přes nabídku Ukázky si můžete vybrat připravený text." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a few words from your own project. The text appears in every preview. The Samples menu offers ready-made text."
+          }
+        }
+      }
+    },
+    "Nápověda Glyfontixu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyfontix Help"
+          }
+        }
+      }
+    },
     "Například Titulky" : {
       "comment" : "Placeholder: example name of a new tag (e.g. Headlines)",
       "localizations" : {
@@ -2579,6 +3374,28 @@
         }
       }
     },
+    "Nastavení → Knihovna → Záloha (nebo nabídka Soubor) uloží písma z knihovny, tagy, skupiny, projekty, sady, páry a nastavení zobrazení do jednoho souboru ZIP. Obnovení jen přidává: nic nepřepíše ani neodstraní, takže je bezpečné i na Macu s hotovou knihovnou. Aktivaci písem, ikonu v řádku nabídek a souhlas s Google Fonts nepřenáší." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings → Library → Backup (or the File menu) saves the library fonts, tags, groups, projects, sets, pairs and display settings in one ZIP file. Restoring only adds: it never overwrites or removes anything, so it is safe on a Mac that already has a library. It does not carry font activation, the menu bar icon or the Google Fonts consent."
+          }
+        }
+      }
+    },
+    "Nastavení a aktualizace" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings and updates"
+          }
+        }
+      }
+    },
     "Nastavení…" : {
       "comment" : "Menu bar command that opens Settings",
       "localizations" : {
@@ -2586,6 +3403,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "Nastavte hledání nebo filtr a stiskněte Uložit jako sadu. Sada se objeví v postranním panelu s živým počtem a blesk před ní zapne nebo vypne všechny její rodiny najednou. Změněné filtry do ní můžete uložit zpět." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a search or filter and press Save as Set. The set appears in the sidebar with a live count, and the bolt before it switches all its families on or off at once. You can save changed filters back into it."
           }
         }
       }
@@ -2711,6 +3539,28 @@
         }
       }
     },
+    "Negativ a vzorník" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negative and specimen"
+          }
+        }
+      }
+    },
+    "Nejdřív vyberte písmo, které už chcete použít pro nadpis nebo běžný text. Párování hledá druhé písmo pro zbývající roli. U každého návrhu uvidíte skóre a důvod. V živé ukázce můžete posoudit, jak dvojice funguje v nadpisu, odstavci i popisku." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start with the font you want to use for a heading or body text. Pairing suggests a second font for the other role. Each suggestion has a score and a reason. The live preview lets you judge the pair in a heading, paragraph, and caption."
+          }
+        }
+      }
+    },
     "Nejnovější" : {
       "comment" : "Discover sort order: families added to Google Fonts most recently first",
       "localizations" : {
@@ -2729,6 +3579,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most popular"
+          }
+        }
+      }
+    },
+    "Některá písma se nepodařilo přidat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some fonts could not be added"
           }
         }
       }
@@ -2887,24 +3747,13 @@
         }
       }
     },
-    "Objevit" : {
-      "comment" : "Discover workspace page title\nWorkspace tab: browse free fonts from Google Fonts and add them to the library",
+    "Obecné: vzhled, jazyk aplikace, výchozí text a velikost, přepínač Google Fonts. Aktivace: rozsah, obnovení, Dock, automatická aktivace, ikona v řádku nabídek. Knihovna: umístění, záloha, poškozené položky, sledované složky. Ukázky: vlastní skupiny textů. About: verze, licence a aktualizace." : {
+      "comment" : "Help section text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discover"
-          }
-        }
-      }
-    },
-    "Objevit: načítat písma z Google Fonts" : {
-      "comment" : "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discover: load fonts from Google Fonts"
+            "value" : "General: appearance, app language, default text and size, the Google Fonts switch. Activation: scope, restore, Dock, automatic activation, menu bar icon. Library: location, backup, damaged items, watched folders. Samples: your own groups of texts. About: version, licence and updates."
           }
         }
       }
@@ -3030,6 +3879,17 @@
         }
       }
     },
+    "Obnovit ze zálohy…" : {
+      "comment" : "Settings button that adds the contents of a backup file to the library",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore from Backup…"
+          }
+        }
+      }
+    },
     "Obsah" : {
       "comment" : "Settings: what the library holds",
       "localizations" : {
@@ -3096,17 +3956,6 @@
         }
       }
     },
-    "Odebrat písmo z knihovny?" : {
-      "comment" : "Confirmation title for removing a managed font",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Font from Library?"
-          }
-        }
-      }
-    },
     "Odebrat skupinu" : {
       "comment" : "Settings button that removes the selected sample group",
       "localizations" : {
@@ -3129,13 +3978,33 @@
         }
       }
     },
+    "Odebrat výběr z knihovny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove selection from library"
+          }
+        }
+      }
+    },
     "Odebrat z knihovny" : {
-      "comment" : "Menu action to deactivate and trash the managed font file",
+      "comment" : "Help section heading\nMenu action to deactivate and trash the managed font file",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove from Library"
+          }
+        }
+      }
+    },
+    "Odebrat z knihovny?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from library?"
           }
         }
       }
@@ -3239,6 +4108,27 @@
         }
       }
     },
+    "Optická velikost" : {
+      "comment" : "Variation axis: optical size, the drawing adapts to the type size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optical size"
+          }
+        }
+      }
+    },
+    "Originál není dostupný" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The original is not available"
+          }
+        }
+      }
+    },
     "Ornamenty" : {
       "comment" : "OpenType feature ornm",
       "localizations" : {
@@ -3294,13 +4184,13 @@
         }
       }
     },
-    "Osy: %@" : {
-      "comment" : "Tooltip listing the variation axes of a variable font, such as wght, wdth",
+    "Osy variabilního písma" : {
+      "comment" : "Google Fonts detail: heading above the variation axes",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Axes: %@"
+            "value" : "Variable font axes"
           }
         }
       }
@@ -3312,6 +4202,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the axis tester"
+          }
+        }
+      }
+    },
+    "Otevření detailu" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening the details"
+          }
+        }
+      }
+    },
+    "Otevřete Filtry a vyberte jazyk, třeba češtinu. Pokud potřebujete ověřit konkrétní znaky, vložte je do pole pro znaky, například ř, ě nebo €. Podle potřeby přidejte filtr podle tvaru písma, stavu aktivace nebo funkcí OpenType." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Filters and choose a language, such as Czech. To check specific characters, enter them in the character field, for example ř, ě, or €. You can also filter by font shape, activation status, or OpenType features."
+          }
+        }
+      }
+    },
+    "Otevřete Filtry. Hledejte podle jazyka, konkrétních znaků nebo funkcí OpenType, třeba liga. Často používaný výběr můžete uložit jako chytrou sadu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Filters. Search by language, specific characters or OpenType features such as liga. You can save a selection you use often as a smart set."
+          }
+        }
+      }
+    },
+    "Otevřete Porovnání. Po prohlídce sem můžete přetáhnout řezy nebo na vybrané rodině stisknout P. Vedle sebe pak uvidíte stejný text ve všech připnutých řezech." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Comparison. After the tour you can drag styles here, or press P on a selected family. You then see the same text side by side in every pinned style."
+          }
+        }
+      }
+    },
+    "Otevřete Typografii (⌘5) a vyberte článek. Tlačítko pod článkem může otevřít Písma s ukázkovým textem nebo nastavit odpovídající filtry. Filtry z článku zrušíte v liště nad výsledky." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Typography (⌘5) and choose an article. A button below the article can open Fonts with sample text or apply relevant filters. Clear the article’s filters in the banner above the results."
+          }
+        }
+      }
+    },
+    "Otevřete záložku Google Fonts (⌘4). Je-li katalog vypnutý, povolte ho na této záložce nebo v Nastavení → Obecné. Kliknutím na kartu rodinu vyberete. Dvojklikem nebo kliknutím na počet řezů otevřete detail. Údaje o rodině najdete v jeho záložce Info. Tlačítko Přidat stáhne písma do knihovny. Blesk u nové rodiny ji přidá a rovnou aktivuje. U vlastního náhledu dostane Google jen seřazené jedinečné znaky." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google Fonts (⌘4). If the catalogue is disabled, enable it there or in Settings → General. Click the card to select a family. Double-click it or click the style count to open the detail. The Info tab contains information about the family. Add downloads the fonts to your library. The bolt next to a new family adds and activates it. With custom preview text, Google receives only its sorted, unique characters."
+          }
+        }
+      }
+    },
+    "Otevřete záložku Písmolijny (⌘2). Chcete-li přiřadit logo, přetáhněte soubor SVG, PDF nebo PNG z Finderu přímo na dlaždici s názvem dané písmolijny v přehledu. V nabídce po kliknutí pravým tlačítkem na dlaždici najdete Vybrat logo… nebo Odebrat logo. Běžným kliknutím otevřete seznam rodin písmolijny." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Foundries (⌘2). To assign a logo, drag an SVG, PDF, or PNG file from Finder onto the tile bearing the foundry’s name in the overview. You can also right-click the tile and choose Choose Logo… or Remove Logo. Click the tile to see the foundry’s families."
           }
         }
       }
@@ -3338,6 +4302,36 @@
         }
       }
     },
+    "Otevřít Nastavení" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Otevřít Párování" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Pairing"
+          }
+        }
+      }
+    },
+    "Otevřít Písma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Fonts"
+          }
+        }
+      }
+    },
     "Otevřít písmolijnu. Logo ve formátu SVG, PDF nebo PNG sem můžete přetáhnout." : {
       "comment" : "Tooltip of a foundry folder",
       "localizations" : {
@@ -3345,6 +4339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open the foundry. You can drop an SVG, PDF or PNG logo here."
+          }
+        }
+      }
+    },
+    "Otevřít Písmolijny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Foundries"
           }
         }
       }
@@ -3360,6 +4364,26 @@
         }
       }
     },
+    "Otevřít Typografii" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Typography"
+          }
+        }
+      }
+    },
+    "Otevřít úplný manuál online" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the full manual online"
+          }
+        }
+      }
+    },
     "Otevřít vzorník rodiny" : {
       "comment" : "Tooltip: the family name opens its full type specimen",
       "localizations" : {
@@ -3367,6 +4391,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open family specimen"
+          }
+        }
+      }
+    },
+    "Otevřít vzorník vybrané rodiny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the specimen for the selected family"
           }
         }
       }
@@ -3393,8 +4427,28 @@
         }
       }
     },
+    "Oznámení o aktivaci písem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font activation notifications"
+          }
+        }
+      }
+    },
+    "Oznámí automatickou aktivaci i výsledek aktivace z Finderu nebo Docku." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports automatic activations and the outcome of activation from Finder or the Dock."
+          }
+        }
+      }
+    },
     "Paleta a kontrast" : {
-      "comment" : "Button opening ink/paper colour and contrast settings",
+      "comment" : "Button opening ink/paper colour and contrast settings\nHelp section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3438,7 +4492,7 @@
       }
     },
     "Párování" : {
-      "comment" : "Workspace tab: Pairing Studio, which suggests font combinations",
+      "comment" : "Help section heading\nWorkspace tab: Pairing Studio, which suggests font combinations",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3482,7 +4536,7 @@
       }
     },
     "Písma" : {
-      "comment" : "Workspace tab: the list of font cards",
+      "comment" : "Google Fonts detail: writing systems the family covers\nWorkspace tab: the list of font cards",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3492,24 +4546,43 @@
         }
       }
     },
-    "Písma i složky přetažené na ikonu se přidají do knihovny. „Otevřít v aplikaci“ z Finderu je jen přidá, služba „Aktivovat pomocí Glyfontix“ je vždy i aktivuje." : {
-      "comment" : "Settings footer under the Dock drop toggle",
+    "Písma a složky přetažené na ikonu se importují a ve výchozím stavu i aktivují (přepíná se v Nastavení → Aktivace)." : {
+      "comment" : "Help section text",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonts and folders dropped on the icon are added to the library. Finder’s Open With only adds them; the “Activate with Glyfontix” service always activates them too."
+            "value" : "Fonts and folders dropped on the icon are imported and, by default, activated too (switchable in Settings → Activation)."
           }
         }
       }
     },
-    "Písma přetažená na ikonu v Docku aktivovat" : {
-      "comment" : "Settings toggle: fonts and folders dropped on the Dock icon are activated as well as added",
+    "Písma byla automaticky aktivována" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activate fonts dropped on the Dock icon"
+            "value" : "Fonts activated automatically"
+          }
+        }
+      }
+    },
+    "Písma jsou aktivní" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts are active"
+          }
+        }
+      }
+    },
+    "Písma obnovena do knihovny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts restored to the library"
           }
         }
       }
@@ -3532,6 +4605,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Text fonts"
+          }
+        }
+      }
+    },
+    "Písma se automaticky řadí do devíti skupin (bezpatková, patková, slab serif, skript, ručně psaná, lomená, neproporcionální, emoji, ostatní). Špatně zařazenou rodinu opravte na její kartě, klasifikátor se z oprav učí. ⌘-klik nebo ⇧-klik zobrazí více skupin najednou." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts are sorted automatically into nine groups (sans serif, serif, slab serif, script, handwritten, blackletter, monospaced, emoji, other). Correct a wrongly placed family on its card; the classifier learns from corrections. ⌘-click or ⇧-click shows several groups at once."
+          }
+        }
+      }
+    },
+    "Písma se nepodařilo aktivovat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not activate fonts"
           }
         }
       }
@@ -3613,13 +4707,13 @@
         }
       }
     },
-    "Písmo nelze odebrat" : {
-      "comment" : "Error title for failed library removal",
+    "Písmo nelze aktivovat, řez je už aktivní" : {
+      "comment" : "Help section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could Not Remove Font"
+            "value" : "A font cannot be activated, the style is already active"
           }
         }
       }
@@ -3668,6 +4762,17 @@
         }
       }
     },
+    "Písmo se v jiné aplikaci neobjevilo" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A font does not show up in another app"
+          }
+        }
+      }
+    },
     "Písmo tyto znaky neobsahuje. Jsou zobrazené jako přeškrtnutý obdélník." : {
       "comment" : "Tooltip explaining the crossed-out boxes drawn for missing characters",
       "localizations" : {
@@ -3702,12 +4807,22 @@
       }
     },
     "Písmolijny" : {
-      "comment" : "Foundries workspace page title\nWorkspace tab: fonts organised in folders by foundry",
+      "comment" : "Foundries workspace page title\nHelp section heading\nWorkspace tab: fonts organised in folders by foundry",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foundries"
+          }
+        }
+      }
+    },
+    "Po kliknutí do seznamu písem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the font list has focus"
           }
         }
       }
@@ -3734,6 +4849,16 @@
         }
       }
     },
+    "Počet aktivních souborů z výběru: %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active files from your selection: %lld."
+          }
+        }
+      }
+    },
     "Počet položek s nedostupnou cestou: %lld." : {
       "comment" : "Import issue for items dropped from Finder whose path could not be read. %lld is the number of items",
       "localizations" : {
@@ -3741,6 +4866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Items whose path could not be read: %lld."
+          }
+        }
+      }
+    },
+    "Počet spravovaných souborů: %lld. Aktivní kopie se deaktivují a soubory se přesunou do koše. Původní soubory zůstanou na místě." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Managed files: %lld. Active copies are deactivated and the files are moved to the Trash. Your original files stay where they are."
           }
         }
       }
@@ -3779,12 +4914,23 @@
       }
     },
     "Podobná písma" : {
-      "comment" : "Page title of the list of families that look like a chosen one",
+      "comment" : "Help section heading\nPage title of the list of families that look like a chosen one",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Similar fonts"
+          }
+        }
+      }
+    },
+    "Podobná písma, písmolijny a Google Fonts" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Similar fonts, foundries and Google Fonts"
           }
         }
       }
@@ -3796,6 +4942,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Similar to %@"
+          }
+        }
+      }
+    },
+    "Podrobnosti najdete v Glyfontixu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Glyfontix for details."
+          }
+        }
+      }
+    },
+    "Podrobný manuál s obrázky otevřete odkazem Otevřít úplný manuál online pod seznamem kapitol." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the illustrated manual using the Open full manual online link below the chapter list."
+          }
+        }
+      }
+    },
+    "Pokrytí a stavba" : {
+      "comment" : "Google Fonts filter section: language coverage and variable fonts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coverage and build"
+          }
+        }
+      }
+    },
+    "Pokud písmo neobsahuje například znak „ř“, náhled na jeho místě ukáže přeškrtnutý rámeček a karta znak vypíše mezi chybějícími. Tak hned poznáte, zda vybraný řez zvládne váš text." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the font lacks a character such as “ř”, the preview shows a crossed-out box in its place and lists the missing character. This lets you check whether the selected style covers your text."
+          }
+        }
+      }
+    },
+    "Pokud se některý soubor nepodaří aktivovat, už zapnuté se zase uvolní, takže nezůstane nic napůl." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If one file fails to activate, the ones already switched on are released again, so nothing is left half done."
+          }
+        }
+      }
+    },
+    "Pole Hledat rodinu nebo řez (⌘F) porovnává rodinu, řez, PostScript název i název souboru. Velikost písmen, diakritika a šířka znaků se ignorují." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Search families or styles field (⌘F) matches family, style, PostScript name and file name. Case, diacritics and character width are ignored."
           }
         }
       }
@@ -3844,6 +5055,17 @@
         }
       }
     },
+    "Porovnání a párování" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparison and pairing"
+          }
+        }
+      }
+    },
     "Porovnat" : {
       "comment" : "Pairing Studio: put both fonts of the pair on the comparison shelf",
       "localizations" : {
@@ -3873,6 +5095,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Damaged items"
+          }
+        }
+      }
+    },
+    "Poslední automatické aktivace" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent automatic activations"
           }
         }
       }
@@ -3943,6 +5175,27 @@
         }
       }
     },
+    "Použijte Přidat písma (⌘O) nebo soubory a složky přetáhněte do okna. Složky se čtou včetně podsložek. Podporované jsou soubory OTF a TTF." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Add fonts (⌘O), or drop files and folders onto the window. Folders are read including subfolders. OTF and TTF files are supported."
+          }
+        }
+      }
+    },
+    "Povolte oznámení pro Glyfontix v Nastavení systému → Oznámení." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Glyfontix notifications in System Settings → Notifications."
+          }
+        }
+      }
+    },
     "Později" : {
       "comment" : "Update available button: dismiss",
       "localizations" : {
@@ -3976,6 +5229,17 @@
         }
       }
     },
+    "Pracovní plochy" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workspaces"
+          }
+        }
+      }
+    },
     "Prázdné pole použije výchozí text." : {
       "comment" : "Pairing sample editor hint",
       "localizations" : {
@@ -3998,6 +5262,27 @@
         }
       }
     },
+    "Předchozí" : {
+      "comment" : "Typography: the article before this one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        }
+      }
+    },
+    "Předchozí krok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous step"
+          }
+        }
+      }
+    },
     "Předchozí znak" : {
       "comment" : "Glyph detail: show the previous character",
       "localizations" : {
@@ -4016,6 +5301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Color presets"
+          }
+        }
+      }
+    },
+    "Přejít do hledání písem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus font search"
           }
         }
       }
@@ -4086,6 +5381,36 @@
         }
       }
     },
+    "Přepněte zobrazení a uvidíte změnu přímo v knihovně. V řádcích se detail otevře pod rodinou, v kartách vpravo. V detailu najdete řezy, glyfy a informace o písmu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch the layout and see the change right in the library. In rows the details open under the family, in cards on the right. The details show styles, glyphs and information about the font."
+          }
+        }
+      }
+    },
+    "Přepnout negativ všech náhledů" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle negative mode for all previews"
+          }
+        }
+      }
+    },
+    "Přepnout světlý text na tmavém pozadí u výběru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle light text on a dark background for the selection"
+          }
+        }
+      }
+    },
     "Přes 1 900 rodin pod licencemi OFL a Apache, s náhledem ve vašem textu. Přidané písmo se stáhne do knihovny Glyfontixu." : {
       "comment" : "Discover consent card: what Discover offers",
       "localizations" : {
@@ -4093,6 +5418,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Over 1,900 families under the OFL and Apache licences, previewed in your own text. A font you add is downloaded into the Glyfontix library."
+          }
+        }
+      }
+    },
+    "Přeskočeno poškozených: %lld" : {
+      "comment" : "Backup restored: %lld font files were damaged and skipped",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damaged items skipped: %lld"
           }
         }
       }
@@ -4115,18 +5451,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop Watching"
-          }
-        }
-      }
-    },
-    "Přesunout %@ do koše?" : {
-      "comment" : "Confirmation title before trashing a font copy. %@ is the file name",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move %@ to Trash?"
           }
         }
       }
@@ -4219,6 +5543,27 @@
         }
       }
     },
+    "Přetažení na Dock neaktivuje" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropping on the Dock does not activate"
+          }
+        }
+      }
+    },
+    "Přetažením do Docku písma přidáte do knihovny. Po zapnutí této volby se také aktivují." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dropping fonts on the Dock adds them to the library. Enable this setting to activate them too."
+          }
+        }
+      }
+    },
     "Při importu nezaznamenáno" : {
       "comment" : "Value when the original location of an imported font copy was not recorded",
       "localizations" : {
@@ -4237,6 +5582,45 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Related width"
+          }
+        }
+      }
+    },
+    "Přidání uloží kopii písma do knihovny. Aktivace ji zpřístupní ostatním aplikacím v macOS. Blesk před názvem rodiny ovládá všechny její řezy. Plný žlutý blesk značí aktivní rodinu, poloviční jen některé aktivní řezy a šedý obrys neaktivní rodinu." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a font saves a copy in the library. Activating it makes that copy available to other macOS apps. The bolt before the family name controls all its styles. A solid yellow bolt means the family is active, a half-filled bolt means some styles are active, and a grey outline means the family is inactive."
+          }
+        }
+      }
+    },
+    "Přidáno" : {
+      "comment" : "Google Fonts detail: date the family was added to Google Fonts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        }
+      }
+    },
+    "Přidáno písem: %lld · už v knihovně: %lld" : {
+      "comment" : "Backup restored. First %lld is the number of font files added, second the number already in the library",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Přidáno písem: %1$lld · už v knihovně: %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts added: %lld · already in the library: %lld"
           }
         }
       }
@@ -4395,6 +5779,16 @@
         }
       }
     },
+    "Přidat vybrané řezy do Porovnání" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the selected styles to Comparison"
+          }
+        }
+      }
+    },
     "Přidejte písma" : {
       "comment" : "Empty library title",
       "localizations" : {
@@ -4402,6 +5796,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add fonts"
+          }
+        }
+      }
+    },
+    "Příkaz Otevřít v aplikaci písma jen importuje. Služba Aktivovat pomocí Glyfontix vybraná písma a složky vždy importuje a aktivuje." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Open With command only imports the fonts. The Activate with Glyfontix service always imports and activates the selected fonts and folders."
+          }
+        }
+      }
+    },
+    "Příkaz Zkontrolovat aktualizace… v nabídce Glyfontix nebo tlačítko v About se zeptá GitHubu na nejnovější vydání a nabídne otevření jeho stránky. Nic se nestahuje ani neinstaluje. Kontrola při spuštění, nejvýš jednou denně, je ve výchozím stavu vypnutá." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Check for Updates… command in the Glyfontix menu, or the button in About, asks GitHub for the latest release and offers to open its page. Nothing is downloaded or installed. A check at launch, at most once a day, is off by default."
+          }
+        }
+      }
+    },
+    "Připněte kandidáty vedle sebe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin candidates side by side"
           }
         }
       }
@@ -4472,6 +5898,17 @@
         }
       }
     },
+    "Projekt je uložený výběr konkrétních řezů pro jednu zakázku, včetně přesné kopie, kterou jste vybrali. Karty přetáhněte na projekt v postranním panelu, nebo na nadpis Projekty pro založení nového. Blesk projektu přepíná jen jeho řezy. Smazání projektu písma nesmaže." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A project is a saved selection of specific styles for one job, including the exact copy you picked. Drag cards onto a project in the sidebar, or onto the Projects heading to start a new one. A project’s bolt switches only its styles. Deleting a project does not delete fonts."
+          }
+        }
+      }
+    },
     "Projekt uchovává výběr konkrétních řezů z knihovny." : {
       "comment" : "Hint in the sheet naming a project folder",
       "localizations" : {
@@ -4484,7 +5921,7 @@
       }
     },
     "Projekty" : {
-      "comment" : "Sidebar section with the user's project folders (saved selections of styles for a job)",
+      "comment" : "Help section heading\nSidebar section with the user's project folders (saved selections of styles for a job)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4549,6 +5986,27 @@
         }
       }
     },
+    "První kroky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First steps"
+          }
+        }
+      }
+    },
+    "První tři kroky" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First three steps"
+          }
+        }
+      }
+    },
     "Pustit do knihovny" : {
       "comment" : "Large label while files are dragged over the window",
       "localizations" : {
@@ -4582,6 +6040,16 @@
         }
       }
     },
+    "Řádky nebo karty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows or cards"
+          }
+        }
+      }
+    },
     "Řadové znaky" : {
       "comment" : "OpenType feature ordn (ordinals)",
       "localizations" : {
@@ -4600,6 +6068,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sort"
+          }
+        }
+      }
+    },
+    "řečtina" : {
+      "comment" : "Writing system covered by a Google font: Greek",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greek"
           }
         }
       }
@@ -4633,6 +6112,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GitHub Repository"
+          }
+        }
+      }
+    },
+    "Řešení potíží" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubleshooting"
           }
         }
       }
@@ -4693,12 +6183,22 @@
       }
     },
     "Řezy" : {
-      "comment" : "Card tab: every style of the family stacked",
+      "comment" : "Card tab: every style of the family stacked\nGoogle Fonts detail: number of styles\nHelp section heading",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Styles"
+          }
+        }
+      }
+    },
+    "Řezy a informace o písmu (mezerník)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Styles and font information (Space)"
           }
         }
       }
@@ -4721,6 +6221,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Styles that cover the orthography of the chosen language."
+          }
+        }
+      }
+    },
+    "Rodina je sada příbuzných písem. Řez je její konkrétní podoba, například tučná nebo kurziva. Glyf je zobrazený tvar znaku. Chcete-li ověřit české znaky, otevřete Filtry, vyberte češtinu a do náhledu napište vlastní větu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A family is a set of related fonts. A style is a particular member, such as Bold or Italic. A glyph is the visible shape of a character. To check Czech characters, open Filters, select Czech, and enter a sentence in the preview."
+          }
+        }
+      }
+    },
+    "Rodina, řez a glyf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family, style and glyph"
           }
         }
       }
@@ -4787,6 +6307,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coverage"
+          }
+        }
+      }
+    },
+    "Rozšířit výběr doleva nebo doprava v Kartách" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extend the selection left or right in Cards"
+          }
+        }
+      }
+    },
+    "Rozšířit výběr nahoru nebo dolů" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extend the selection up or down"
           }
         }
       }
@@ -4923,8 +6463,19 @@
         }
       }
     },
+    "Seznam všech řezů seřazených podle šířky a tloušťky, kurzívy za svými základními řezy. Klik na řez ho ukáže na kartě." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A list of every style ordered by width and weight, italics after their upright. Click a style to show it on the card."
+          }
+        }
+      }
+    },
     "Šířka" : {
-      "comment" : "Shape filter axis: how wide the letters are",
+      "comment" : "Shape filter axis: how wide the letters are\nVariation axis: width. Same word as the width shape filter",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5000,6 +6551,17 @@
         }
       }
     },
+    "Sklon" : {
+      "comment" : "Variation axis: slant",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slant"
+          }
+        }
+      }
+    },
     "Skript" : {
       "comment" : "Typeface group: formal script, joined calligraphic letters",
       "localizations" : {
@@ -5023,7 +6585,7 @@
       }
     },
     "Skupina" : {
-      "comment" : "Discover filter menu section: typeface group\nGlyph detail: Unicode category such as letter or digit",
+      "comment" : "Discover filter menu section: typeface group\nGlyph detail: Unicode category such as letter or digit\nGoogle Fonts detail: typeface group",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5078,12 +6640,23 @@
       }
     },
     "Skupiny" : {
-      "comment" : "Settings → Samples: heading of the user's sample groups\nSmall uppercase sidebar label above the typeface groups (sans, serif, script…)",
+      "comment" : "Help section heading\nSettings → Samples: heading of the user's sample groups\nSmall uppercase sidebar label above the typeface groups (sans, serif, script…)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groups"
+          }
+        }
+      }
+    },
+    "Skupiny, štítky, sady a projekty" : {
+      "comment" : "Help chapter title",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups, tags, sets and projects"
           }
         }
       }
@@ -5100,7 +6673,7 @@
       }
     },
     "Sledované složky" : {
-      "comment" : "Settings section with folders watched for new fonts",
+      "comment" : "Help section heading\nSettings section with folders watched for new fonts",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5253,6 +6826,17 @@
         }
       }
     },
+    "Soubor není záloha Glyfontixu." : {
+      "comment" : "Backup restore error: the chosen file is not a Glyfontix backup",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is not a Glyfontix backup."
+          }
+        }
+      }
+    },
     "Soubor neobsahuje čitelné písmo OTF nebo TTF." : {
       "comment" : "Import error: the file has a font extension but no readable font data",
       "localizations" : {
@@ -5260,18 +6844,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The file contains no readable OTF or TTF font."
-          }
-        }
-      }
-    },
-    "Soubor se nepodařilo načíst. Ukázky se importují ze souboru JSON, který Glyfontix exportoval." : {
-      "comment" : "Alert when a sample groups file cannot be read",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file could not be read. Samples are imported from a JSON file exported by Glyfontix."
           }
         }
       }
@@ -5298,6 +6870,17 @@
         }
       }
     },
+    "Soubory se stejným obsahem se přeskočí. Po importu uvidíte, kolik písem přibylo, kolik bylo duplicit a které soubory nešly přečíst. Import lze zrušit, zrušený import nic neaktivuje." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files with identical content are skipped. After an import you see how many fonts were added, how many were duplicates and which files could not be read. You can cancel an import; a cancelled import activates nothing."
+          }
+        }
+      }
+    },
     "Součásti třetích stran" : {
       "comment" : "Settings About: section with licences of bundled third-party components",
       "localizations" : {
@@ -5320,6 +6903,17 @@
         }
       }
     },
+    "Špatně" : {
+      "comment" : "Typography example: the spelling to avoid",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong"
+          }
+        }
+      }
+    },
     "Společný text porovnání" : {
       "comment" : "VoiceOver label of the shared comparison text field",
       "localizations" : {
@@ -5331,13 +6925,23 @@
         }
       }
     },
-    "Spravovaný soubor %@ se případně deaktivuje a přesune do koše. Původní soubor zůstane na místě. Řezy v souboru: %@." : {
-      "comment" : "Removal confirmation listing the managed filename and every affected style",
+    "Správně" : {
+      "comment" : "Typography example: the recommended spelling",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The managed file %@ will be deactivated if necessary and moved to the Trash. The original file stays in place. Styles in the file: %@."
+            "value" : "Right"
+          }
+        }
+      }
+    },
+    "Spustit první kroky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the first-steps tour"
           }
         }
       }
@@ -5397,7 +7001,7 @@
         }
       }
     },
-    "Stejná výška x" : {
+    "Stejná střední výška" : {
       "comment" : "Pairing reason: both fonts have the same x-height",
       "localizations" : {
         "en" : {
@@ -5419,6 +7023,17 @@
         }
       }
     },
+    "Stejný řez je aktivní z jiné kopie, často jde o systémové písmo. Otevřete Duplicity a konflikty a aktivujte kopii, kterou chcete." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same style is active from another copy, often a system font. Open Duplicates and Conflicts and activate the copy you want."
+          }
+        }
+      }
+    },
     "Stejný text pro všechny řezy" : {
       "comment" : "Placeholder of the shared sample text field in the comparison shelf",
       "localizations" : {
@@ -5426,6 +7041,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same text for every style"
+          }
+        }
+      }
+    },
+    "Štítky" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
           }
         }
       }
@@ -5442,12 +7068,34 @@
       }
     },
     "Střední výška" : {
-      "comment" : "Glyph detail metric: x-height",
+      "comment" : "Glyph detail metric: x-height\nShape filter axis: height of lowercase letters against the em",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "x-height"
+          }
+        }
+      }
+    },
+    "Střední výška ±%lld %%" : {
+      "comment" : "Pairing reason: the x-heights differ by at most %lld percent",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "x-height within %lld %%"
+          }
+        }
+      }
+    },
+    "Středoevropská latinka" : {
+      "comment" : "Active filter chip in Google Fonts: families with the latin-ext subset, which covers Czech and Slovak",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central European Latin"
           }
         }
       }
@@ -5514,6 +7162,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tabular figures"
+          }
+        }
+      }
+    },
+    "Tady otevřete import písem OTF, TTF i celých složek. Soubory můžete také přetáhnout z Finderu do okna. Originály zůstanou na místě." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import OTF and TTF fonts and whole folders here. You can also drag files from Finder into the window. Your originals stay where they are."
           }
         }
       }
@@ -5651,7 +7309,7 @@
       }
     },
     "Tloušťka" : {
-      "comment" : "Shape filter axis: how dark the regular style is",
+      "comment" : "Shape filter axis: how dark the regular style is\nVariation axis: weight. Same word as the weight shape filter",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5760,6 +7418,17 @@
         }
       }
     },
+    "Typografie" : {
+      "comment" : "Title of the typography workspace\nWorkspace tab: short articles about typography, with buttons that set filters in the library",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typography"
+          }
+        }
+      }
+    },
     "Typografie je služba textu. Nadpis má zaujmout na první pohled, odstavec musí vydržet dlouhé čtení bez únavy. Proto se dvojice skládají z písem, která se liší charakterem, ale sdílejí rytmus, výšku malých písmen a proporce. Šedá plocha odstavce má být klidná a rovnoměrná, bez děr a tmavých skvrn; kurzíva a tučný řez pak nesou důraz, aniž by rozbily řádek." : {
       "comment" : "Pairing Studio sample body paragraph, about 60 words of natural prose with all letters of your language",
       "localizations" : {
@@ -5815,6 +7484,17 @@
         }
       }
     },
+    "Ukáže písma v knihovně" : {
+      "comment" : "Typography card: the article has buttons that set filters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows fonts in your library"
+          }
+        }
+      }
+    },
     "Ukázka sazby: nadpis, perex, odstavec a popisek." : {
       "comment" : "Pairing Studio sample caption, set in italic",
       "localizations" : {
@@ -5848,6 +7528,17 @@
         }
       }
     },
+    "Ukládání a hodnocení" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving and rating"
+          }
+        }
+      }
+    },
     "Ukončit Glyfontix" : {
       "comment" : "Menu bar command that quits the app",
       "localizations" : {
@@ -5855,6 +7546,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Glyfontix"
+          }
+        }
+      }
+    },
+    "Ukončit prohlídku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End the tour"
+          }
+        }
+      }
+    },
+    "Ukončit prohlídku, zavřít detail či vzorník nebo zrušit výběr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit the tour, close the inspector or specimen, or clear the selection"
           }
         }
       }
@@ -6013,6 +7724,17 @@
         }
       }
     },
+    "Úplný manuál" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The full manual"
+          }
+        }
+      }
+    },
     "Upraveno" : {
       "comment" : "VoiceOver: a language whose sample sentences the user changed",
       "localizations" : {
@@ -6112,6 +7834,27 @@
         }
       }
     },
+    "V detailu rodiny má každý řez vlastní blesk a kontextovou nabídku: Aktivovat tento řez, Deaktivovat tento řez, Aktivovat jen tento řez. Řezy ve společném souboru, například u proměnlivých písem, se přepínají společně." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a family’s details every style has its own bolt and a context menu: Activate This Style, Deactivate This Style, Activate Only This Style. Styles that share one file, such as in a variable font, switch together."
+          }
+        }
+      }
+    },
+    "V hlavním okně" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the main window"
+          }
+        }
+      }
+    },
     "V knihovně" : {
       "comment" : "Discover card: the family is already in the library or active in macOS",
       "localizations" : {
@@ -6123,6 +7866,70 @@
         }
       }
     },
+    "V kontextové nabídce karty nebo řádku zvolte Odebrat z knihovny. Glyfontix písmo deaktivuje, je-li aktivní, a po potvrzení přesune svou spravovanou kopii do Koše. Váš původní soubor zůstane. Dialog vypíše řezy v souboru, protože jich může být víc." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a card’s or row’s context menu choose Remove from Library. Glyfontix deactivates the font if it is active and, after you confirm, moves its managed copy to the Trash. Your original file stays. The dialog lists the styles in the file, since there can be several."
+          }
+        }
+      }
+    },
+    "V Nastavení → Aktivace zapněte Oznámení o aktivaci písem a povolte oznámení v macOS. Oznámí se nové automatické aktivace a výsledek aktivace z Finderu nebo Docku." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings → Activation, turn on Font activation notifications and allow notifications in macOS. You’ll get notifications about new automatic activations and the result of activation from Finder or the Dock."
+          }
+        }
+      }
+    },
+    "V Nastavení → Aktivace zvolte, zda aktivovaná písma zůstanou, dokud běží Glyfontix, do odhlášení nebo restartu, nebo trvale. Volbu Po spuštění znovu aktivovat písma z minula využijete, když chcete ráno pokračovat tam, kde jste skončili." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings → Activation choose whether activated fonts stay on while Glyfontix runs, until logout or restart, or permanently. Use Reactivate last session’s fonts at launch to pick up in the morning where you left off."
+          }
+        }
+      }
+    },
+    "V Nastavení → Knihovna můžete určit složky, které Glyfontix hlídá. Nová a změněná písma v nich se importují automaticky, dokud aplikace běží. Smazání souboru ze sledované složky nechá jeho kopii v knihovně." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings → Library you can choose folders for Glyfontix to watch. New and changed fonts in them are imported automatically while the app runs. Deleting a file from a watched folder leaves its copy in the library."
+          }
+        }
+      }
+    },
+    "V poli velikosti náhledu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the preview size field"
+          }
+        }
+      }
+    },
+    "V postranním panelu je Knihovna (písma, která Glyfontix spravuje) a Aktivní v macOS (všechna písma, která systém právě nabízí, i z jiných zdrojů). Mezi nimi přepínáte jedním kliknutím." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sidebar has Library (the fonts Glyfontix manages) and Active in macOS (every font the system currently offers, from any source). Switch between them with one click."
+          }
+        }
+      }
+    },
     "V projektu nejsou dostupné řezy" : {
       "comment" : "Empty state of a project folder with no styles in the library",
       "localizations" : {
@@ -6130,6 +7937,37 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Available Styles in This Project"
+          }
+        }
+      }
+    },
+    "V Řádcích rozbalit nebo sbalit vybrané rodiny, v Kartách otevřít nebo zavřít boční detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand or collapse selected families in Rows or toggle the inspector in Cards"
+          }
+        }
+      }
+    },
+    "V Řádcích změnit řez, v Kartách vybrat sousední kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change style in Rows or select an adjacent card in Cards"
+          }
+        }
+      }
+    },
+    "Variabilní" : {
+      "comment" : "Active filter chip in Google Fonts: only variable fonts",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variable"
           }
         }
       }
@@ -6196,6 +8034,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your changes to this language's sentences will be replaced with the built-in ones."
+          }
+        }
+      }
+    },
+    "Velikost" : {
+      "comment" : "Google Fonts detail: download size of the whole family",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Velikost a zobrazení" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size and layout"
+          }
+        }
+      }
+    },
+    "Velikost měníte posuvníkem, číselným polem, tlačítky A, nebo ⌘− a ⌘= po 8 bodech. Tlačítka vpravo nahoře přepínají Řádky a Karty." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the size with the slider, the number field, the A buttons, or ⌘− and ⌘= in 8 pt steps. The buttons at the top right switch between Rows and Cards."
           }
         }
       }
@@ -6343,6 +8214,17 @@
         }
       }
     },
+    "vietnamština" : {
+      "comment" : "Writing system covered by a Google font: Vietnamese",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vietnamese"
+          }
+        }
+      }
+    },
     "Vlastní" : {
       "comment" : "Name of a user-defined colour palette\nPairing Studio: choose any family as the partner\nTitle of the group made from the user's earlier own sample sentences",
       "localizations" : {
@@ -6387,6 +8269,17 @@
         }
       }
     },
+    "Vlastní kopie, originály beze změny" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its own copy, originals untouched"
+          }
+        }
+      }
+    },
     "Vlastní nadpis, perex, odstavec a popisek ukázky" : {
       "comment" : "Tooltip of the sample text button in Pairing Studio",
       "localizations" : {
@@ -6394,6 +8287,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your own heading, lead, paragraph and caption for the specimen"
+          }
+        }
+      }
+    },
+    "Vlastní text" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own text"
           }
         }
       }
@@ -6442,6 +8346,16 @@
         }
       }
     },
+    "Vrátit se z písmolijny nebo z podobných písem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back from a foundry or similar fonts"
+          }
+        }
+      }
+    },
     "Vše" : {
       "comment" : "Glyph filter: all characters",
       "localizations" : {
@@ -6464,6 +8378,17 @@
         }
       }
     },
+    "Všechno, nebo nic" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All or nothing"
+          }
+        }
+      }
+    },
     "Všechny" : {
       "comment" : "OpenType filter: the font needs every chosen feature",
       "localizations" : {
@@ -6482,6 +8407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All languages"
+          }
+        }
+      }
+    },
+    "Všechny kódované znaky seskupené na písmena, číslice, interpunkci, symboly a ostatní. Klik na glyf otevře detail: obrys s metrickými čarami, šířku, unicodový název a kód, název glyfu, HTML entitu a bajty UTF-8. Znak lze zkopírovat nebo přetáhnout do jiné aplikace." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every encoded character grouped into letters, digits, punctuation, symbols and other. Click a glyph for its detail: the outline with metric lines, advance width, Unicode name and code point, glyph name, HTML entity and UTF-8 bytes. You can copy the character or drag it into another app."
           }
         }
       }
@@ -6515,6 +8451,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selection includes multiple copies of %@. Choose the copy you want to activate."
+          }
+        }
+      }
+    },
+    "Výběr více karet" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecting several cards"
           }
         }
       }
@@ -6596,6 +8543,28 @@
         }
       }
     },
+    "Vyberte z 20 předvoleb inkoustu a papíru, nebo zadejte vlastní barvy. Panel ukáže kontrastní poměr WCAG a výsledky pro běžný a velký text." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from 20 ink and paper presets, or enter your own colours. The panel shows the WCAG contrast ratio and the results for body and large text."
+          }
+        }
+      }
+    },
+    "Vyberte zálohu Glyfontixu. Přidá se jen to, co v knihovně chybí." : {
+      "comment" : "Message of the open panel when restoring a backup",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Glyfontix backup. Only what the library lacks is added."
+          }
+        }
+      }
+    },
     "Vybrat logo…" : {
       "comment" : "Context menu of a foundry folder: choose a logo file",
       "localizations" : {
@@ -6629,6 +8598,16 @@
         }
       }
     },
+    "Vybrat rodinu nahoře nebo dole" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the family above or below"
+          }
+        }
+      }
+    },
     "Vybrat soubory nebo složky" : {
       "comment" : "Button in the empty library that opens the import dialog",
       "localizations" : {
@@ -6647,6 +8626,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose Your Own Pair…"
+          }
+        }
+      }
+    },
+    "Vybrat všechny zobrazené rodiny" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select all visible families"
           }
         }
       }
@@ -6717,6 +8706,17 @@
         }
       }
     },
+    "Výrobce, autor, verze, PostScript název, počty glyfů, funkce OpenType, osy, licence, copyright a soubor, který můžete ukázat ve Finderu." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maker, designer, version, PostScript name, glyph counts, OpenType features, axes, licence, copyright and the file, which you can reveal in Finder."
+          }
+        }
+      }
+    },
     "Vyrovnání párů (kerning)" : {
       "comment" : "OpenType feature kern",
       "localizations" : {
@@ -6746,28 +8746,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cap height"
-          }
-        }
-      }
-    },
-    "Výška x" : {
-      "comment" : "Shape filter axis: height of lowercase letters against the em",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "x-height"
-          }
-        }
-      }
-    },
-    "Výška x ±%lld %%" : {
-      "comment" : "Pairing reason: the x-heights differ by at most %lld percent",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "x-height within %lld %%"
           }
         }
       }
@@ -6816,6 +8794,27 @@
         }
       }
     },
+    "Vytvářejte vlastní štítky, přiřazujte je rodinám, filtrujte podle nich, nebo na štítek přetáhněte rodinu či celý výběr." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your own tags, assign them to families, filter by them, or drag a family or a whole selection onto a tag."
+          }
+        }
+      }
+    },
+    "Vyzkoušejte vlastní text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try your own text"
+          }
+        }
+      }
+    },
     "Vzhled" : {
       "comment" : "View menu submenu title for choosing light/dark appearance",
       "localizations" : {
@@ -6827,14 +8826,13 @@
         }
       }
     },
-    "Z knihovny se odebere celý soubor včetně těchto řezů: %@." : {
-      "comment" : "Confirmation message before trashing a font copy. %@ lists PostScript names of the styles in the file",
-      "extractionState" : "stale",
+    "Začínáme" : {
+      "comment" : "Help chapter title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The entire file will be removed from the library, including these styles: %@."
+            "value" : "Getting started"
           }
         }
       }
@@ -6938,13 +8936,133 @@
         }
       }
     },
-    "Zapnout Objevit" : {
+    "Žádné náhradní písmo" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fallback font"
+          }
+        }
+      }
+    },
+    "Žádné výsledky" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        }
+      }
+    },
+    "Žádný článek" : {
+      "comment" : "Shown in the typography workspace when no article matches",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No article"
+          }
+        }
+      }
+    },
+    "Záloha" : {
+      "comment" : "Settings section: backup and restore",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "Záloha a obnovení" : {
+      "comment" : "Help section heading",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup and restore"
+          }
+        }
+      }
+    },
+    "Záloha je jeden soubor ZIP s písmy v knihovně, tagy, skupinami, projekty, uloženými sadami a páry a nastavením zobrazení. Obnovení jen přidává: nic nepřepíše ani neodstraní. Aktivaci písem v macOS nepřenáší." : {
+      "comment" : "Footer of the backup settings section",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A backup is one ZIP file with the library fonts, tags, groups, projects, saved sets and pairs, and display settings. Restoring only adds: it never overwrites or removes anything. It does not carry font activation in macOS."
+          }
+        }
+      }
+    },
+    "Záloha je uložená." : {
+      "comment" : "Backup: the backup file was written",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup is saved."
+          }
+        }
+      }
+    },
+    "Záloha obsahuje nepovolené položky, a proto se nenačetla." : {
+      "comment" : "Backup restore error: the archive holds links or paths it must not",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup contains items that are not allowed, so it was not loaded."
+          }
+        }
+      }
+    },
+    "Záloha pochází z novější verze Glyfontixu. Nejdřív aplikaci aktualizujte." : {
+      "comment" : "Backup restore error: the backup was made by a newer version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup comes from a newer version of Glyfontix. Update the app first."
+          }
+        }
+      }
+    },
+    "Záložky nad seznamem otevřou Písma, Písmolijny, Párování, Google Fonts a Typografii (⌘1 až ⌘5). Lištu Porovnání zobrazíte dole v okně tlačítkem Porovnání nebo zkratkou ⇧⌘P." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tabs above the list open Fonts, Foundries, Pairing, Google Fonts, and Typography (⌘1 through ⌘5). Use the Comparison button or ⇧⌘P to show the shelf at the bottom of the window."
+          }
+        }
+      }
+    },
+    "Zapnete ji v Nastavení → Aktivace. Ukáže počet aktivních písem, přepínač automatické aktivace a příkaz Deaktivovat všechna písma. S ikonou Glyfontix běží dál i po zavření okna." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn it on in Settings → Activation. It shows the number of active fonts, the automatic-activation switch and a Deactivate All command. With the icon on, Glyfontix keeps running after its window closes."
+          }
+        }
+      }
+    },
+    "Zapnout Google Fonts" : {
       "comment" : "Discover consent card button: start loading the Google Fonts catalogue",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn On Discover"
+            "value" : "Turn on Google Fonts"
           }
         }
       }
@@ -7027,7 +9145,7 @@
       }
     },
     "Zavřít" : {
-      "comment" : "Button that closes the side panel",
+      "comment" : "Button that closes the side panel\nVoiceOver label of a close button",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7125,6 +9243,28 @@
         }
       }
     },
+    "Zkontrolujte Nastavení → Aktivace. Příkaz Otevřít v aplikaci z principu jen importuje, k aktivaci použijte službu Aktivovat pomocí Glyfontix." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Settings → Activation. Open With only imports by design; use the Activate with Glyfontix service to activate."
+          }
+        }
+      }
+    },
+    "Zkontrolujte, že je aktivní (žlutý blesk) a že vám vyhovuje rozsah aktivace. Některé aplikace potřebují restart, aby nová písma zaznamenaly." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that it is active (yellow bolt) and that the activation scope suits you. Some apps need a restart to notice new fonts."
+          }
+        }
+      }
+    },
     "Zkopírováno" : {
       "comment" : "Glyph detail: the character was copied",
       "localizations" : {
@@ -7169,6 +9309,16 @@
         }
       }
     },
+    "Zkuste napsat název rodiny nebo řezu. Hledání zúží aktuální knihovnu. Zkratka ⌘F vás sem vrátí kdykoli." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try typing a family or style name. Search narrows the current library. ⌘F brings you back here at any time."
+          }
+        }
+      }
+    },
     "Zlomky" : {
       "comment" : "OpenType feature frac",
       "localizations" : {
@@ -7180,13 +9330,13 @@
         }
       }
     },
-    "Změna platí pro písma, která aktivujete od teď. Trvale aktivní písma vidí i aplikace spuštěné po restartu, i když Glyfontix neběží." : {
-      "comment" : "Settings footer under the activation scope",
+    "Změněno" : {
+      "comment" : "Google Fonts detail: date the family was last updated",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Applies to fonts you activate from now on. Permanently active fonts are available to apps after a restart, even when Glyfontix is not running."
+            "value" : "Changed"
           }
         }
       }
@@ -7198,6 +9348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smaller preview"
+          }
+        }
+      }
+    },
+    "Zmenšit náhled o 8 bodů" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease preview size by 8 points"
           }
         }
       }
@@ -7220,6 +9380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The tag change can’t be saved"
+          }
+        }
+      }
+    },
+    "Změnu v knihovně nelze dokončit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The library change cannot be completed"
           }
         }
       }
@@ -7268,6 +9438,36 @@
         }
       }
     },
+    "Zobrazit filtry tvaru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show shape filters"
+          }
+        }
+      }
+    },
+    "Zobrazit nebo skrýt Porovnání" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide Comparison"
+          }
+        }
+      }
+    },
+    "Zobrazit originál ve Finderu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show original in Finder"
+          }
+        }
+      }
+    },
     "Zobrazit porovnání. Karty sem můžete přetáhnout." : {
       "comment" : "Tooltip of the comparison button in the header",
       "localizations" : {
@@ -7279,13 +9479,12 @@
         }
       }
     },
-    "Zobrazit soubor ve Finderu" : {
-      "comment" : "Card Info tab button that reveals the font file",
+    "Zobrazit spravovanou kopii ve Finderu" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show file in Finder"
+            "value" : "Show managed copy in Finder"
           }
         }
       }
@@ -7297,6 +9496,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Zobrazit všechny řezy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all styles"
+          }
+        }
+      }
+    },
+    "Zpět" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -7323,6 +9542,17 @@
         }
       }
     },
+    "Zpět na přehled článků" : {
+      "comment" : "VoiceOver label of the back button in a typography article",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the article list"
+          }
+        }
+      }
+    },
     "Zpět na všechny písmolijny (⌘[)" : {
       "comment" : "Tooltip of the first breadcrumb in an opened foundry",
       "localizations" : {
@@ -7341,6 +9571,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Zrušit filtry" : {
+      "comment" : "Button on the banner that clears the filters an article set",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear filters"
           }
         }
       }
@@ -7400,6 +9641,26 @@
         }
       }
     },
+    "Zvětšit náhled o 8 bodů" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase preview size by 8 points"
+          }
+        }
+      }
+    },
+    "Zvětšit nebo zmenšit náhled o 1 bod" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase or decrease preview size by 1 point"
+          }
+        }
+      }
+    },
     "Zvolte písmo nahoře, nebo sem přetáhněte kartu ze seznamu písem. Glyfontix k němu najde vhodné dvojice z knihovny i aktivních písem." : {
       "comment" : "Pairing Studio empty state text",
       "localizations" : {
@@ -7407,6 +9668,80 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a font above or drag a card here from the font list. Glyfontix finds good partners for it among your library and active fonts."
+          }
+        }
+      }
+    },
+    "%lld článků" : {
+      "comment" : "Number of articles in the typography workspace header. Needs plural forms",
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld článek"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld články"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld článku"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld článků"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld article"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld articles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bez uvedení" : {
+      "comment" : "Foundries header: number of families whose fonts name no foundry",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld unlisted"
+          }
+        }
+      }
+    },
+    "Otevřít Google Fonts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google Fonts"
           }
         }
       }

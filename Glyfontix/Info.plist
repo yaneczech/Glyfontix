@@ -36,6 +36,10 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
+				<string>Activate with Glyfontix</string>
+				<key>cs</key>
+				<string>Aktivovat pomocí Glyfontix</string>
+				<key>cs-CZ</key>
 				<string>Aktivovat pomocí Glyfontix</string>
 			</dict>
 			<key>NSMessage</key>

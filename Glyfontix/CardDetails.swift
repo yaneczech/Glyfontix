@@ -10,6 +10,7 @@ struct CardTabs: View {
     @Binding var selection: CardTab
     let showsStyles: Bool
     var showsAxes = false
+    var showsGlyphs = true
     let ink: Color
     let secondary: Color
     @Environment(\.colorScheme) private var scheme
@@ -18,7 +19,7 @@ struct CardTabs: View {
         HStack(spacing: 18) {
             if showsStyles { tab(.styles, String(localized: "Řezy", comment: "Card tab: every style of the family stacked")) }
             if showsAxes { tab(.axes, String(localized: "Osy", comment: "Card tab: sliders for the axes of a variable font")) }
-            tab(.glyphs, String(localized: "Glyfy", comment: "Card tab: grid of every character in the font"))
+            if showsGlyphs { tab(.glyphs, String(localized: "Glyfy", comment: "Card tab: grid of every character in the font")) }
             tab(.info, String(localized: "Info", comment: "Card tab: font details such as designer, version and licence"))
         }
         .accessibilityElement(children: .contain)
@@ -49,6 +50,7 @@ struct FamilyCardDetails: View {
     let secondaryOpacity: Double
     var axes: [FontAxis] = []
     var inInspector = false
+    private static let inspectorInset: CGFloat = 22
     @Binding var selectedID: String
     @Binding var tab: CardTab
     @Binding var settings: TypeSettings
@@ -69,12 +71,12 @@ struct FamilyCardDetails: View {
             } else if inInspector {
                 ScrollView {
                     details(current)
-                        .padding(.horizontal, 22)
+                        .padding(.horizontal, Self.inspectorInset)
                         .padding(.bottom, 18)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .id(current)
-                .padding(.horizontal, -22)
+                .padding(.horizontal, -Self.inspectorInset)
             } else {
                 details(current)
             }
@@ -85,7 +87,8 @@ struct FamilyCardDetails: View {
         switch current {
         case .styles:
             FamilyStyles(entries: family.entries, text: text, language: language, color: color,
-                         size: size, settings: settings, secondaryOpacity: secondaryOpacity, wrapsPreview: inInspector, selectedID: $selectedID)
+                         size: size, settings: settings, secondaryOpacity: secondaryOpacity, wrapsPreview: inInspector,
+                         inspectorInset: inInspector ? Self.inspectorInset : nil, selectedID: $selectedID)
         case .glyphs:
             GlyphGrid(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: inInspector)
         case .info:
@@ -631,6 +634,29 @@ private struct GuidePointerTracking: NSViewRepresentable {
 
 // MARK: Info
 
+struct FontInfoGrid<Rows: View>: View {
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 7) {
+            rows
+        }
+    }
+}
+
+struct FontInfoRow<Value: View>: View {
+    let label: String
+    let secondary: Color
+    @ViewBuilder let value: Value
+
+    var body: some View {
+        GridRow {
+            Text(label).font(.system(size: 11.5)).foregroundStyle(secondary).gridColumnAlignment(.trailing)
+            value
+        }
+    }
+}
+
 /// What the font says about itself: maker, designer, licence, version, coverage and file.
 struct FontInfoView: View {
     private struct Row: Identifiable, Sendable {
@@ -654,6 +680,27 @@ struct FontInfoView: View {
     var body: some View {
         let secondary = Color(color).opacity(secondaryOpacity)
         VStack(alignment: .leading, spacing: 12) {
+            if let system = entry.systemSource {
+                Text(String(localized: "Zdroj", comment: "Font info: where an active font comes from, such as Adobe Fonts or macOS"))
+                    .font(.system(size: 11.5)).foregroundStyle(secondary)
+                Text(system.origin).font(.system(size: 12.5))
+            }
+            ForEach(entry.originalPaths, id: \.self) { path in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Původní umístění").font(.system(size: 11.5)).foregroundStyle(secondary)
+                    Text(path).font(.system(size: 12.5)).textSelection(.enabled)
+                    if FileManager.default.fileExists(atPath: path) {
+                        reveal(URL(fileURLWithPath: path), title: String(localized: "Zobrazit originál ve Finderu"))
+                    } else {
+                        Text("Originál není dostupný").font(.caption).foregroundStyle(secondary)
+                    }
+                }
+            }
+            if let file = entry.file ?? entry.systemSource?.file ?? details?.file {
+                reveal(file, title: entry.file == nil
+                    ? String(localized: "Zobrazit ve Finderu")
+                    : String(localized: "Zobrazit spravovanou kopii ve Finderu"))
+            }
             if let details {
                 if compact {
                     ForEach(details.rows) { row in
@@ -664,20 +711,11 @@ struct FontInfoView: View {
                         }
                     }
                 } else {
-                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 7) {
+                    FontInfoGrid {
                         ForEach(details.rows) { row in
-                            GridRow {
-                                Text(row.label).font(.system(size: 11.5)).foregroundStyle(secondary).gridColumnAlignment(.trailing)
-                                value(row)
-                            }
+                            FontInfoRow(label: row.label, secondary: secondary) { value(row) }
                         }
                     }
-                }
-                if let file = details.file {
-                    Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: {
-                        IconLabel(icon: "search", title: String(localized: "Zobrazit soubor ve Finderu", comment: "Card Info tab button that reveals the font file"), size: 12)
-                    }
-                    .buttonStyle(WorkspaceButtonStyle(compact: true))
                 }
             } else {
                 Color.clear.frame(height: 120)
@@ -688,14 +726,21 @@ struct FontInfoView: View {
             let source = entry.searchEntry
             let fileName = entry.fileName
             let libraryFile = entry.file
-            let origin = entry.systemSource?.origin
-            var read = await Task.detached(priority: .userInitiated) { Self.read(source, fileName: fileName, libraryFile: libraryFile) }.value
+            let read = await Task.detached(priority: .userInitiated) { Self.read(source, fileName: fileName, libraryFile: libraryFile) }.value
             guard !Task.isCancelled else { return }
-            if let origin, let loaded = read {
-                read = Details(rows: [Row(id: "origin", label: String(localized: "Zdroj", comment: "Font info: where an active font comes from, such as Adobe Fonts or macOS"), value: origin)] + loaded.rows, file: loaded.file)
-            }
             details = read
         }
+    }
+
+    private func reveal(_ file: URL, title: String) -> some View {
+        Button {
+            if FileManager.default.fileExists(atPath: file.path) {
+                NSWorkspace.shared.activateFileViewerSelecting([file])
+            }
+        } label: {
+            IconLabel(icon: "folder", title: title, size: 12)
+        }
+        .buttonStyle(WorkspaceButtonStyle(compact: true))
     }
 
     @ViewBuilder private func value(_ row: Row) -> some View {

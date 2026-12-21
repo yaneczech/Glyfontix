@@ -43,6 +43,52 @@ enum GoogleSort: String, CaseIterable, Identifiable {
     }
 }
 
+/// A variation axis of a variable family.
+struct GoogleAxis: Hashable, Sendable {
+    let tag: String
+    let min: Double
+    let max: Double
+    let value: Double
+
+    /// The name designers use for the common axes; the tag itself for the rest.
+    var title: String {
+        switch tag {
+        case "wght": String(localized: "Tloušťka", comment: "Variation axis: weight. Same word as the weight shape filter")
+        case "wdth": String(localized: "Šířka", comment: "Variation axis: width. Same word as the width shape filter")
+        case "opsz": String(localized: "Optická velikost", comment: "Variation axis: optical size, the drawing adapts to the type size")
+        case "ital": String(localized: "Kurzíva", comment: "Variation axis: italic")
+        case "slnt": String(localized: "Sklon", comment: "Variation axis: slant")
+        default: tag
+        }
+    }
+}
+
+enum GoogleStyleName {
+    static func weight(_ style: String) -> Int? { Int(style.filter(\.isNumber)) }
+
+    /// "700i" → "Bold Italic", "400" → "Regular". Weight names are the usual ones and stay in English.
+    static func title(_ style: String) -> String {
+        let italic = style.hasSuffix("i")
+        let weight = weight(style) ?? 400
+        let names = [100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold",
+                     700: "Bold", 800: "ExtraBold", 900: "Black", 1000: "ExtraBlack"]
+        let name = names[weight] ?? "\(weight)"
+        guard italic else { return name }
+        return weight == 400 ? "Italic" : "\(name) Italic"
+    }
+
+    /// A subset returned for one CSS weight can still contain a variable weight axis.
+    static func previewFont(_ descriptor: CTFontDescriptor, style: String, size: CGFloat) -> CTFont {
+        let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
+        let weightTag = NSNumber(value: 0x77676874) // wght
+        guard let weight = weight(style),
+              let axes = CTFontCopyVariationAxes(font) as? [[String: Any]],
+              axes.contains(where: { $0[kCTFontVariationAxisIdentifierKey as String] as? NSNumber == weightTag }) else { return font }
+        let variation = CTFontDescriptorCreateCopyWithVariation(descriptor, weightTag, CGFloat(weight))
+        return CTFontCreateWithFontDescriptor(variation, size, nil)
+    }
+}
+
 /// One family of the Google Fonts catalogue.
 struct GoogleFamily: Identifiable, Hashable, Sendable {
     let name: String
@@ -51,12 +97,18 @@ struct GoogleFamily: Identifiable, Hashable, Sendable {
     /// "400", "400i", "700"…, lightest first, upright before italic.
     let styles: [String]
     let axes: [String]
+    /// Variation axes with their ranges, for the detail.
+    var axisRanges: [GoogleAxis] = []
     let designers: [String]
     /// yyyy-MM-dd, which sorts as text.
     let added: String
     /// Ranks: 1 is the most used and the fastest growing family.
     let popularity: Int
     let trending: Int
+    /// Bytes of the whole family, as the catalogue gives it; 0 when unknown.
+    var size = 0
+    /// yyyy-MM-dd of the last change; empty when unknown.
+    var modified = ""
 
     var id: String { name }
     var isVariable: Bool { !axes.isEmpty }
@@ -70,8 +122,10 @@ struct GoogleFamily: Identifiable, Hashable, Sendable {
     }
 
     /// The family as the CSS API names it, with the preview style.
-    var cssFamily: String {
-        let style = previewStyle
+    var cssFamily: String { cssFamily(for: previewStyle) }
+
+    /// The family as the CSS API names it, with one of its styles ("400", "700i"…).
+    func cssFamily(for style: String) -> String {
         guard style != "400" else { return name }
         let italic = style.hasSuffix("i")
         let weight = italic ? String(style.dropLast()) : style
@@ -113,6 +167,8 @@ enum GoogleFontsNetwork {
 
     /// The CSS API answers this old agent with plain TrueType, which Core Text reads as it is.
     static let truetypeAgent = "Mozilla/4.0"
+    // Some styles are only served to clients that advertise WOFF2 support.
+    static let woff2Agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 
     enum Failure: LocalizedError {
         case status(Int), unreadable, tooLarge
@@ -220,13 +276,15 @@ enum GoogleFontsNetwork {
             let subsets: [String]?
             let fonts: [String: Ignored]?
             let axes: [Axis]?
+            let size: Int?
+            let lastModified: String?
             let designers: [String]?
             let dateAdded: String?
             let popularity: Int?
             let trending: Int?
         }
 
-        struct Axis: Decodable { let tag: String }
+        struct Axis: Decodable { let tag: String; let min: Double?; let max: Double?; let defaultValue: Double? }
         struct Ignored: Decodable { init(from decoder: Decoder) throws {} }
     }
 
@@ -239,8 +297,14 @@ enum GoogleFontsNetwork {
             }
             return GoogleFamily(name: entry.family, category: entry.category.flatMap(GoogleCategory.init(catalog:)),
                                 subsets: (entry.subsets ?? []).filter { $0 != "menu" }, styles: styles,
-                                axes: (entry.axes ?? []).map(\.tag), designers: entry.designers ?? [],
-                                added: entry.dateAdded ?? "", popularity: entry.popularity ?? .max, trending: entry.trending ?? .max)
+                                axes: (entry.axes ?? []).map(\.tag),
+                                axisRanges: (entry.axes ?? []).compactMap { axis in
+                                    guard let low = axis.min, let high = axis.max, high > low else { return nil }
+                                    return GoogleAxis(tag: axis.tag, min: low, max: high, value: axis.defaultValue ?? low)
+                                },
+                                designers: entry.designers ?? [],
+                                added: entry.dateAdded ?? "", popularity: entry.popularity ?? .max, trending: entry.trending ?? .max,
+                                size: entry.size ?? 0, modified: entry.lastModified ?? "")
         }
     }
 
@@ -316,22 +380,27 @@ actor GooglePreviews {
         URL.cachesDirectory.appending(path: "Glyfontix/GooglePreviews", directoryHint: .isDirectory)
     }
 
-    func data(for family: GoogleFamily, text: String) async -> Data? {
+    func data(for family: GoogleFamily, text: String, style: String? = nil) async -> Data? {
+        let css = style.map(family.cssFamily(for:)) ?? family.cssFamily
         // Sorted, so Google gets the set of characters and not their order: never the text itself.
         let characters = String(Set(text.filter { !$0.isWhitespace }).sorted().prefix(200))
         guard !characters.isEmpty else { return nil }
-        let digest = SHA256.hash(data: Data("\(family.cssFamily)|\(characters)".utf8))
+        let digest = SHA256.hash(data: Data("\(css)|\(characters)".utf8))
         let key = digest.map { String(format: "%02x", $0) }.joined()
         if let data = memory[key] { return data }
         if let task = running[key] { return await task.value }
         let file = Self.folder.appending(path: "\(key).ttf")
         let task = Task<Data?, Never> {
             if let data = try? Data(contentsOf: file) { return data }
-            guard let css = URL(string: "https://fonts.googleapis.com/css2?family=\(GoogleFontsNetwork.encode(family.cssFamily))&text=\(GoogleFontsNetwork.encode(characters))"),
-                  let sheet = try? await GoogleFontsNetwork.get(css, agent: GoogleFontsNetwork.truetypeAgent),
-                  let source = Self.fontURL(in: String(decoding: sheet, as: UTF8.self)),
-                  let data = try? await GoogleFontsNetwork.get(source),
-                  CTFontManagerCreateFontDescriptorFromData(data as CFData) != nil else { return nil }
+            guard let css = URL(string: "https://fonts.googleapis.com/css2?family=\(GoogleFontsNetwork.encode(css))&text=\(GoogleFontsNetwork.encode(characters))") else { return nil }
+            let data: Data
+            if let trueType = await Self.fetchFont(from: css, agent: GoogleFontsNetwork.truetypeAgent) {
+                data = trueType
+            } else if let woff2 = await Self.fetchFont(from: css, agent: GoogleFontsNetwork.woff2Agent) {
+                data = woff2
+            } else {
+                return nil
+            }
             try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
             try? data.write(to: file, options: .atomic)
             return data
@@ -341,6 +410,14 @@ actor GooglePreviews {
         running[key] = nil
         if let data { memory[key] = data }
         if memory.count > 400 { memory.removeAll(keepingCapacity: true) }
+        return data
+    }
+
+    private static func fetchFont(from css: URL, agent: String) async -> Data? {
+        guard let sheet = try? await GoogleFontsNetwork.get(css, agent: agent),
+              let source = fontURL(in: String(decoding: sheet, as: UTF8.self)),
+              let data = try? await GoogleFontsNetwork.get(source),
+              CTFontManagerCreateFontDescriptorFromData(data as CFData) != nil else { return nil }
         return data
     }
 

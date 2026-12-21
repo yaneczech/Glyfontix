@@ -163,6 +163,7 @@ struct PaletteSwatch: View {
 }
 
 struct SpecimenPaletteEditor: View {
+    @Environment(\.colorScheme) private var scheme
     @Binding var ink: String
     @Binding var paper: String
     @State private var inkDraft = ""
@@ -170,7 +171,7 @@ struct SpecimenPaletteEditor: View {
     @State private var showsPresets = false
 
     private var palette: SpecimenPalette {
-        SpecimenPalette.preview(ink: ink, paper: paper)
+        SpecimenPalette.preview(ink: ink, paper: paper, dark: scheme == .dark)
     }
 
     var body: some View {

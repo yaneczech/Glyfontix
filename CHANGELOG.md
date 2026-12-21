@@ -2,11 +2,27 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
-## Unreleased
+## 0.4.0 (build 4), 21 December 2026
 
 ### Added
 
 - User manual in English and Czech with screenshots and an animated tour: [docs/MANUAL.md](docs/MANUAL.md), [docs/MANUAL.cs.md](docs/MANUAL.cs.md).
+- Typography tab (⌘5): short practical articles (white space, legibility, contrast, display and text faces, licences, tabular figures, ligatures, pairing, Czech and English punctuation rules) with buttons that set filters in the library. Articles are plain Markdown files per language, so they can be added without code: [docs/TYPOGRAPHY.md](docs/TYPOGRAPHY.md). Right and wrong spellings appear as clear ✓/✗ example tables. Google Fonts is browsed like the library (rows or cards, preview size, filter panel, styles and details opening under the row).
+- Backup and restore (Settings → Library, File menu): one ZIP with the library's font files, tags, hand-set groups, projects, saved sets and pairs, sample texts and display settings. Restoring only adds what is missing and checks every font against its fingerprint.
+
+### Changed
+
+- Typography articles read better: the title sits with the text, the column is narrower, type is larger, and Czech one-letter words no longer end a line. Search looks through the whole article.
+- Two new English articles: choosing fonts for other languages, and numbers, units and symbols.
+- Fixed: tables in typography articles showed as raw text. Corrected several mistakes in the articles.
+- Comparison and Pairing follow the dark appearance until you choose your own colours.
+- Specimen cards no longer break words: the sample shrinks until its longest word fits. A long one-line sample fades out at the edge instead of being cut through a letter.
+- The result of a clean import leaves by itself after a few seconds (it stays with VoiceOver on, or when there are problems).
+- Activation filters show checkboxes; the Typography and Foundries headers say what they count.
+- Fixed: long article titles were cut off in the Typography overview.
+- Help rewritten as twelve chapters with search; the first-steps tour has a new look and animation.
+- The Discover tab is now called Google Fonts.
+- Google Fonts cards have a detail with every style in its own letters, the variable axes, writing systems, size and dates (info button or context menu).
 
 ## 0.3.0 (build 3), 20 December 2026
 

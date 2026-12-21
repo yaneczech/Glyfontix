@@ -27,6 +27,9 @@ struct GlyfontixApp: App {
     @AppStorage("LibraryAppearance") private var appearance: LibraryAppearance = .light
     @AppStorage("ShowsMenuBarExtra") private var showsMenuBar = false
 
+    @AppStorage("HasSeenGlyfontixSpotlightTour") private var hasSeenTour = false
+    @State private var showsTour = false
+
     private var aboutTitle: String {
         String(localized: "O aplikaci", comment: "Title of the About window and its command in the application menu")
     }
@@ -40,10 +43,12 @@ struct GlyfontixApp: App {
 
     var body: some Scene {
         Window("Glyfontix", id: "library") {
-            LibraryView(model: model)
+            LibraryView(model: model, showsTour: $showsTour, didFinishTour: { hasSeenTour = true })
                 .frame(minWidth: 920, minHeight: 560)
                 .preferredColorScheme(appearance.colorScheme)
                 .task { await UpdateChecker.shared.checkAutomatically() }
+                .onAppear { if !hasSeenTour { showsTour = true } }
+
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1200, height: 760)
@@ -58,8 +63,22 @@ struct GlyfontixApp: App {
                 Button(String(localized: "Přidat písma…", comment: "File menu command that opens a dialog to import font files (⌘O)"), action: model.chooseFiles)
                     .keyboardShortcut("o")
                     .disabled(model.busy)
+                Divider()
+                Button(String(localized: "Exportovat zálohu…", comment: "Settings button that saves the library and its settings as a backup file"), action: model.exportBackup)
+                    .disabled(model.busy || model.backupBusy)
+                Button(String(localized: "Obnovit ze zálohy…", comment: "Settings button that adds the contents of a backup file to the library"), action: model.importBackup)
+                    .disabled(model.busy || model.backupBusy)
             }
             LibraryMenuCommands()
+            CommandGroup(replacing: .help) {
+                Button("Nápověda Glyfontixu") { openWindow(id: "help") }
+                Button("Klávesové zkratky") { openWindow(id: "shortcuts") }
+                Divider()
+                Button("První kroky") {
+                    openWindow(id: "library")
+                    showsTour = true
+                }
+            }
         }
 
         Settings {
@@ -81,6 +100,22 @@ struct GlyfontixApp: App {
                 .preferredColorScheme(appearance.colorScheme)
         }
         .windowResizability(.contentSize)
+        .commandsRemoved()
+
+        Window("Nápověda Glyfontixu", id: "help") {
+            GlyfontixHelp(startTour: {
+                openWindow(id: "library")
+                showsTour = true
+            })
+            .preferredColorScheme(appearance.colorScheme)
+        }
+        .defaultSize(width: 900, height: 620)
+        .commandsRemoved()
+
+        Window("Klávesové zkratky", id: "shortcuts") {
+            GlyfontixHelp(shortcutsOnly: true).preferredColorScheme(appearance.colorScheme)
+        }
+        .defaultSize(width: 620, height: 480)
         .commandsRemoved()
 
         MenuBarExtra(isInserted: $showsMenuBar) {
@@ -106,7 +141,8 @@ struct LibraryMenuCommands: Commands {
             workspace(.fonts, String(localized: "Písma", comment: "Workspace tab: the list of font cards"), key: "1")
             workspace(.foundries, String(localized: "Písmolijny", comment: "Workspace tab: fonts organised in folders by foundry"), key: "2")
             workspace(.pairing, String(localized: "Párování", comment: "Workspace tab: Pairing Studio, which suggests font combinations"), key: "3")
-            workspace(.discover, String(localized: "Objevit", comment: "Workspace tab: browse free fonts from Google Fonts and add them to the library"), key: "4")
+            workspace(.discover, "Google Fonts", key: "4")
+            workspace(.typography, String(localized: "Typografie", comment: "Workspace tab: short articles about typography, with buttons that set filters in the library"), key: "5")
             Divider()
             Button(String(localized: "Zvětšit náhled", comment: "Button and shortcut that makes the preview text larger")) {
                 library?.previewSize.wrappedValue = min(160, (library?.previewSize.wrappedValue ?? 72) + 8)

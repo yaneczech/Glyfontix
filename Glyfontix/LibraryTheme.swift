@@ -456,6 +456,10 @@ enum Plural {
         String(localized: "\(count) písmolijen", comment: "Number of type foundries in the Foundries workspace. Needs plural forms")
     }
 
+    static func articles(_ count: Int) -> String {
+        String(localized: "\(count) článků", comment: "Number of articles in the typography workspace header. Needs plural forms")
+    }
+
     static func files(_ count: Int) -> String {
         String(localized: "\(count) souborů", comment: "Number of font files in the library. Needs plural forms")
     }
