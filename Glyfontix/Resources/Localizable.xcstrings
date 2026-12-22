@@ -12,16 +12,6 @@
         }
       }
     },
-    "%@ · %@" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
     "%@ · Přetáhnout do porovnání" : {
       "comment" : "Tooltip of a specimen style. %@ is the style name; dragging adds it to the comparison",
       "localizations" : {
@@ -531,13 +521,13 @@
         }
       }
     },
-    "⌘-klik a ⇧-klik vyberou víc karet. Výběr pak přetáhněte na štítek, skupinu nebo do Porovnání." : {
+    "⌘-klik a ⇧-klik vyberou víc karet. Výběr pak přetáhněte na tag, skupinu nebo do Porovnání." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘-klik a ⇧-klik vyberou víc karet. Výběr pak přetáhněte na štítek, skupinu nebo do Porovnání."
+            "value" : "⌘-klik a ⇧-klik vyberou víc karet. Výběr pak přetáhněte na tag, skupinu nebo do Porovnání."
           }
         },
         "en" : {
@@ -572,16 +562,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1. Add fonts: the Add fonts button, ⌘O, or drop them onto the window.\n2. Browse the cards and try your own text in the preview field.\n3. Click the bolt before a family name to switch the font on so other apps can use it."
-          }
-        }
-      }
-    },
-    "A calm page" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A calm page"
           }
         }
       }
@@ -1018,19 +998,19 @@
         }
       }
     },
-    "Automatickou aktivaci zapnete v Nastavení → Aktivace. Když aplikace požádá macOS o chybějící písmo a Glyfontix má jeho kopii v knihovně, aktivuje ji do odhlášení. Glyfontix musí běžet a záleží na tom, zda druhá aplikace o písmo požádá." : {
+    "Automatickou aktivaci zapnete v Nastavení → Aktivace. Když aplikace požádá macOS o chybějící písmo a Glyfontix má jeho kopii v knihovně, aktivuje ji na stejně dlouho jako písma, která zapnete sami. Glyfontix musí běžet a záleží na tom, zda druhá aplikace o písmo požádá." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatickou aktivaci zapnete v Nastavení → Aktivace. Když aplikace požádá macOS o chybějící písmo a Glyfontix má jeho kopii v knihovně, aktivuje ji do odhlášení. Glyfontix musí běžet a záleží na tom, zda druhá aplikace o písmo požádá."
+            "value" : "Automatickou aktivaci zapnete v Nastavení → Aktivace. Když aplikace požádá macOS o chybějící písmo a Glyfontix má jeho kopii v knihovně, aktivuje ji na stejně dlouho jako písma, která zapnete sami. Glyfontix musí běžet a záleží na tom, zda druhá aplikace o písmo požádá."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enable automatic activation in Settings → Activation. If an app asks macOS for a missing font and Glyfontix has a copy in its library, it activates that copy until you log out. Glyfontix must be running, and the other app must request the font."
+            "value" : "Enable automatic activation in Settings → Activation. If an app asks macOS for a missing font and Glyfontix has a copy in its library, it activates that copy for as long as fonts you switch on yourself. Glyfontix must be running, and the other app must request the font."
           }
         }
       }
@@ -1191,18 +1171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Path"
-          }
-        }
-      }
-    },
-    "Čeština" : {
-      "comment" : "Google Fonts detail: whether the family has Czech letters",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czech"
           }
         }
       }
@@ -3007,7 +2975,6 @@
         }
       }
     },
-    "Klidná sazba" : {},
     "Klidné písmo pro text" : {
       "comment" : "Pairing reason: the text font is calm and readable at small sizes",
       "localizations" : {
@@ -3427,13 +3394,13 @@
         }
       }
     },
-    "macOS umí používat jen jednu kopii řezu najednou. Okno Duplicity a konflikty (Nastavení → Knihovna nebo z upozornění při neúspěšné aktivaci) ukáže všechny kopie s původem, verzí a cestou. Kopii můžete upřednostnit, aktivovat místo jiné, deaktivovat, ukázat ve Finderu nebo přesunout do Koše." : {
+    "macOS umí používat jen jednu kopii řezu najednou. Okno Duplicity a konflikty (Nastavení → Knihovna nebo z upozornění při neúspěšné aktivaci) ukáže všechny kopie s původem, verzí a cestou. Kopii můžete upřednostnit, aktivovat místo jiné, deaktivovat, zobrazit ve Finderu nebo přesunout do koše." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS umí používat jen jednu kopii řezu najednou. Okno Duplicity a konflikty (Nastavení → Knihovna nebo z upozornění při neúspěšné aktivaci) ukáže všechny kopie s původem, verzí a cestou. Kopii můžete upřednostnit, aktivovat místo jiné, deaktivovat, ukázat ve Finderu nebo přesunout do Koše."
+            "value" : "macOS umí používat jen jednu kopii řezu najednou. Okno Duplicity a konflikty (Nastavení → Knihovna nebo z upozornění při neúspěšné aktivaci) ukáže všechny kopie s původem, verzí a cestou. Kopii můžete upřednostnit, aktivovat místo jiné, deaktivovat, zobrazit ve Finderu nebo přesunout do koše."
           }
         },
         "en" : {
@@ -3625,13 +3592,13 @@
         }
       }
     },
-    "Na každé kartě nabízí zarovnání, velikost písmen (včetně kapitálek, má-li je písmo), volitelné funkce OpenType, které písmo opravdu obsahuje, a osy proměnlivých písem. Tečka na Aa označuje změněnou kartu." : {
+    "Na každé kartě nabízí zarovnání, velikost písmen (včetně kapitálek, má-li je písmo), volitelné funkce OpenType, které písmo opravdu obsahuje, a osy variabilních písem. Tečka na Aa označuje změněnou kartu." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na každé kartě nabízí zarovnání, velikost písmen (včetně kapitálek, má-li je písmo), volitelné funkce OpenType, které písmo opravdu obsahuje, a osy proměnlivých písem. Tečka na Aa označuje změněnou kartu."
+            "value" : "Na každé kartě nabízí zarovnání, velikost písmen (včetně kapitálek, má-li je písmo), volitelné funkce OpenType, které písmo opravdu obsahuje, a osy variabilních písem. Tečka na Aa označuje změněnou kartu."
           }
         },
         "en" : {
@@ -4086,23 +4053,6 @@
         }
       }
     },
-    "Nedostupné soubory v knihovně: %lld" : {
-      "comment" : "Warning in the header. %lld is the number of damaged library items",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nedostupné soubory v knihovně: %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unavailable files in the library: %lld"
-          }
-        }
-      }
-    },
     "Negativ" : {
       "comment" : "Preview mode toggle: light text on dark background",
       "localizations" : {
@@ -4340,19 +4290,19 @@
         }
       }
     },
-    "Obecné: vzhled, jazyk aplikace, výchozí text a velikost, přepínač Google Fonts. Aktivace: rozsah, obnovení, Dock, automatická aktivace, ikona v řádku nabídek. Knihovna: umístění, záloha, poškozené položky, sledované složky. Ukázky: vlastní skupiny textů. About: verze, licence a aktualizace." : {
+    "Obecné: vzhled, jazyk aplikace, přepínač Google Fonts. Aktivace: rozsah, obnovení, Dock, automatická aktivace, ikona v řádku nabídek. Knihovna: umístění, záloha, poškozené soubory, sledované složky. Ukázky: vlastní skupiny textů. Verzi, licence a aktualizace najdete v nabídce Glyfontix → O aplikaci." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obecné: vzhled, jazyk aplikace, výchozí text a velikost, přepínač Google Fonts. Aktivace: rozsah, obnovení, Dock, automatická aktivace, ikona v řádku nabídek. Knihovna: umístění, záloha, poškozené položky, sledované složky. Ukázky: vlastní skupiny textů. About: verze, licence a aktualizace."
+            "value" : "Obecné: vzhled, jazyk aplikace, přepínač Google Fonts. Aktivace: rozsah, obnovení, Dock, automatická aktivace, ikona v řádku nabídek. Knihovna: umístění, záloha, poškozené soubory, sledované složky. Ukázky: vlastní skupiny textů. Verzi, licence a aktualizace najdete v nabídce Glyfontix → O aplikaci."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General: appearance, app language, default text and size, the Google Fonts switch. Activation: scope, restore, Dock, automatic activation, menu bar icon. Library: location, backup, damaged items, watched folders. Samples: your own groups of texts. About: version, licence and updates."
+            "value" : "General: appearance, app language, the Google Fonts switch. Activation: scope, restore, Dock, automatic activation, menu bar icon. Library: location, backup, damaged files, watched folders. Samples: your own groups of texts. Version, licence and updates are in Glyfontix → About."
           }
         }
       }
@@ -4528,6 +4478,23 @@
         }
       }
     },
+    "Odebrat celou rodinu z projektu" : {
+      "comment" : "Card menu: removes every style of the family from the open project folder",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat celou rodinu z projektu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Whole Family from Project"
+          }
+        }
+      }
+    },
     "Odebrat filtr %@" : {
       "comment" : "VoiceOver label of the x on a filter chip. %@ is the filter",
       "localizations" : {
@@ -4557,6 +4524,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Unavailable Styles"
+          }
+        }
+      }
+    },
+    "Odebrat rodinu %@ z projektu" : {
+      "comment" : "VoiceOver label of the cross on a project's card. %@ is the font family",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat rodinu %@ z projektu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from project"
           }
         }
       }
@@ -5895,13 +5879,30 @@
         }
       }
     },
-    "Poškozené položky" : {
+    "Poškozené soubory" : {
       "comment" : "Settings: library items that cannot be read",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damaged items"
+            "value" : "Damaged files"
+          }
+        }
+      }
+    },
+    "Poškozené soubory v knihovně: %lld" : {
+      "comment" : "Warning in the header. %lld is the number of damaged library items",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poškozené soubory v knihovně: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damaged files in the library: %lld"
           }
         }
       }
@@ -6685,13 +6686,13 @@
         }
       }
     },
-    "Příkaz Otevřít v aplikaci písma jen importuje. Služba Aktivovat pomocí Glyfontix vybraná písma a složky vždy importuje a aktivuje." : {
+    "Příkaz Otevřít v aplikaci písma jen importuje. Služba Aktivovat pomocí Glyfontixu vybraná písma a složky vždy importuje a aktivuje." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Příkaz Otevřít v aplikaci písma jen importuje. Služba Aktivovat pomocí Glyfontix vybraná písma a složky vždy importuje a aktivuje."
+            "value" : "Příkaz Otevřít v aplikaci písma jen importuje. Služba Aktivovat pomocí Glyfontixu vybraná písma a složky vždy importuje a aktivuje."
           }
         },
         "en" : {
@@ -6702,13 +6703,13 @@
         }
       }
     },
-    "Příkaz Zkontrolovat aktualizace… v nabídce Glyfontix nebo tlačítko v About se zeptá GitHubu na nejnovější vydání a nabídne otevření jeho stránky. Nic se nestahuje ani neinstaluje. Kontrola při spuštění, nejvýš jednou denně, je ve výchozím stavu vypnutá." : {
+    "Příkaz Zkontrolovat aktualizace… v nabídce Glyfontix nebo tlačítko v okně O aplikaci se zeptá GitHubu na nejnovější vydání a nabídne otevření jeho stránky. Nic se nestahuje ani neinstaluje. Kontrola při spuštění, nejvýš jednou denně, je ve výchozím stavu vypnutá." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Příkaz Zkontrolovat aktualizace… v nabídce Glyfontix nebo tlačítko v About se zeptá GitHubu na nejnovější vydání a nabídne otevření jeho stránky. Nic se nestahuje ani neinstaluje. Kontrola při spuštění, nejvýš jednou denně, je ve výchozím stavu vypnutá."
+            "value" : "Příkaz Zkontrolovat aktualizace… v nabídce Glyfontix nebo tlačítko v okně O aplikaci se zeptá GitHubu na nejnovější vydání a nabídne otevření jeho stránky. Nic se nestahuje ani neinstaluje. Kontrola při spuštění, nejvýš jednou denně, je ve výchozím stavu vypnutá."
           }
         },
         "en" : {
@@ -7644,13 +7645,13 @@
         }
       }
     },
-    "Skupiny, štítky, sady a projekty" : {
+    "Skupiny, tagy, sady a projekty" : {
       "comment" : "Help chapter title",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skupiny, štítky, sady a projekty"
+            "value" : "Skupiny, tagy, sady a projekty"
           }
         },
         "en" : {
@@ -8121,17 +8122,6 @@
         }
       }
     },
-    "Štítky" : {
-      "comment" : "Help section heading",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tags"
-          }
-        }
-      }
-    },
     "střední" : {
       "comment" : "Filter chip: a shape range that keeps the middle values",
       "localizations" : {
@@ -8265,7 +8255,7 @@
       }
     },
     "Tagy" : {
-      "comment" : "Button on a font card that opens tag editing\nSmall uppercase label: tags",
+      "comment" : "Button on a font card that opens tag editing\nHelp section heading\nSmall uppercase label: tags",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8586,17 +8576,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charcoal"
-          }
-        }
-      }
-    },
-    "Ukázat ve Finderu" : {
-      "comment" : "Button that reveals a font file in Finder",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show in Finder"
           }
         }
       }
@@ -8993,13 +8972,13 @@
         }
       }
     },
-    "V detailu rodiny má každý řez vlastní blesk a kontextovou nabídku: Aktivovat tento řez, Deaktivovat tento řez, Aktivovat jen tento řez. Řezy ve společném souboru, například u proměnlivých písem, se přepínají společně." : {
+    "V detailu rodiny má každý řez vlastní blesk a kontextovou nabídku: Aktivovat tento řez, Deaktivovat tento řez, Aktivovat jen tento řez. Řezy ve společném souboru, například u variabilních písem, se přepínají společně." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V detailu rodiny má každý řez vlastní blesk a kontextovou nabídku: Aktivovat tento řez, Deaktivovat tento řez, Aktivovat jen tento řez. Řezy ve společném souboru, například u proměnlivých písem, se přepínají společně."
+            "value" : "V detailu rodiny má každý řez vlastní blesk a kontextovou nabídku: Aktivovat tento řez, Deaktivovat tento řez, Aktivovat jen tento řez. Řezy ve společném souboru, například u variabilních písem, se přepínají společně."
           }
         },
         "en" : {
@@ -9043,13 +9022,13 @@
         }
       }
     },
-    "V kontextové nabídce karty nebo řádku zvolte Odebrat z knihovny. Glyfontix písmo deaktivuje, je-li aktivní, a po potvrzení přesune svou spravovanou kopii do Koše. Váš původní soubor zůstane. Dialog vypíše řezy v souboru, protože jich může být víc." : {
+    "V kontextové nabídce karty nebo řádku zvolte Odebrat z knihovny. Glyfontix písmo deaktivuje, je-li aktivní, a po potvrzení přesune svou spravovanou kopii do koše. Váš původní soubor zůstane. Dialog vypíše řezy v souboru, protože jich může být víc." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V kontextové nabídce karty nebo řádku zvolte Odebrat z knihovny. Glyfontix písmo deaktivuje, je-li aktivní, a po potvrzení přesune svou spravovanou kopii do Koše. Váš původní soubor zůstane. Dialog vypíše řezy v souboru, protože jich může být víc."
+            "value" : "V kontextové nabídce karty nebo řádku zvolte Odebrat z knihovny. Glyfontix písmo deaktivuje, je-li aktivní, a po potvrzení přesune svou spravovanou kopii do koše. Váš původní soubor zůstane. Dialog vypíše řezy v souboru, protože jich může být víc."
           }
         },
         "en" : {
@@ -9326,7 +9305,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Velikost měníte posuvníkem, číselným polem, tlačítky A, nebo ⌘− a ⌘= po 8 bodech. Tlačítka vpravo nahoře přepínají Řádky a Karty."
+            "value" : "Velikost měníte posuvníkem, číselným polem, tlačítky A, nebo ⌘− a ⌘= po 8 bodech. Tlačítka vpravo nahoře přepínají Řádky a Karty."
           }
         },
         "en" : {
@@ -10026,13 +10005,13 @@
         }
       }
     },
-    "Výrobce, autor, verze, PostScript název, počty glyfů, funkce OpenType, osy, licence, copyright a soubor, který můžete ukázat ve Finderu." : {
+    "Výrobce, autor, verze, PostScript název, počty glyfů, funkce OpenType, osy, licence, copyright a soubor, který můžete zobrazit ve Finderu." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výrobce, autor, verze, PostScript název, počty glyfů, funkce OpenType, osy, licence, copyright a soubor, který můžete ukázat ve Finderu."
+            "value" : "Výrobce, autor, verze, PostScript název, počty glyfů, funkce OpenType, osy, licence, copyright a soubor, který můžete zobrazit ve Finderu."
           }
         },
         "en" : {
@@ -10120,7 +10099,7 @@
         }
       }
     },
-    "Vytvářejte vlastní štítky, přiřazujte je rodinám, filtrujte podle nich, nebo na štítek přetáhněte rodinu či celý výběr." : {
+    "Vytvářejte vlastní tagy, přiřazujte je rodinám, filtrujte podle nich, nebo na tag přetáhněte rodinu či celý výběr." : {
       "comment" : "Help section text",
       "localizations" : {
         "en" : {
@@ -10600,13 +10579,13 @@
         }
       }
     },
-    "Zkontrolujte Nastavení → Aktivace. Příkaz Otevřít v aplikaci z principu jen importuje, k aktivaci použijte službu Aktivovat pomocí Glyfontix." : {
+    "Zkontrolujte Nastavení → Aktivace. Příkaz Otevřít v aplikaci z principu jen importuje, k aktivaci použijte službu Aktivovat pomocí Glyfontixu." : {
       "comment" : "Help section text",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zkontrolujte Nastavení → Aktivace. Příkaz Otevřít v aplikaci z principu jen importuje, k aktivaci použijte službu Aktivovat pomocí Glyfontix."
+            "value" : "Zkontrolujte Nastavení → Aktivace. Příkaz Otevřít v aplikaci z principu jen importuje, k aktivaci použijte službu Aktivovat pomocí Glyfontixu."
           }
         },
         "en" : {
@@ -10726,7 +10705,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmenšit náhled o 8 bodů"
+            "value" : "Zmenšit náhled o 8 bodů"
           }
         },
         "en" : {
@@ -10888,7 +10867,7 @@
       }
     },
     "Zobrazit ve Finderu" : {
-      "comment" : "Settings button that reveals the library folder in Finder",
+      "comment" : "Button that reveals a font file in Finder\nSettings button that reveals the library folder in Finder",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11050,7 +11029,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvětšit náhled o 8 bodů"
+            "value" : "Zvětšit náhled o 8 bodů"
           }
         },
         "en" : {
@@ -11066,7 +11045,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zvětšit nebo zmenšit náhled o 1 bod"
+            "value" : "Zvětšit nebo zmenšit náhled o 1 bod"
           }
         },
         "en" : {
@@ -11090,38 +11069,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a font above or drag a card here from the font list. Glyfontix finds good partners for it among your library and active fonts."
-          }
-        }
-      }
-    },
-    "Odebrat celou rodinu z projektu" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odebrat celou rodinu z projektu"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Whole Family from Project"
-          }
-        }
-      }
-    },
-    "Odebrat rodinu %@ z projektu" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odebrat rodinu %@ z projektu"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove %@ from project"
           }
         }
       }

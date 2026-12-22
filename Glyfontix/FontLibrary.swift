@@ -864,7 +864,7 @@ enum ActivationScope: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Answers other apps' requests for fonts they cannot find: when the PostScript or family name is in the
-/// library, the files are activated until logout and handed back. Works while Glyfontix runs, for apps that
+/// library, the files are activated for the scope chosen in Settings and handed back. Works while Glyfontix runs, for apps that
 /// ask Core Text (sandboxed apps do not). The API is deprecated since macOS 11 but still served; it is looked up
 /// at run time so the build stays free of deprecation warnings.
 @MainActor

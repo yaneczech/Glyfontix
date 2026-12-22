@@ -2,6 +2,19 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.6.2 (build 8), 22 December 2026
+
+### Fixed
+
+- The bolt and the menu of a smart set switch exactly the families the set shows. A set filtered by activation used to switch every family that matched its other rules, up to the whole library.
+- Restoring a backup adds saved pairs, sample groups, language samples and preferred copies this Mac lacks, instead of skipping them when it already has some.
+- The ring in the first-run tour pulses a few times and then rests, instead of keeping the processor busy until the tour is closed.
+- Help and the manual say how long automatic activation lasts, what Settings hold and where About is.
+
+### Changed
+
+- One name for one thing in the Czech interface, Help and manual: tags, variable fonts, damaged files, Show in Finder. The Finder service is now “Aktivovat pomocí Glyfontixu” in Czech; the English name is the same.
+
 ## 0.6.1 (build 7), 22 December 2026
 
 ### Added

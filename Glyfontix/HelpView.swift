@@ -367,7 +367,8 @@ struct LibraryTourOverlay: View {
             headingFocused = true
             withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.25)) { appeared = true }
             guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { glowing = true }
+            // A few pulses draw the eye, then the ring rests: an endless one redraws the window all the time it is open.
+            withAnimation(.easeInOut(duration: 1.6).repeatCount(5, autoreverses: true)) { glowing = true }
         }
         .onChange(of: step) { headingFocused = true }
     }

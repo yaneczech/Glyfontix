@@ -81,6 +81,26 @@ var failures = 0
     var notBackup = false
     do { _ = try LibraryBackup.unpack(plain) } catch LibraryBackup.Failure.notABackup { notBackup = true } catch {}
     check(notBackup, "a ZIP without a manifest is not a backup")
+
+    // Collections in the settings are merged, not skipped because this Mac already has some.
+    let encoder = JSONEncoder()
+    let mine = SavedPair(heading: "A", text: "B"), other = SavedPair(heading: "C", text: "D")
+    let pairs = LibraryBackup.merged("SavedPairs", ours: try encoder.encode([mine]), theirs: try encoder.encode([mine, other]))
+    check(pairs?.added == 1 && (pairs?.value as? Data).map { SavedPair.readable(in: $0).pairs } == [mine, other], "missing pairs are added after the own ones")
+    check(LibraryBackup.merged("SavedPairs", ours: try encoder.encode([mine]), theirs: try encoder.encode([mine])) == nil, "pairs already here add nothing")
+    check(LibraryBackup.merged("SavedPairs", ours: Data("broken".utf8), theirs: try encoder.encode([mine])) == nil, "unreadable own pairs are left alone")
+
+    let own = TestStrings.Group(title: "Own", text: "mine"), shared = TestStrings.Group(title: "Built-in", text: "same")
+    let sameElsewhere = TestStrings.Group(title: "Built-in", text: "same"), theirsOnly = TestStrings.Group(title: "Work", text: "theirs")
+    let groups = LibraryBackup.merged(TestStrings.key, ours: TestStrings.encode([shared, own]), theirs: TestStrings.encode([sameElsewhere, theirsOnly]))
+    check(groups?.added == 1 && (groups?.value as? String).map { TestStrings.decode($0).map(\.title) } == ["Built-in", "Own", "Work"], "missing sample groups are added, equal ones are not doubled")
+
+    let texts = LibraryBackup.merged(SampleText.overridesKey, ours: #"{"cs":"mine"}"#, theirs: #"{"cs":"theirs","de":"neu"}"#)
+    let read2 = (texts?.value as? String).flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) }
+    check(texts?.added == 1 && read2 == ["cs": "mine", "de": "neu"], "own language samples win, missing ones are added")
+    let copies = LibraryBackup.merged("PreferredFontCopies", ours: ["X": "1"], theirs: ["X": "2", "Y": "3"])
+    check(copies?.added == 1 && copies?.value as? [String: String] == ["X": "1", "Y": "3"], "own preferred copies win, missing ones are added")
+    check(LibraryBackup.merged("PreviewSize", ours: 72, theirs: 48) == nil, "an existing plain setting is kept")
 }
 
 do { try await run() } catch { print("FAIL threw", error); failures += 1 }

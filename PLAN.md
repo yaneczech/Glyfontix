@@ -8,7 +8,7 @@ Project roadmap. See [FEATURES.md](FEATURES.md) for the current app and the [Dec
 
 ```
 ┌──────────────┬──────────────────────────────────────────────┐
-│ Symbol       │  Fonts | Foundries | Pairing | Discover  ⌘1–4 │
+│ Symbol       │  Fonts Foundries Pairing Google Typography    │
 │ Glyfontix    │  Title · counts                               │
 │              │  Search   Preview text · language   Filters    │
 │ Library      │                  Size       Compare            │
@@ -20,7 +20,7 @@ Project roadmap. See [FEATURES.md](FEATURES.md) for the current app and the [Dec
 │              ├──────────────────────────────────────────────┤
 │ + Add        │  Compare (shelf) · Palette and contrast        │
 └──────────────┴──────────────────────────────────────────────┘
-     Settings (⌘,): General · Activation · Library · About
+     Settings (⌘,): General · Activation · Library · Samples
          Menu bar: icon with the number of active fonts
 ```
 
@@ -28,7 +28,8 @@ Project roadmap. See [FEATURES.md](FEATURES.md) for the current app and the [Dec
 - **Fonts (⌘1):** a list of cards from the library or from the fonts active in macOS.
 - **Foundries (⌘2):** foundry tiles with a sample, folders with breadcrumb navigation (back ⌘[), custom logos by drag and drop.
 - **Pairing (⌘3):** Pairing Studio, see below.
-- **Discover (⌘4):** the public Google Fonts catalogue, see below.
+- **Google Fonts (⌘4, called Discover below):** the public Google Fonts catalogue, see below.
+- **Typography (⌘5):** short illustrated articles that link to library filters.
 
 Compare stays a shelf below the workspace, because fonts are dragged onto it straight from the list. The Palette and contrast panel has 20 colour presets in five groups (popover), a colour swap and AA/AAA ratings.
 
@@ -58,7 +59,9 @@ Still to do: an expanded catalogue card with styles, notices about new versions 
 - **General:** appearance, app language (system / Czech / English), default preview text and size, Discover.
 - **Activation:** scope (while Glyfontix runs / until logout / permanent), restoring active fonts at launch, automatic activation with recent events, menu bar icon.
 - **Library:** location with reveal in Finder, damaged items to the Trash, watched folders and the Duplicates and Conflicts window.
-- **About:** version, GPL licence, notes on Lucide, Hyperglot and CLDR.
+- **Samples:** groups of preview texts, import and export.
+
+Version, licences and the update check are in the separate About window.
 
 Still to do: changing the library location.
 
@@ -110,31 +113,47 @@ Only the library and active fonts are searched, one family against all precomput
 
 ## The road to version 1.0
 
-Revised 19 Dec 2026. The original points 1–6 are done (icon and logo, family expansion and "Aa", settings and activation scopes, glyphs and info, pairing, smart sets, foundries, automatic activation, Discover). What remains is reliability and consistency.
+Revised 22 Dec 2026 after 0.6.1. The order is: wrong results first, then speed, then verification. New features wait until after 1.0.
 
-1. ✅ **Activation without surprises** (done 19 Dec 2026).
-   - The bolt works with the whole family, even when a search shows only some styles.
-   - Three states: on, partial (the lower half of the bolt), off. A click on the partial state switches the whole family on.
-   - Switching on is all or nothing: when one file fails, those already switched on are released again.
-   - After launch, the remembered fonts are read before anything overwrites them.
-   - Fonts switched on with the scope "While Glyfontix runs" (including automatic activation) are tracked separately and exactly those are released on quit, whatever the setting is in the meantime.
-   - Files from Finder wait in a queue while the app is starting or importing.
-   - The bolt has a 28 pt hit area, VoiceOver reads it by action (Activate, Deactivate, Add and activate, In progress…) and the tooltip states the chosen scope.
-2. **The whole life of a font in the library.**
-   - Library cards offer removal of the displayed style’s file, including deactivation and cleanup in Compare.
-   - Import into an occupied but unreadable place; a clear "nothing to import" message.
-3. **Consistent browsing.**
-   - Type scale, radii and spacing as tokens in `LibraryTheme`.
-   - The list stays during an advanced search, visible focus, focus returns from the inspector.
-   - An overflow mark on samples, one name "Detail", the right tab selected for a single-style family.
-   - Accent text with a 4.5 : 1 contrast on a light surface and in the sidebar too.
-4. **Discover and Compare.**
-   - A preview tied to the text, a visible refresh error, "In library" vs. "In macOS", a more precise consent text.
-   - Compare: the same duplicate rules for the button and for dragging, axes tied to the card even after reordering.
-5. **Verification before release.** Czech and English, light and dark mode, the smallest window, Discover offline, restart and logout, the Finder service, the menu bar, VoiceOver.
+### Done since the last revision
+- Activation without surprises: whole-family bolt, three states, all or nothing, restore after launch, fonts released on quit.
+- Removing fonts from the library with Undo; visible focus in the list.
+- Google Fonts: precise consent text and a preview tied to its text.
+- Backup and restore, update check, Typography articles, watched folders for font editors.
+
+### 0.6.2: wrong results and texts
+1. ✅ The smart set bolt works with exactly the families the set shows, with a check.
+2. The support link works once the Buy Me a Coffee account is activated.
+3. ✅ The first-run tour pulses a few times and rests. Still to measure in the running app.
+4. ✅ Help and both manuals follow the app, with one name for tags, variable fonts, damaged files and About.
+5. ✅ Restore from a backup adds missing pairs, sample groups, language samples and preferred copies.
+
+### 0.7: a large library without stalls
+1. One precomputed state of activation, set counts and filter results, refreshed on change and not while drawing. Target: the Inactive filter at p95 under 4 ms with 5,000 files.
+2. Active files are read off the main thread, with bursts of events merged, and once per watched-folder batch.
+3. Pairing suggestions off the main thread, with selection that stops at the limit. Counting a chosen folder too.
+4. `LibraryView` split into sidebar, header and list.
+5. Limits for the coverage and Google preview caches.
+
+### 0.8: reliability
+1. Checks run on GitHub for every push; one shared build makes `run-checks.sh` faster.
+2. A second running copy hands over to the first.
+3. Rollback errors are reported, with a message that fits the operation.
+4. A replaced font gets a new group, shape and pairing profile without a restart.
+5. Damaged tag and group files are backed up and do not block changes. A failed catalogue refresh and a failed migration are reported; unpacking a backup has a size limit.
+
+### 0.9: finish and verification
+1. Accent text at 4.5 : 1 on the light window and in the sidebar (now 4.2 and 3.5).
+2. A Font menu with the actions for the selection. Appearance follows macOS by default.
+3. Decide on one-click updates (for example Sparkle).
+4. Still open from the earlier plan, to be confirmed or closed: spacing and type tokens, focus returning from the inspector, the same duplicate rules in Compare for the button and for dragging.
+5. Verification: Czech and English, light and dark, the smallest window, Google Fonts offline, restart and logout, the Finder service, the menu bar, VoiceOver, macOS 14, an Intel Mac, and replaced fonts in InDesign, Illustrator, Figma and Affinity.
+
+### 1.0
+No open high or medium finding, and one version in daily use for at least two weeks without a fix release.
 
 **Done out of order:** Similar fonts (a button on the card and the S key, the 40 nearest families by shape). A shape filter (weight, width, x-height, contrast; in smart sets too). A compact card row in a narrow window.
 
 **Done (0.6.0): testing fonts straight from a font editor.** A watched folder replaces an overwritten font and activates the new version. Measured with a test font: a running process sees the new version through Core Text, while AppKit name lookups keep the old one until the app restarts. Still to check: InDesign, Illustrator, Figma and Affinity.
 
-**After 1.0:** indexing watched fonts in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, sync and teams. Document checking is deferred.
+**After 1.0:** importing font collections (TTC, OTC), indexing watched fonts in place, Fontshare, notices about new versions in Discover, an expanded catalogue card, a table view, glyph export, sync and teams. Document checking is deferred.

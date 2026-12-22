@@ -666,7 +666,7 @@ private struct LibrarySettings: View {
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section(String(localized: "Údržba", comment: "Settings section: library maintenance")) {
-                LabeledContent(String(localized: "Poškozené položky", comment: "Settings: library items that cannot be read")) {
+                LabeledContent(String(localized: "Poškozené soubory", comment: "Settings: library items that cannot be read")) {
                     if model.unreadableItems > 0 {
                         Button(String(localized: "Přesunout do koše (\(model.unreadableItems))", comment: "Settings button. %lld is the number of damaged items")) {
                             Task { trashed = await model.trashUnreadable() }

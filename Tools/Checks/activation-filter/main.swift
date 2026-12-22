@@ -37,6 +37,11 @@ import Foundation
     func names(_ states: Set<ActivationFilter>) -> [String] { model.families(matching: "", tag: nil, activation: states).map(\.name) }
 
     check(names([.off]).contains(family.name) && !names([.on]).contains(family.name), "an inactive family is under Inactive only")
+    // A set's bolt switches what the set holds, so the activation filter must count here too.
+    var inactive = SmartSet(name: "Inactive"); inactive.activation = [.off]
+    var active = SmartSet(name: "Active"); active.activation = [.on]
+    check(model.families(of: inactive)?.map(\.name) == names([.off]), "a set of inactive fonts holds the inactive families")
+    check(model.families(of: active)?.isEmpty == true, "a set of active fonts leaves out an inactive family")
     check(names([]).count == model.families.count && names([.on, .partial, .off]).count == model.families.count, "no states or all states show everything")
     do {
         try FontActivation.setActive(Array(files), active: true, scope: .whileRunning)

@@ -23,6 +23,5 @@ Verify the result on another Mac (or in another user account): unzip the downloa
 
 ## Notes
 
-- The Mac this was written on had no Developer ID certificate in its keychain, so the script has not been run end to end. Its syntax is checked (`bash -n`), and a hardened-runtime Release build was built and launched against an isolated library.
 - Notarization usually takes a few minutes. If Apple rejects the build, `xcrun notarytool log <id> --keychain-profile glyfontix-notary` prints the reason.
 - The app is not sandboxed and needs no entitlements.

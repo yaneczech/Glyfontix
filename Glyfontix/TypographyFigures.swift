@@ -181,7 +181,7 @@ struct TypographyFigure: View {
 
     private func pairing(body: String, heading: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(language == "cs" ? "Klidná sazba" : "A calm page").font(.custom(heading, size: 21))
+            Text(verbatim: language == "cs" ? "Klidná sazba" : "A calm page").font(.custom(heading, size: 21))
             Text(GuideParser.typeset(sample, language: language)).font(.custom(body, size: 12)).lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
         }

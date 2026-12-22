@@ -5,3 +5,7 @@ xcuserdata/
 .hyperglot-cache
 build/
 dist/
+
+# Internal notes, kept on this Mac only
+AUDIT-*.cs.md
+docs/PERFORMANCE.cs.md

@@ -48,9 +48,9 @@ You can also build it from source; see "Build from source" in the [README](../RE
 
 ![The library: every card is a live specimen](img/library.png)
 
-- **Sidebar.** Two sources at the top: **Library** (the fonts Glyfontix manages) and **Active in macOS** (every font macOS currently provides, with its origin). Below them: **Groups**, **Projects** and **Smart sets**. **Add fonts** sits at the bottom.
+- **Sidebar.** Two sources at the top: **Library** (the fonts Glyfontix manages) and **Active in macOS** (every font macOS currently provides, with its origin). Below them: **Groups**, **Projects**, **Smart sets** and **Tags**. **Add fonts** sits at the bottom.
 - **Workspaces.** The tabs above the list switch between **Fonts**, **Foundries**, **Pairing**, **Google Fonts** and **Typography** (⌘1 to ⌘5).
-- **Typography.** Open it with ⌘5. Choose a language from **Article language**. Search matches titles, summaries and categories in that language. Article buttons can set sample text or apply filters in Fonts.
+- **Typography.** Open it with ⌘5. Choose a language from **Article language**. Search covers the full text of the articles in that language. Article buttons can set sample text or apply filters in Fonts.
 - **Toolbar.** A search field, the preview text field with a **Samples** menu and a language choice, **Filters**, the preview size (slider, number field and A buttons), the negative toggle, and **Comparison**. The two buttons at the top right switch between **Rows** and **Cards**.
 - **Cards.** Every family is a live specimen set in the font itself. The bolt before the name activates it.
 
@@ -82,7 +82,7 @@ A font in the library is not available to other apps until you **activate** it.
   ![Activation settings](img/settings-activation.png)
 
 - **Restore.** Turn on *Reactivate last session's fonts at launch* to bring back yesterday's fonts. A family that fails to restore does not hold up the others.
-- **Automatic activation.** When an app opens a document with a font macOS lacks but your library has, Glyfontix activates it until logout. It works only while Glyfontix is running, and apps from the App Store do not ask for fonts.
+- **Automatic activation.** When an app opens a document with a font macOS lacks but your library has, Glyfontix activates it for as long as fonts you switch on yourself. It works only while Glyfontix is running, and apps from the App Store do not ask for fonts.
 - **Font activation notifications.** Turn them on in Settings → Activation and allow them in macOS to see new automatic activations and the result of activation from Finder or the Dock.
 - **Menu bar.** *Show in menu bar* adds an icon with the number of active fonts, the automatic-activation switch, *Deactivate All*, and shortcuts to open the app and its settings.
 
@@ -223,11 +223,12 @@ Open Settings with ⌘, or from the Glyfontix menu.
 
 | Tab | What it holds |
 | --- | --- |
-| **General** | Appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English; needs a relaunch), default preview text and size, the Google Fonts switch. |
+| **General** | Appearance (light, dark, follow macOS), interface language (follow macOS, Czech, English; needs a relaunch), the Google Fonts switch. |
 | **Activation** | Scope, restore at launch, activating fonts dropped on the Dock icon, automatic activation with recent events, the menu bar icon. |
-| **Library** | Location with *Show in Finder*, counts, backup and restore, damaged items, watched folders and *Show Duplicates and Conflicts*. |
+| **Library** | Location with *Show in Finder*, counts, backup and restore, damaged files, watched folders and *Show Duplicates and Conflicts*. |
 | **Samples** | Your own groups of sample strings, one per line, each group a submenu of the Samples menu. Import, export and restore defaults. |
-| **About** | Version and build, licence, third-party notices and the update check. |
+
+Version, licence, third-party notices and the update check are in a separate window, **Glyfontix → About**.
 
 ![Library settings](img/settings-library.png)
 
@@ -238,7 +239,7 @@ Open Settings with ⌘, or from the Glyfontix menu.
 **Settings → Library → Backup** (also in the File menu) saves everything you built in one ZIP: the font files in the library, tags, hand-set groups, projects, saved sets and pairs, your sample texts and the display settings.
 
 - **Export Backup…** writes the file where you choose. Keep it on another disk or in the cloud.
-- **Restore from Backup…** only **adds**: fonts, tags, projects and sets the library lacks. It never replaces or removes anything, and a setting is filled in only where this Mac has none. So it is safe on a Mac that already has a library, and it is how you move to a new one.
+- **Restore from Backup…** only **adds**: fonts, tags, projects, sets, pairs and sample texts this Mac lacks. It never replaces or removes anything, and any other setting is filled in only where this Mac has none. So it is safe on a Mac that already has a library, and it is how you move to a new one.
 - A backup does not carry what switches things on in macOS: automatic activation, the menu bar icon, notifications, which fonts are active, the Google Fonts consent and watched folders. Set those again on the new Mac.
 - Fonts in a backup are checked on the way in: a damaged or altered font is skipped and reported.
 
@@ -248,7 +249,7 @@ Glyfontix can tell you when a new version is published on GitHub.
 
 ![About, with the Updates row](img/about.png)
 
-- **Check now** (Settings → About) or **Glyfontix → Check for Updates…** asks GitHub for the latest release. If a newer one exists, a dialog offers to open its release page, where you download it yourself.
+- **Check now** (Glyfontix → About) or **Glyfontix → Check for Updates…** asks GitHub for the latest release. If a newer one exists, a dialog offers to open its release page, where you download it yourself.
 - **Check for updates at launch** is **off by default**. When on, Glyfontix checks at most once a day, quietly.
 - Glyfontix only asks GitHub for the latest release. It **downloads and installs nothing**, and sends no personal data.
 

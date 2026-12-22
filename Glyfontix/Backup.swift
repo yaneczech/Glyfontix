@@ -2,7 +2,8 @@ import Foundation
 
 /// A backup of Glyfontix: one ZIP with the library's font files, tags, hand-set groups, projects, saved sets,
 /// pairs, sample texts and the display settings. Restoring only adds: fonts, tags, projects and sets the
-/// library lacks are added, and a setting is filled in only where this Mac has none.
+/// library lacks are added, saved pairs, sample texts and preferred copies are merged the same way, and any other
+/// setting is filled in only where this Mac has none.
 enum LibraryBackup {
     static let format = 1
     static let fileExtension = "zip"
@@ -132,13 +133,55 @@ enum LibraryBackup {
         var restored = 0
         if let projects = values[projectsKey] as? Data { restored += ProjectFontFolders.shared.merge(projects) }
         if let sets = values[setsKey] as? Data { restored += SmartSets.shared.merge(sets) }
-        for key in preferenceKeys where UserDefaults.standard.object(forKey: key) == nil {
-            if let value = values[key] {
+        for key in preferenceKeys {
+            guard let theirs = values[key] else { continue }
+            if let ours = UserDefaults.standard.object(forKey: key) {
+                guard let (value, added) = merged(key, ours: ours, theirs: theirs) else { continue }
                 UserDefaults.standard.set(value, forKey: key)
+                restored += added
+            } else {
+                UserDefaults.standard.set(theirs, forKey: key)
                 restored += 1
             }
         }
         return restored
+    }
+
+    /// What this Mac has under `key` with the items it lacks added after it, and how many were added. Nil when
+    /// nothing is missing, the setting holds no collection, or this Mac's own value cannot be read whole
+    /// (writing it back would lose the rest).
+    nonisolated static func merged(_ key: String, ours: Any, theirs: Any) -> (value: Any, added: Int)? {
+        switch key {
+        case "SavedPairs":
+            guard let ours = ours as? Data, let theirs = theirs as? Data else { return nil }
+            let own = SavedPair.readable(in: ours)
+            guard own.complete else { return nil }
+            let added = SavedPair.readable(in: theirs).pairs.filter { !own.pairs.contains($0) }
+            guard !added.isEmpty, let data = try? JSONEncoder().encode(own.pairs + added) else { return nil }
+            return (data, added.count)
+        case TestStrings.key:
+            func groups(_ value: Any) -> [TestStrings.Group]? {
+                (value as? String).flatMap { try? JSONDecoder().decode([TestStrings.Group].self, from: Data($0.utf8)) }
+            }
+            guard let own = groups(ours), let other = groups(theirs) else { return nil }
+            // The built-in groups get a new id on every Mac, so equal content counts as the same group too.
+            let added = other.filter { group in !own.contains { $0.id == group.id || ($0.title == group.title && $0.text == group.text) } }
+            return added.isEmpty ? nil : (TestStrings.encode(own + added), added.count)
+        case SampleText.overridesKey:
+            func texts(_ value: Any) -> [String: String]? {
+                (value as? String).flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) }
+            }
+            guard let own = texts(ours), let other = texts(theirs) else { return nil }
+            let all = own.merging(other) { mine, _ in mine }
+            guard all.count > own.count, let data = try? JSONEncoder().encode(all) else { return nil }
+            return (String(decoding: data, as: UTF8.self), all.count - own.count)
+        case "PreferredFontCopies":
+            guard let own = ours as? [String: String], let other = theirs as? [String: String] else { return nil }
+            let all = own.merging(other) { mine, _ in mine }
+            return all.count > own.count ? (all, all.count - own.count) : nil
+        default:
+            return nil
+        }
     }
 
     nonisolated private static func ditto(_ arguments: [String]) throws {

@@ -248,14 +248,6 @@ struct LibraryView: View {
         }
     }
 
-    /// Families a set matches now, when that is known without reading the fonts.
-    private func count(of set: SmartSet) -> Int? {
-        guard !set.searchesGlyphs else { return nil }
-        if set.system && model.systemRevision == 0 { return nil }
-        return model.families(matching: set.query, tag: set.system ? nil : set.tag, categories: set.groups, foundry: set.foundry,
-                              shape: set.shape, activation: set.activationStates, system: set.system).count
-    }
-
     private var filtersOpen: Bool { if case .filters = panel { true } else { false } }
 
     private struct ShapeNeed: Equatable { let active: Bool; let revision: Int }
@@ -657,13 +649,6 @@ struct LibraryView: View {
         }
     }
 
-    /// The library families a smart set holds now, as a project to switch on at once. Sets of fonts active
-    /// in macOS have nothing to switch, and sets searching glyphs are only known after the fonts are read.
-    private func projectFamilies(of set: SmartSet) -> [LibraryFamily]? {
-        guard !set.system, !set.searchesGlyphs else { return nil }
-        return model.families(matching: set.query, tag: set.tag, categories: set.groups, foundry: set.foundry, shape: set.shape)
-    }
-
     /// Like a family's bolt: anything not fully on is switched on, a fully active project off.
     private func switchProject(_ families: [LibraryFamily], _ state: ActivationState, key: String, exact: Bool = false) {
         Task { await model.setActive(families, state != .on, project: key, exact: exact) }
@@ -842,9 +827,11 @@ struct LibraryView: View {
             }
             VStack(spacing: 1) {
                 ForEach(sets.all) { set in
-                    let project = projectFamilies(of: set)
+                    let matches = model.families(of: set)
+                    // The bolt switches exactly what the set counts. Fonts already active in macOS have nothing to switch.
+                    let project = set.system ? nil : matches
                     let state = project.flatMap { model.activation(of: $0) }
-                    CategoryRow(title: set.name, count: count(of: set), selected: smartSet == set.id, leadingInset: state == nil ? 0 : 22) { open(set) }
+                    CategoryRow(title: set.name, count: matches?.count, selected: smartSet == set.id, leadingInset: state == nil ? 0 : 22) { open(set) }
                         .overlay(alignment: .leading) {
                             if let project, let state {
                                 ActivationBolt(kind: .library(state), busy: model.activatingProjects.contains("set:\(set.id)"),
@@ -1085,7 +1072,7 @@ struct LibraryView: View {
             if !showsSystem && model.unreadableItems > 0 {
                 HStack(spacing: 7) {
                     LibraryIcon(name: "triangle-alert", size: 13).foregroundStyle(accent)
-                    Text(String(localized: "Nedostupné soubory v knihovně: \(model.unreadableItems)", comment: "Warning in the header. %lld is the number of damaged library items"))
+                    Text(String(localized: "Poškozené soubory v knihovně: \(model.unreadableItems)", comment: "Warning in the header. %lld is the number of damaged library items"))
                 }.font(.system(size: 11.5))
             }
         }
@@ -1592,7 +1579,7 @@ struct LibraryView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(record.originalName).fontWeight(.semibold)
                             ForEach(record.faces, id: \.self) { face in
-                                Text("\(face.family) · \(face.style)").foregroundStyle(.secondary)
+                                Text(verbatim: "\(face.family) · \(face.style)").foregroundStyle(.secondary)
                             }
                         }
                     }

@@ -10,7 +10,7 @@ from pathlib import Path
 PATH = Path(__file__).resolve().parent.parent / "Glyfontix/Resources/Localizable.xcstrings"
 NBSP = "\u00a0"
 NUMBER = r"(?:\d|%(?:\d\$)?l?l?[du])"
-UNIT = r"(?:%%|[‰€$£]|°[CF]?|(?:Kč|kg|mg|g|t|km/h|km|cm|mm|m|ml|l|h|min|s|pt|px|em|kB|MB|GB)(?![^\W_]))"
+UNIT = r"(?:%%|[‰€$£]|°[CF]?|(?:Kč|kg|mg|g|t|km/h|km|cm|mm|m|ml|l|h|min|s|pt|px|em|kB|MB|GB|bod(?:u|y|ů|ech)?)(?![^\W_]))"
 
 
 def bind(text: str, language: str) -> str:

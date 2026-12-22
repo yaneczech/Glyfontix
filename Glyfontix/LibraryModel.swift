@@ -945,6 +945,8 @@ final class LibraryModel {
                 LibraryBackup.mergeLogos(from: folder, into: FoundryLogos.shared.folder)
                 FoundryLogos.shared.reload()
                 let settings = LibraryBackup.restorePreferences(from: folder)
+                // Kept in memory: without this the next change would write the old list over the restored one.
+                preferredCopies = UserDefaults.standard.dictionary(forKey: "PreferredFontCopies") as? [String: String] ?? [:]
                 await refresh()
                 tagsByFamily = try await library.tags()
                 categoryOverrides = try await library.categoryOverrides()
@@ -1107,6 +1109,14 @@ final class LibraryModel {
         let index = system ? systemNameIndex : libraryNameIndex
         if let candidates = index.candidates(for: terms) { return candidates.compactMap { match(families[$0]) } }
         return families.compactMap(match)
+    }
+
+    /// The families a smart set holds now, with every one of its rules. Nil when that is not known without
+    /// reading the fonts (a set searching glyphs) or before the macOS source has loaded.
+    func families(of set: SmartSet) -> [LibraryFamily]? {
+        guard !set.searchesGlyphs, !(set.system && systemRevision == 0) else { return nil }
+        return families(matching: set.query, tag: set.system ? nil : set.tag, categories: set.groups, foundry: set.foundry,
+                        shape: set.shape, activation: set.activationStates, system: set.system)
     }
 
     func chooseFiles() {

@@ -38,9 +38,9 @@
 				<key>default</key>
 				<string>Activate with Glyfontix</string>
 				<key>cs</key>
-				<string>Aktivovat pomocí Glyfontix</string>
+				<string>Aktivovat pomocí Glyfontixu</string>
 				<key>cs-CZ</key>
-				<string>Aktivovat pomocí Glyfontix</string>
+				<string>Aktivovat pomocí Glyfontixu</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>activateFonts</string>

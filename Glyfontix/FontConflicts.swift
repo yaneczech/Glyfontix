@@ -216,7 +216,7 @@ struct FontConflictSheet: View {
                 }
                 if let file = copy.file {
                     Spacer()
-                    Button(String(localized: "Ukázat ve Finderu", comment: "Button that reveals a font file in Finder")) {
+                    Button(String(localized: "Zobrazit ve Finderu", comment: "Button that reveals a font file in Finder")) {
                         NSWorkspace.shared.activateFileViewerSelecting([file])
                     }
                 }
