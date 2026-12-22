@@ -50,6 +50,8 @@ struct PairingStudio: View {
     /// What the user is looking for: a text face to the anchor heading, or a heading to the anchor text.
     @AppStorage("PairingRole") private var role = PairRole.text
     @State private var suggestions: [PairSuggestion] = []
+    /// The suggestions for the current choice are not ready yet; the list still shows the previous ones.
+    @State private var suggesting = true
     @State private var chosenID: String?
     @State private var choosing = false
     @State private var targeted = false
@@ -111,7 +113,7 @@ struct PairingStudio: View {
                 placeholder(icon: "type", title: String(localized: "Vyberte výchozí písmo", comment: "Pairing Studio empty state title"),
                             detail: String(localized: "Zvolte písmo nahoře, nebo sem přetáhněte kartu ze seznamu písem. Glyfontix k němu najde vhodné dvojice z knihovny i aktivních písem.", comment: "Pairing Studio empty state text"))
             } else if suggestions.isEmpty && customShown == nil
-                        && (model.profilingPairs || anchor.map { model.pairProfiles[$0] == nil } == true) {
+                        && (suggesting || model.profilingPairs || anchor.map { model.pairProfiles[$0] == nil } == true) {
                 // Measuring, or about to: without the anchor's profile nothing can be shown yet.
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.small)
@@ -148,7 +150,10 @@ struct PairingStudio: View {
         .task { await model.preparePairing() }
         .task(id: SuggestionKey(anchor: anchor, role: role, profiles: model.pairProfiles.count, ratings: model.pairing.ratings, sample: sample.coverage)) {
             guard let anchor else { suggestions = []; return }
-            suggestions = model.pairSuggestions(for: anchor, role: role, sample: sample.coverage)
+            suggesting = true
+            guard let found = await model.pairSuggestions(for: anchor, role: role, sample: sample.coverage) else { return }
+            suggestions = found
+            suggesting = false
             if let chosenID, !suggestions.contains(where: { $0.id == chosenID }) { self.chosenID = nil }
         }
         .onChange(of: anchor) { chosenID = nil }

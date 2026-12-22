@@ -58,7 +58,12 @@ final class LibraryModel {
     private(set) var importing = false
     private(set) var progress: ImportProgress?
     private(set) var report: ImportReport?
-    private(set) var families: [LibraryFamily] = []
+    /// Counts every change of what the filters read, so their results are worked out once per change.
+    private var dataRevision = 0
+    @ObservationIgnored private var results = FamilyResults()
+    /// The activation of every family, ready for drawing.
+    private var activationIndex = ActivationIndex() { didSet { dataRevision &+= 1 } }
+    private(set) var families: [LibraryFamily] = [] { didSet { dataRevision &+= 1 } }
     /// The whole family by name, for activation: a search may hand over a family narrowed to some styles.
     private var familiesByName: [String: LibraryFamily] = [:]
     private var entriesByID: [String: LibraryFamily.Entry] = [:]
@@ -75,7 +80,7 @@ final class LibraryModel {
     private var unrestored: Set<URL> = []
     /// Off while launching, until the fonts of the last run are restored.
     private var remembersActivation = false
-    private(set) var systemFamilies: [LibraryFamily] = []
+    private(set) var systemFamilies: [LibraryFamily] = [] { didSet { dataRevision &+= 1 } }
     private(set) var systemFontCount = 0
     private(set) var systemRevision = 0
     private var systemEntriesByID: [String: LibraryFamily.Entry] = [:]
@@ -89,19 +94,23 @@ final class LibraryModel {
     private(set) var backupNote: String?
     private(set) var unreadableItems = 0
     private(set) var libraryError: String?
-    private(set) var tagsByFamily: [String: Set<String>] = [:]
+    private(set) var tagsByFamily: [String: Set<String>] = [:] { didSet { dataRevision &+= 1 } }
     /// Automatic typeface groups by family name, filled in the background after loading.
-    private(set) var automaticCategories: [String: FontCategory] = [:]
+    private(set) var automaticCategories: [String: FontCategory] = [:] { didSet { dataRevision &+= 1 } }
     /// Families whose automatic group follows a correction the user made to another family.
     private(set) var learnedFrom: [String: String] = [:]
     private var analyses: [String: FontClassifier.Analysis] = [:]
     /// Foundry by family name; families that name none are missing.
-    private(set) var foundries: [String: String] = [:]
-    private(set) var categoryOverrides: [String: FontCategory] = [:]
+    private(set) var foundries: [String: String] = [:] { didSet { dataRevision &+= 1 } }
+    private(set) var categoryOverrides: [String: FontCategory] = [:] { didSet { dataRevision &+= 1 } }
     private var classifying: Set<String> = []
     private(set) var libraryRevision = 0
     var tagError: String?
     private(set) var activeFiles: Set<URL> = []
+    @ObservationIgnored private var activationRead: Task<Void, Never>?
+    @ObservationIgnored private var waitingRead: Task<Void, Never>?
+    @ObservationIgnored private var fontsChange: Task<Void, Never>?
+    @ObservationIgnored private var fontsChangedSystem = false
     /// Fonts other apps asked for and Glyfontix activated, newest first.
     private(set) var autoActivated: [FontAutoActivation.Event] = []
     private static let rememberedKey = "ActiveLibraryFiles"
@@ -149,11 +158,11 @@ final class LibraryModel {
         decideCategories()
         await restoreActiveFonts()
         remembersActivation = true
-        refreshActivation()
+        await refreshActivation()
         FontAutoActivation.answered = { [weak self] events in
             guard let self else { return }
             autoActivated = Array((events + autoActivated).prefix(20))
-            refreshActivation()
+            Task { await self.refreshActivation() }
             ActivationNotifications.automatic(events)
         }
         setAutoActivation(UserDefaults.standard.bool(forKey: Self.autoActivationKey))
@@ -179,8 +188,37 @@ final class LibraryModel {
     }
 
     func projectFamilies(_ project: ProjectFontFolder) -> [LibraryFamily] {
-        Self.group(project.entries.compactMap { entriesByID[$0] ?? systemEntriesByID[$0] })
+        kept(FamilyResults.Query(project: project.entries)) {
+            Self.group(project.entries.compactMap { entriesByID[$0] ?? systemEntriesByID[$0] })
+        }
     }
+
+    /// What the filters let through of a project's own styles, from the library and from macOS.
+    func families(in project: ProjectFontFolder, matching name: String, tag: String?, categories: Set<FontCategory>, foundry: String?,
+                  glyphMatches: GlyphMatches?, shape: ShapeFilter?, activation: Set<ActivationFilter>) -> [LibraryFamily] {
+        // System is what tells this result from the project as a whole when no filter is on.
+        let query = FamilyResults.Query(terms: Self.terms(name), tag: tag, categories: categories, foundry: foundry, glyphs: glyphMatches,
+                                        shape: shape, activation: activation, system: true, project: project.entries)
+        return kept(query) {
+            let entries = [false, true].flatMap { system in
+                families(matching: name, tag: tag, categories: categories, foundry: foundry, glyphMatches: glyphMatches, shape: shape,
+                         activation: activation, system: system)
+            }.flatMap(\.entries).filter { project.entries.contains($0.id) }
+            return Dictionary(grouping: entries, by: \.face.family).map { LibraryFamily(name: $0.key, entries: $0.value) }
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+    }
+
+    /// The result kept for a query, or a new one. Reading the revision also redraws the caller when the data change.
+    private func kept(_ query: FamilyResults.Query, make: () -> [LibraryFamily]) -> [LibraryFamily] {
+        let revision = dataRevision
+        if let known = results.value(query, revision: revision) { return known }
+        let made = make()
+        results.keep(made, for: query)
+        return made
+    }
+
+    private static func terms(_ name: String) -> [String] { name.searchKey.split(whereSeparator: \.isWhitespace).map(String.init) }
 
     /// The id a project keeps for a style: the library's own when the style shown under "Active in macOS"
     /// is one of its files, so that it stays in the project after deactivation. Nil for an unknown id.
@@ -253,7 +291,7 @@ final class LibraryModel {
     // MARK: Pairing
 
     /// Pairing profiles by family name, measured when the pairing workspace first opens.
-    private(set) var pairProfiles: [String: PairProfile] = [:]
+    private(set) var pairProfiles: [String: PairProfile] = [:] { didSet { dataRevision &+= 1 } }
     private(set) var profilingPairs = false
     private(set) var pairing = PairingEngine.stored()
 
@@ -315,15 +353,22 @@ final class LibraryModel {
     }
 
     /// Partners for a family, best first. The user's own groups replace the measured ones.
-    func pairSuggestions(for family: String, role: PairRole, sample: String) -> [PairSuggestion] {
-        guard var anchor = pairProfiles[family] else { return [] }
-        if let category = category(of: family) { anchor.category = category }
-        let pool = pairProfiles.values.map { profile in
-            var profile = profile
-            if let category = category(of: profile.family) { profile.category = category }
-            return profile
+    /// Worked out off the main thread, as every measured family is scored. Nil when the caller was cancelled.
+    func pairSuggestions(for family: String, role: PairRole, sample: String) async -> [PairSuggestion]? {
+        guard let anchor = pairProfiles[family] else { return [] }
+        let profiles = pairProfiles, engine = pairing
+        let chosen = categoryOverrides, automatic = automaticCategories
+        let work = Task.detached(priority: .userInitiated) {
+            func grouped(_ profile: PairProfile) -> PairProfile {
+                guard let category = chosen[profile.family] ?? automatic[profile.family] else { return profile }
+                var profile = profile
+                profile.category = category
+                return profile
+            }
+            return engine.suggestions(for: grouped(anchor), role: role, among: profiles.values.map(grouped), sample: sample)
         }
-        return pairing.suggestions(for: anchor, role: role, among: pool, sample: sample)
+        let found = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+        return Task.isCancelled ? nil : found
     }
 
     /// The span of each shape axis over a source's families, for the filter's sliders. Nil until every family is measured.
@@ -441,23 +486,62 @@ final class LibraryModel {
     /// `nil` when the family has no library files (system fonts). Always measured on the whole family,
     /// never on the styles a search happens to show.
     func activation(of family: LibraryFamily) -> ActivationState? {
-        let whole = familiesByName[family.name] ?? family
-        let enabled = bulkFiles([whole], active: true)
-        let files = Set(whole.entries.compactMap(\.file).filter { enabled.contains($0) || activeFiles.contains(normalizedManagedPath($0)) }.map(normalizedManagedPath))
-        guard !files.isEmpty else { return nil }
-        let on = files.intersection(activeFiles).count
-        return on == 0 ? .off : on == files.count ? .on : .partial(active: on, total: files.count)
+        activationIndex.state(of: family.name)
     }
 
-    func refreshActivation() {
-        let visible = FontActivation.activeFiles()
-        if visible != activeFiles { activeFiles = visible }
-        // Remember which library files are on, to bring them back after a restart or logout.
+    /// Reads from macOS which fonts are active, off the main thread, and returns once the state is up to date.
+    /// One read runs at a time and at most one waits. A change made before the call is always seen: a read already
+    /// running may have missed it, so the call then waits for the next one.
+    func refreshActivation() async {
+        if let waitingRead { return await waitingRead.value }
+        let before = activationRead
+        let read = Task {
+            await before?.value
+            activationRead = waitingRead
+            waitingRead = nil
+            let visible = await Task.detached(priority: .userInitiated) { FontActivation.activeFiles() }.value
+            apply(visible)
+            if waitingRead == nil { activationRead = nil }
+        }
+        waitingRead = read
+        await read.value
+    }
+
+    private func apply(_ visible: Set<URL>) {
+        if visible != activeFiles {
+            activeFiles = visible
+            updateActivationIndex()
+        }
+        rememberActive()
+    }
+
+    /// macOS or another app may have changed the fonts. It reports every file on its own, so a burst is read once.
+    func fontsChanged(system: Bool) {
+        fontsChangedSystem = fontsChangedSystem || system
+        guard fontsChange == nil else { return }
+        fontsChange = Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            let system = fontsChangedSystem
+            fontsChange = nil
+            fontsChangedSystem = false
+            await refreshActivation()
+            if system { await refreshSystem() }
+        }
+    }
+
+    /// Remembers which library files are on, to bring them back after a restart or logout.
+    private func rememberActive() {
         guard remembersActivation else { return }
         guard !libraryFiles.isEmpty else { return }
         let wanted = activeFiles.intersection(libraryFiles).union(unrestored.intersection(libraryFiles)).map(\.path).sorted()
         let defaults = UserDefaults.standard
         if defaults.stringArray(forKey: Self.rememberedKey) != wanted { defaults.set(wanted, forKey: Self.rememberedKey) }
+    }
+
+    private func updateActivationIndex() {
+        var index = activationIndex
+        index.update(active: activeFiles, excludedCopies: excludedCopyIDs)
+        activationIndex = index
     }
 
     /// Library files that are active in macOS.
@@ -499,7 +583,7 @@ final class LibraryModel {
             activationError = String(localized: "Po spuštění se nepodařilo znovu aktivovat: \(Plural.families(failures.count)).", comment: "Error after launch when some remembered fonts could not be activated again. %@ is a counted number of families")
                 + "\n" + first.message
         }
-        refreshActivation()
+        await refreshActivation()
     }
 
     private struct RestoreFailure: Sendable {
@@ -513,6 +597,8 @@ final class LibraryModel {
         // Read macOS now, not the cached list: another app may have had a font activated a moment ago.
         FontActivation.serialized {
             let active = FontActivation.activeFiles()
+            // A change made just before quitting may still wait for its read; the remembered list must hold it.
+            if (activationRead != nil || waitingRead != nil), !active.isEmpty { activeFiles = active; rememberActive() }
             for file in FontActivation.whileRunningFiles where active.contains(FontActivation.normalized(file)) {
                 try? FontActivation.unregister(file)
             }
@@ -526,7 +612,7 @@ final class LibraryModel {
         guard !files.isEmpty else { return }
         do { try await Task.detached(priority: .userInitiated) { try FontActivation.setActive(files, active: false) }.value }
         catch { activationError = error.localizedDescription }
-        refreshActivation()
+        await refreshActivation()
     }
 
     func setAutoActivation(_ enabled: Bool) {
@@ -575,6 +661,7 @@ final class LibraryModel {
         excludedCopyIDs = Set(chosen.flatMap { name, id in
             (recordsByFace[name] ?? []).filter { $0.id != id }.map(\.id)
         })
+        updateActivationIndex()
         FontAutoActivation.update(families.compactMap { family in
             let entries = family.entries.filter { !($0.file.map(isExcludedCopy) ?? false) }
             return entries.isEmpty ? nil : LibraryFamily(name: family.name, entries: entries)
@@ -586,7 +673,7 @@ final class LibraryModel {
     }
 
     private func isExcludedCopy(_ url: URL) -> Bool {
-        excludedCopyIDs.contains(url.deletingLastPathComponent().lastPathComponent)
+        excludedCopyIDs.contains(ActivationIndex.copy(of: url))
     }
 
     func preferCopy(_ record: FontRecord, activate: Bool) async throws {
@@ -604,7 +691,7 @@ final class LibraryModel {
                 }.value
                 unrestored.subtract(alternatives.map(FontActivation.normalized))
             } catch {
-                refreshActivation()
+                await refreshActivation()
                 await refreshSystem()
                 throw error
             }
@@ -616,7 +703,7 @@ final class LibraryModel {
         for face in record.faces { preferredCopies[face.postScriptName] = record.id }
         UserDefaults.standard.set(preferredCopies, forKey: "PreferredFontCopies")
         updateCopyPreferences()
-        refreshActivation()
+        await refreshActivation()
         if activate { await refreshSystem() }
     }
 
@@ -633,7 +720,7 @@ final class LibraryModel {
         let file = library.fileURL(for: record)
         try await Task.detached(priority: .userInitiated) { try FontActivation.setActive([file], active: false) }.value
         unrestored.remove(FontActivation.normalized(file))
-        refreshActivation()
+        await refreshActivation()
         await refreshSystem()
     }
 
@@ -720,8 +807,15 @@ final class LibraryModel {
 
     /// A folder holding many fonts would fill every app's font menu: ask before switching them all on.
     private func confirmWatchedFolder(_ url: URL) {
-        let count = Self.fontFileCount(in: url, upTo: 1000)
-        guard count > Self.manyFonts else { addWatchedFolder(url); return }
+        Task {
+            // A folder on a slow or network disk takes a while to walk through.
+            let count = await Task.detached(priority: .userInitiated) { Self.fontFileCount(in: url, upTo: 1000) }.value
+            guard count > Self.manyFonts else { addWatchedFolder(url); return }
+            askToActivate(count, in: url)
+        }
+    }
+
+    private func askToActivate(_ count: Int, in url: URL) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Aktivovat všechna písma ze složky?", comment: "Title of the question asked when a watched folder holds many fonts")
         alert.informativeText = String(localized: "Souborů s písmy ve složce: \(count). Aktivovaná písma se objeví v nabídkách všech programů.", comment: "Text of the question asked when a watched folder holds many fonts. %lld is the number of font files")
@@ -737,7 +831,7 @@ final class LibraryModel {
 
     private static let manyFonts = 30
 
-    private static func fontFileCount(in folder: URL, upTo limit: Int) -> Int {
+    nonisolated private static func fontFileCount(in folder: URL, upTo limit: Int) -> Int {
         let children = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants])
         var count = 0
         while count < limit, let child = children?.nextObject() as? URL {
@@ -858,11 +952,12 @@ final class LibraryModel {
     private func applyWatched(_ result: FontLibrary.WatchResult) async {
         var replaced: [FontRecord] = []
         var failure: String?
+        // Read once for the whole batch and kept up to date with what it switches.
+        var active = result.changes.isEmpty ? [] : await Task.detached(priority: .userInitiated) { FontActivation.activeFiles() }.value
         for change in result.changes {
             guard let folder = watchedFolders.first(where: { $0.id == change.folder }) else { continue }
             let file = library.fileURL(for: change.record)
             let old = change.previous.map(library.fileURL(for:))
-            let active = FontActivation.activeFiles()
             let wasActive = old.contains { active.contains(FontActivation.normalized($0)) }
             if folder.activates || (wasActive && !folder.keepsVersions) {
                 do { try await Task.detached(priority: .userInitiated) { try FontActivation.replaceCopies(with: file, managedConflicts: old) }.value }
@@ -872,6 +967,8 @@ final class LibraryModel {
                     continue
                 }
                 unrestored.subtract(old.map(FontActivation.normalized))
+                active.subtract(old.map(FontActivation.normalized))
+                active.insert(FontActivation.normalized(file))
             }
             guard !folder.keepsVersions else { continue }
             for record in change.previous {
@@ -894,7 +991,7 @@ final class LibraryModel {
             catch { failure = failure ?? error.localizedDescription }
         }
         if !result.changes.isEmpty || !result.vanished.isEmpty { await refresh() }
-        refreshActivation()
+        await refreshActivation()
         if let failure { activationError = failure }
     }
 
@@ -980,11 +1077,7 @@ final class LibraryModel {
 
     /// The state of several families together, as one project: nil when none has library files.
     func activation(of families: [LibraryFamily], exact: Bool = false) -> ActivationState? {
-        let enabled = bulkFiles(families, active: !exact, exact: exact)
-        let files = Set(bulkFiles(families, active: false, exact: exact).filter { enabled.contains($0) || activeFiles.contains(normalizedManagedPath($0)) }.map(normalizedManagedPath))
-        guard !files.isEmpty else { return nil }
-        let on = files.intersection(activeFiles).count
-        return on == 0 ? .off : on == files.count ? .on : .partial(active: on, total: files.count)
+        exact ? activationIndex.state(ofExactly: families) : activationIndex.state(of: families)
     }
 
     /// Projects (a smart set or a tag) being switched, by the key the caller gives.
@@ -1002,7 +1095,7 @@ final class LibraryModel {
         } catch {
             activationError = error.localizedDescription
         }
-        refreshActivation()
+        await refreshActivation()
     }
 
     func setActive(_ family: LibraryFamily, _ active: Bool) async {
@@ -1059,7 +1152,7 @@ final class LibraryModel {
         } catch {
             activationError = error.localizedDescription
         }
-        refreshActivation()
+        await refreshActivation()
     }
 
     func refreshSystem() async {
@@ -1085,30 +1178,38 @@ final class LibraryModel {
 
     /// `categories`: a family must be in one of them; empty means any group.
     func families(matching name: String, tag: String?, categories: Set<FontCategory> = [], foundry: String? = nil,
-                  glyphMatches: Set<String>? = nil, shape: ShapeFilter? = nil, activation: Set<ActivationFilter> = [],
+                  glyphMatches: GlyphMatches? = nil, shape: ShapeFilter? = nil, activation: Set<ActivationFilter> = [],
                   system: Bool = false) -> [LibraryFamily] {
-        let terms = name.searchKey.split(whereSeparator: \.isWhitespace)
+        let terms = Self.terms(name)
         let families = system ? systemFamilies : self.families
         let shape = shape?.isEmpty == false ? shape : nil
         // Everything in the macOS source is active; the filter only sorts library families.
         let activation = system || activation.count == ActivationFilter.allCases.count ? [] : activation
         if terms.isEmpty, tag == nil, categories.isEmpty, foundry == nil, glyphMatches == nil, shape == nil, activation.isEmpty { return families }
-        func match(_ family: LibraryFamily) -> LibraryFamily? {
-            if !activation.isEmpty, !activation.contains(ActivationFilter(self.activation(of: family))) { return nil }
-            // A family not measured yet stays out until it is: the list fills in as profiles arrive.
-            if let shape, pairProfiles[family.name].map(shape.matches) != true { return nil }
-            if let tag, tagsByFamily[family.name]?.contains(tag) != true { return nil }
-            if !categories.isEmpty, !(self.category(of: family.name).map(categories.contains) ?? false) { return nil }
-            // "" stands for families that name no foundry.
-            if let foundry, (foundries[family.name] ?? "") != foundry { return nil }
-            let entries = family.entries.filter { entry in
-                (glyphMatches?.contains(entry.id) ?? true) && terms.allSatisfy { entry.nameIndex.contains($0) }
+        let query = FamilyResults.Query(terms: terms, tag: tag, categories: categories, foundry: foundry, glyphs: glyphMatches,
+                                        shape: shape, activation: activation, system: system)
+        return kept(query) {
+            // Read once: every access of an observed property costs more than the comparison it serves.
+            let states = activationIndex, profiles = pairProfiles, tags = tagsByFamily, foundries = foundries
+            let chosen = categoryOverrides, automatic = automaticCategories
+            func match(_ family: LibraryFamily) -> LibraryFamily? {
+                if !activation.isEmpty, !activation.contains(ActivationFilter(states.state(of: family.name))) { return nil }
+                // A family not measured yet stays out until it is: the list fills in as profiles arrive.
+                if let shape, profiles[family.name].map(shape.matches) != true { return nil }
+                if let tag, tags[family.name]?.contains(tag) != true { return nil }
+                if !categories.isEmpty, !((chosen[family.name] ?? automatic[family.name]).map(categories.contains) ?? false) { return nil }
+                // "" stands for families that name no foundry.
+                if let foundry, (foundries[family.name] ?? "") != foundry { return nil }
+                if terms.isEmpty, glyphMatches == nil { return family }
+                let entries = family.entries.filter { entry in
+                    (glyphMatches?.ids.contains(entry.id) ?? true) && terms.allSatisfy { entry.nameIndex.contains($0) }
+                }
+                return entries.isEmpty ? nil : LibraryFamily(name: family.name, entries: entries)
             }
-            return entries.isEmpty ? nil : LibraryFamily(name: family.name, entries: entries)
+            let index = system ? systemNameIndex : libraryNameIndex
+            if let candidates = index.candidates(for: terms.map { $0[...] }) { return candidates.compactMap { match(families[$0]) } }
+            return families.compactMap(match)
         }
-        let index = system ? systemNameIndex : libraryNameIndex
-        if let candidates = index.candidates(for: terms) { return candidates.compactMap { match(families[$0]) } }
-        return families.compactMap(match)
     }
 
     /// The families a smart set holds now, with every one of its rules. Nil when that is not known without
@@ -1210,7 +1311,7 @@ final class LibraryModel {
                 activationFailed = true
                 activationError = error.localizedDescription
             }
-            refreshActivation()
+            await refreshActivation()
         }
         if notifyActivation {
             await ActivationNotifications.external(report: result, activatedFiles: activationFailed ? 0 : files.count,
@@ -1291,6 +1392,7 @@ final class LibraryModel {
         let names: FamilyNameIndex
         let paths: [URL: URL]
         let normalizedFiles: Set<URL>
+        let activation: ActivationIndex
 
         init(_ snapshot: LibrarySnapshot, library: FontLibrary) {
             var recordsByFace: [String: [FontRecord]] = [:]
@@ -1310,6 +1412,7 @@ final class LibraryModel {
             names = FamilyNameIndex(families)
             self.paths = paths
             normalizedFiles = Set(paths.values)
+            activation = ActivationIndex(families, paths: paths)
         }
     }
 
@@ -1330,13 +1433,16 @@ final class LibraryModel {
             libraryNameIndex = indexed.names
             normalizedLibraryPaths = indexed.paths
             libraryFiles = indexed.normalizedFiles
+            activationIndex = indexed.activation
             updateCopyPreferences()
+            let files = Set(indexed.paths.keys)
+            Task { await fontSearch.keepCoverage(of: files) }
             classify(families)
             fileCount = snapshot.records.count
             unreadableItems = snapshot.unreadableItems
             libraryError = nil
             libraryRevision += 1
-            refreshActivation()
+            await refreshActivation()
         } catch {
             if generation == refreshGeneration { libraryError = error.localizedDescription }
         }

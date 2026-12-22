@@ -373,8 +373,17 @@ enum GoogleFontsNetwork {
 /// a few kilobytes each, kept in Caches so a family is fetched once per text.
 actor GooglePreviews {
     static let shared = GooglePreviews()
-    private var memory: [String: Data] = [:]
+    private let memory: NSCache<NSString, NSData> = {
+        let cache = NSCache<NSString, NSData>()
+        cache.countLimit = 400
+        cache.totalCostLimit = 32 << 20
+        return cache
+    }()
     private var running: [String: Task<Data?, Never>] = [:]
+    /// The most the previews take on the disk, and what is left after a clean-up.
+    static let diskLimit = 100 << 20
+    /// Bytes saved since the last clean-up; nil before the first one of this run.
+    private var savedBytes: Int?
 
     private static var folder: URL {
         URL.cachesDirectory.appending(path: "Glyfontix/GooglePreviews", directoryHint: .isDirectory)
@@ -387,11 +396,15 @@ actor GooglePreviews {
         guard !characters.isEmpty else { return nil }
         let digest = SHA256.hash(data: Data("\(css)|\(characters)".utf8))
         let key = digest.map { String(format: "%02x", $0) }.joined()
-        if let data = memory[key] { return data }
+        if let data = memory.object(forKey: key as NSString) { return data as Data }
         if let task = running[key] { return await task.value }
         let file = Self.folder.appending(path: "\(key).ttf")
         let task = Task<Data?, Never> {
-            if let data = try? Data(contentsOf: file) { return data }
+            if let data = try? Data(contentsOf: file) {
+                // Used again: the clean-up removes the previews left unused the longest.
+                try? FileManager.default.setAttributes([.modificationDate: Date.now], ofItemAtPath: file.path)
+                return data
+            }
             guard let css = URL(string: "https://fonts.googleapis.com/css2?family=\(GoogleFontsNetwork.encode(css))&text=\(GoogleFontsNetwork.encode(characters))") else { return nil }
             let data: Data
             if let trueType = await Self.fetchFont(from: css, agent: GoogleFontsNetwork.truetypeAgent) {
@@ -408,9 +421,33 @@ actor GooglePreviews {
         running[key] = task
         let data = await task.value
         running[key] = nil
-        if let data { memory[key] = data }
-        if memory.count > 400 { memory.removeAll(keepingCapacity: true) }
+        if let data {
+            memory.setObject(data as NSData, forKey: key as NSString, cost: data.count)
+            tidyDisk(adding: data.count)
+        }
         return data
+    }
+
+    /// Cleans up on the first preview of a run and then after every tenth of the limit.
+    private func tidyDisk(adding bytes: Int) {
+        if let savedBytes, savedBytes + bytes < Self.diskLimit / 10 { self.savedBytes = savedBytes + bytes; return }
+        savedBytes = 0
+        Task.detached(priority: .background) { Self.trim(Self.folder, to: Self.diskLimit) }
+    }
+
+    /// Removes the files left unused the longest until a tenth of the limit is free, if the folder is over it.
+    static func trim(_ folder: URL, to limit: Int) {
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey]
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: Array(keys))) ?? []).map { file in
+            let values = try? file.resourceValues(forKeys: keys)
+            return (file: file, size: values?.fileSize ?? 0, used: values?.contentModificationDate ?? .distantPast)
+        }
+        var total = files.reduce(0) { $0 + $1.size }
+        guard total > limit else { return }
+        for item in files.sorted(by: { $0.used < $1.used }) {
+            if total <= limit - limit / 10 { break }
+            if (try? FileManager.default.removeItem(at: item.file)) != nil { total -= item.size }
+        }
     }
 
     private static func fetchFont(from css: URL, agent: String) async -> Data? {

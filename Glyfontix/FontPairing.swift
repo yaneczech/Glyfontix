@@ -215,8 +215,8 @@ struct PairingEngine: Sendable {
     func suggestions(for anchor: PairProfile, role: PairRole, among profiles: [PairProfile], sample: String, limit: Int = 30) -> [PairSuggestion] {
         let norms = Self.norms(profiles)
         let letters = sample.filter { !$0.isWhitespace && !$0.isPunctuation }
-        return profiles.compactMap { other -> PairSuggestion? in
-            guard other.family != anchor.family else { return nil }
+        let ranked = profiles.compactMap { other -> PairSuggestion? in
+            guard !Task.isCancelled, other.family != anchor.family else { return nil }
             let (heading, text) = role == .text ? (anchor, other) : (other, anchor)
             guard let suggestion = evaluate(heading: heading, text: text, norms: norms, letters: String(letters)) else { return nil }
             // Reasons about the starting font alone say nothing about the choice.
@@ -225,13 +225,18 @@ struct PairingEngine: Sendable {
                                   reasons: suggestion.reasons.filter { !aboutAnchor.contains($0) })
         }
         .sorted { $0.score > $1.score }
-        .reduce(into: [PairSuggestion]()) { kept, suggestion in
-            // Variety: at most two cuts of one design (FreightSans, FreightSans Condensed…).
-            let partner = role == .text ? suggestion.text : suggestion.heading
-            let stem = PairProfile.superfamily(of: partner)
-            let siblings = kept.filter { stem != nil && PairProfile.superfamily(of: role == .text ? $0.text : $0.heading) == stem }.count
-            if siblings < 2 && kept.count < limit { kept.append(suggestion) }
+        // Variety: at most two cuts of one design (FreightSans, FreightSans Condensed…).
+        var kept: [PairSuggestion] = []
+        var siblings: [String: Int] = [:]
+        for suggestion in ranked {
+            if kept.count == limit { break }
+            if let stem = PairProfile.superfamily(of: role == .text ? suggestion.text : suggestion.heading) {
+                guard siblings[stem, default: 0] < 2 else { continue }
+                siblings[stem, default: 0] += 1
+            }
+            kept.append(suggestion)
         }
+        return kept
     }
 
     /// Scores one pair the user put together; nil when it breaks a hard limit (a text face that is not

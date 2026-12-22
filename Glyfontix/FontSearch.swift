@@ -285,6 +285,11 @@ actor FontSearch {
         return result
     }
 
+    /// Forgets the characters of fonts no longer in the library.
+    func keepCoverage(of files: Set<URL>) {
+        coverageByFile = coverageByFile.filter { files.contains($0.key) }
+    }
+
     private func coverage(for entry: FontSearchEntry) -> FontCoverage? {
         guard let file = entry.file else {
             if let cached = systemCoverage[entry.face.postScriptName] { return cached }

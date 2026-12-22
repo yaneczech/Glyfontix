@@ -121,7 +121,7 @@ struct FontConflictSheet: View {
         .background(LibraryTheme.surface(scheme))
         .foregroundStyle(LibraryTheme.ink(scheme))
         .task(id: ScanRequest(revision: revision, libraryRevision: model.libraryRevision)) {
-            model.refreshActivation()
+            await model.refreshActivation()
             await model.refreshSystem()
             let copies = await model.registeredExternalCopies()
             guard !Task.isCancelled else { return }

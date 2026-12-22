@@ -130,7 +130,7 @@ Viz [oddíl 14](#14-duplicity-a-konflikty).
 
 ## 8. Detail rodiny a glyfy
 
-Detail rodiny otevřete tlačítkem **Detail** na kartě. Vedle mřížky se otevře panel se třemi záložkami.
+Detail rodiny otevřete tlačítkem **Detail** na kartě. Vedle mřížky se otevře panel se čtyřmi záložkami.
 
 **Řezy** vypíšou každý řez seřazený podle šířky a tloušťky, kurzívy za svými základními řezy. Klik řez zobrazí na kartě.
 
@@ -143,6 +143,8 @@ Detail rodiny otevřete tlačítkem **Detail** na kartě. Vedle mřížky se ote
 Klikněte na glyf pro jeho detail: velký obrys s metrickými čarami (horní délka, výška verzálek, střední výška, účaří, dolní délka), šířka a boční mezery, unicodový název a kód, kategorie, název a ID glyfu, HTML entita a bajty UTF-8. Šipkami přejdete na předchozí či další glyf, můžete zkopírovat znak nebo jeho kód, nebo ho přetáhnout do jiné aplikace.
 
 ![Glyf zblízka](img/glyph-detail.png)
+
+**Diakritika** změří akcenty ve vybraném řezu pro jeden ze 14 jazyků, od češtiny po vietnamštinu. Zkoumá, zda akcent sedí na optickém středu písmene, jak je velký a silný a zda v běžných slovech do něčeho nenaráží. U češtiny a slovenštiny hlídá i háček u ď, ť a ľ: jeho výšku proti dotahu, velikost, mezeru za ním a místo před dalším dotahem („Vlaďka s taťkou“). Nálezy jsou rozdělené na vady, místa ke kontrole a poznámky. Nález není verdikt, neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu.
 
 **Info** uvádí výrobce, autora, verzi, PostScript název, počty glyfů a znaků, funkce OpenType, osy, licenci, copyright a soubor, který lze zobrazit ve Finderu.
 

@@ -130,7 +130,7 @@ See [section 14](#14-duplicates-and-conflicts).
 
 ## 8. Family details and glyphs
 
-Open the details of a family with **Details** on its card. A panel opens beside the grid with three tabs.
+Open the details of a family with **Details** on its card. A panel opens beside the grid with four tabs.
 
 **Styles** lists every style, ordered by width and weight, italics after their upright. Click one to show it on the card.
 
@@ -143,6 +143,8 @@ Open the details of a family with **Details** on its card. A panel opens beside 
 Click a glyph to see its detail: a large outline with the metric lines (ascender, cap height, x-height, baseline, descender), advance width and side bearings, the Unicode name and code point, category, glyph name and ID, HTML entity and UTF-8 bytes. Step to the previous or next glyph with the arrows, copy the character or its code point, or drag it into another app.
 
 ![A glyph in detail](img/glyph-detail.png)
+
+**Accents** measures the accents of the chosen style for one of 14 languages, from Czech to Vietnamese. It looks at whether an accent sits on the optical centre of its letter, how large and heavy it is, and whether it hits something in common words. For Czech and Slovak it also watches the caron of ď, ť and ľ: its height against the ascender, its size, the space after it and the room before the next ascender (“Vlaďka s taťkou”). Findings are sorted into faults, places to check and notes. A finding is not a verdict: an unusual accent may be intended. Click one to put its words into the preview text.
 
 **Info** lists the maker, designer, version, PostScript name, glyph and character counts, OpenType features, variable axes, licence, copyright and the file, which you can reveal in Finder.
 

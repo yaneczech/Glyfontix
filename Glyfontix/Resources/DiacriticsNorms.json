@@ -1,0 +1,1136 @@
+{
+  "À" : {
+    "axis" : 1,
+    "fonts" : 253,
+    "offset" : -38.6,
+    "spread" : 17.4
+  },
+  "À̂" : {
+    "axis" : 0,
+    "fonts" : 73,
+    "offset" : 0,
+    "spread" : 2.1
+  },
+  "À̆" : {
+    "axis" : 0,
+    "fonts" : 76,
+    "offset" : -0,
+    "spread" : 1.5
+  },
+  "Á" : {
+    "axis" : 5,
+    "fonts" : 254,
+    "offset" : 38.9,
+    "spread" : 15.6
+  },
+  "Á̂" : {
+    "axis" : 0,
+    "fonts" : 72,
+    "offset" : 0.6,
+    "spread" : 1.7
+  },
+  "Á̆" : {
+    "axis" : 0,
+    "fonts" : 76,
+    "offset" : 0,
+    "spread" : 1.5
+  },
+  "Â" : {
+    "axis" : 3,
+    "fonts" : 255,
+    "offset" : 0.1,
+    "spread" : 1.6
+  },
+  "Ã" : {
+    "axis" : 3,
+    "fonts" : 254,
+    "offset" : 0.2,
+    "spread" : 2.3
+  },
+  "Ã̆" : {
+    "axis" : 5,
+    "fonts" : 76,
+    "offset" : -0.5,
+    "spread" : 2
+  },
+  "Ä" : {
+    "axis" : 3,
+    "fonts" : 255,
+    "offset" : -0.1,
+    "spread" : 1.4
+  },
+  "Å" : {
+    "axis" : 3,
+    "fonts" : 188,
+    "offset" : -0,
+    "spread" : 1.5
+  },
+  "È" : {
+    "axis" : 5,
+    "fonts" : 254,
+    "offset" : -6.4,
+    "spread" : 14.4
+  },
+  "È̂" : {
+    "axis" : 0,
+    "fonts" : 75,
+    "offset" : -0.4,
+    "spread" : 5.5
+  },
+  "É" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 37.8,
+    "spread" : 20
+  },
+  "É̂" : {
+    "axis" : 0,
+    "fonts" : 76,
+    "offset" : -0.2,
+    "spread" : 4.8
+  },
+  "Ê" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 0.1,
+    "spread" : 6.2
+  },
+  "Ë" : {
+    "axis" : 0,
+    "fonts" : 255,
+    "offset" : 0,
+    "spread" : 6.5
+  },
+  "Ì" : {
+    "axis" : 3,
+    "fonts" : 247,
+    "offset" : -32.9,
+    "spread" : 16
+  },
+  "Í" : {
+    "axis" : 5,
+    "fonts" : 248,
+    "offset" : 39.1,
+    "spread" : 15
+  },
+  "Î" : {
+    "axis" : 4,
+    "fonts" : 224,
+    "offset" : 0.5,
+    "spread" : 1.1
+  },
+  "Ï" : {
+    "axis" : 2,
+    "fonts" : 254,
+    "offset" : 0.2,
+    "spread" : 0.7
+  },
+  "Ñ" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 3,
+    "spread" : 4.6
+  },
+  "Ò" : {
+    "axis" : 5,
+    "fonts" : 253,
+    "offset" : -32.5,
+    "spread" : 17.3
+  },
+  "Ò̂" : {
+    "axis" : 4,
+    "fonts" : 73,
+    "offset" : -0,
+    "spread" : 1.2
+  },
+  "Ó" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 37.3,
+    "spread" : 14.2
+  },
+  "Ó̂" : {
+    "axis" : 0,
+    "fonts" : 73,
+    "offset" : 0.2,
+    "spread" : 1
+  },
+  "Ô" : {
+    "axis" : 4,
+    "fonts" : 255,
+    "offset" : 0.3,
+    "spread" : 1.1
+  },
+  "Õ" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 0.4,
+    "spread" : 1.4
+  },
+  "Ö" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 0,
+    "spread" : 0.8
+  },
+  "Ù" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : -30.6,
+    "spread" : 16.2
+  },
+  "Ú" : {
+    "axis" : 0,
+    "fonts" : 252,
+    "offset" : 40.9,
+    "spread" : 17.8
+  },
+  "Û" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 0.6,
+    "spread" : 2.1
+  },
+  "Ü" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 0.5,
+    "spread" : 1.4
+  },
+  "Ý" : {
+    "axis" : 0,
+    "fonts" : 255,
+    "offset" : 41.8,
+    "spread" : 19
+  },
+  "à" : {
+    "axis" : 1,
+    "fonts" : 254,
+    "offset" : -43.8,
+    "spread" : 14.7
+  },
+  "à̂" : {
+    "axis" : 1,
+    "fonts" : 73,
+    "offset" : -11.5,
+    "spread" : 5.7
+  },
+  "à̆" : {
+    "axis" : 3,
+    "fonts" : 75,
+    "offset" : 3.5,
+    "spread" : 5.9
+  },
+  "á" : {
+    "axis" : 1,
+    "fonts" : 254,
+    "offset" : 22.2,
+    "spread" : 13.3
+  },
+  "á̂" : {
+    "axis" : 1,
+    "fonts" : 73,
+    "offset" : -8.9,
+    "spread" : 5.5
+  },
+  "á̆" : {
+    "axis" : 3,
+    "fonts" : 76,
+    "offset" : 3.3,
+    "spread" : 6.1
+  },
+  "â" : {
+    "axis" : 1,
+    "fonts" : 255,
+    "offset" : -9.3,
+    "spread" : 6.4
+  },
+  "ã" : {
+    "axis" : 1,
+    "fonts" : 254,
+    "offset" : -11,
+    "spread" : 6.1
+  },
+  "ã̆" : {
+    "axis" : 3,
+    "fonts" : 76,
+    "offset" : 3.5,
+    "spread" : 5.9
+  },
+  "ä" : {
+    "axis" : 1,
+    "fonts" : 254,
+    "offset" : -11.3,
+    "spread" : 6.4
+  },
+  "å" : {
+    "axis" : 1,
+    "fonts" : 250,
+    "offset" : -11.6,
+    "spread" : 5.6
+  },
+  "è" : {
+    "axis" : 4,
+    "fonts" : 255,
+    "offset" : -18.7,
+    "spread" : 14.1
+  },
+  "è̂" : {
+    "axis" : 3,
+    "fonts" : 77,
+    "offset" : -2.1,
+    "spread" : 4
+  },
+  "é" : {
+    "axis" : 3,
+    "fonts" : 254,
+    "offset" : 34.9,
+    "spread" : 13.7
+  },
+  "é̂" : {
+    "axis" : 3,
+    "fonts" : 77,
+    "offset" : -1.3,
+    "spread" : 3.7
+  },
+  "ê" : {
+    "axis" : 3,
+    "fonts" : 255,
+    "offset" : -0.5,
+    "spread" : 4.5
+  },
+  "ë" : {
+    "axis" : 3,
+    "fonts" : 254,
+    "offset" : -0.3,
+    "spread" : 4
+  },
+  "ì" : {
+    "axis" : 1,
+    "fonts" : 229,
+    "offset" : -35.1,
+    "spread" : 13.6
+  },
+  "í" : {
+    "axis" : 2,
+    "fonts" : 231,
+    "offset" : 36.6,
+    "spread" : 14.6
+  },
+  "î" : {
+    "axis" : 0,
+    "fonts" : 177,
+    "offset" : 0,
+    "spread" : 2.5
+  },
+  "ï" : {
+    "axis" : 0,
+    "fonts" : 251,
+    "offset" : 0,
+    "spread" : 1.4
+  },
+  "ñ" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 0.9,
+    "spread" : 4.1
+  },
+  "ò" : {
+    "axis" : 5,
+    "fonts" : 254,
+    "offset" : -34.9,
+    "spread" : 13.4
+  },
+  "ò̂" : {
+    "axis" : 0,
+    "fonts" : 73,
+    "offset" : 0.1,
+    "spread" : 1.1
+  },
+  "ó" : {
+    "axis" : 5,
+    "fonts" : 254,
+    "offset" : 35.1,
+    "spread" : 13
+  },
+  "ó̂" : {
+    "axis" : 4,
+    "fonts" : 72,
+    "offset" : 0.1,
+    "spread" : 1
+  },
+  "ô" : {
+    "axis" : 0,
+    "fonts" : 255,
+    "offset" : 0.3,
+    "spread" : 1.1
+  },
+  "õ" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 0.4,
+    "spread" : 1.2
+  },
+  "ö" : {
+    "axis" : 0,
+    "fonts" : 254,
+    "offset" : 0.1,
+    "spread" : 0.6
+  },
+  "ù" : {
+    "axis" : 2,
+    "fonts" : 256,
+    "offset" : -32.8,
+    "spread" : 14.1
+  },
+  "ú" : {
+    "axis" : 2,
+    "fonts" : 256,
+    "offset" : 39.5,
+    "spread" : 14.5
+  },
+  "û" : {
+    "axis" : 2,
+    "fonts" : 253,
+    "offset" : 1,
+    "spread" : 2.4
+  },
+  "ü" : {
+    "axis" : 5,
+    "fonts" : 255,
+    "offset" : 0.3,
+    "spread" : 2.3
+  },
+  "ý" : {
+    "axis" : 2,
+    "fonts" : 253,
+    "offset" : 44.3,
+    "spread" : 16.4
+  },
+  "ÿ" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 4,
+    "spread" : 4.5
+  },
+  "Ā" : {
+    "axis" : 0,
+    "fonts" : 231,
+    "offset" : 0,
+    "spread" : 1.5
+  },
+  "ā" : {
+    "axis" : 3,
+    "fonts" : 232,
+    "offset" : 2.1,
+    "spread" : 6.5
+  },
+  "Ă" : {
+    "axis" : 3,
+    "fonts" : 235,
+    "offset" : -0.2,
+    "spread" : 1.4
+  },
+  "ă" : {
+    "axis" : 3,
+    "fonts" : 235,
+    "offset" : 2.5,
+    "spread" : 6.6
+  },
+  "Ć" : {
+    "axis" : 3,
+    "fonts" : 233,
+    "offset" : 39.2,
+    "spread" : 21.2
+  },
+  "ć" : {
+    "axis" : 3,
+    "fonts" : 232,
+    "offset" : 31.9,
+    "spread" : 16.7
+  },
+  "Č" : {
+    "axis" : 3,
+    "fonts" : 228,
+    "offset" : 1.9,
+    "spread" : 13
+  },
+  "č" : {
+    "axis" : 3,
+    "fonts" : 229,
+    "offset" : -0.9,
+    "spread" : 9
+  },
+  "Ď" : {
+    "axis" : 2,
+    "fonts" : 226,
+    "offset" : -10.5,
+    "spread" : 13.6
+  },
+  "Ē" : {
+    "axis" : 0,
+    "fonts" : 232,
+    "offset" : 0,
+    "spread" : 5.1
+  },
+  "ē" : {
+    "axis" : 3,
+    "fonts" : 233,
+    "offset" : -0.2,
+    "spread" : 4.7
+  },
+  "Ė" : {
+    "axis" : 0,
+    "fonts" : 224,
+    "offset" : 0.5,
+    "spread" : 5
+  },
+  "ė" : {
+    "axis" : 3,
+    "fonts" : 228,
+    "offset" : 0,
+    "spread" : 4.6
+  },
+  "Ě" : {
+    "axis" : 0,
+    "fonts" : 231,
+    "offset" : -0.2,
+    "spread" : 5.3
+  },
+  "ě" : {
+    "axis" : 3,
+    "fonts" : 232,
+    "offset" : -0.8,
+    "spread" : 4.3
+  },
+  "Ğ" : {
+    "axis" : 3,
+    "fonts" : 223,
+    "offset" : 0.5,
+    "spread" : 11.5
+  },
+  "ğ" : {
+    "axis" : 4,
+    "fonts" : 227,
+    "offset" : -1.5,
+    "spread" : 7.5
+  },
+  "Ĩ" : {
+    "axis" : 3,
+    "fonts" : 189,
+    "offset" : 0.5,
+    "spread" : 1.2
+  },
+  "ĩ" : {
+    "axis" : 0,
+    "fonts" : 168,
+    "offset" : 0,
+    "spread" : 2.1
+  },
+  "Ī" : {
+    "axis" : 3,
+    "fonts" : 228,
+    "offset" : 0.1,
+    "spread" : 0.7
+  },
+  "ī" : {
+    "axis" : 0,
+    "fonts" : 232,
+    "offset" : 0,
+    "spread" : 1
+  },
+  "İ" : {
+    "axis" : 3,
+    "fonts" : 227,
+    "offset" : 0.2,
+    "spread" : 0.7
+  },
+  "ı̇" : {
+    "axis" : 0,
+    "fonts" : 267,
+    "offset" : 0,
+    "spread" : 0.5
+  },
+  "Ĺ" : {
+    "axis" : 3,
+    "fonts" : 230,
+    "offset" : 56,
+    "spread" : 21.2
+  },
+  "ĺ" : {
+    "axis" : 5,
+    "fonts" : 230,
+    "offset" : 35.4,
+    "spread" : 15.5
+  },
+  "Ń" : {
+    "axis" : 4,
+    "fonts" : 233,
+    "offset" : 39.8,
+    "spread" : 17.9
+  },
+  "ń" : {
+    "axis" : 5,
+    "fonts" : 238,
+    "offset" : 39.8,
+    "spread" : 15.9
+  },
+  "Ň" : {
+    "axis" : 0,
+    "fonts" : 230,
+    "offset" : 0.9,
+    "spread" : 3.4
+  },
+  "ň" : {
+    "axis" : 4,
+    "fonts" : 235,
+    "offset" : 3.3,
+    "spread" : 4.4
+  },
+  "Ő" : {
+    "axis" : 1,
+    "fonts" : 226,
+    "offset" : 40.3,
+    "spread" : 14.4
+  },
+  "ő" : {
+    "axis" : 5,
+    "fonts" : 228,
+    "offset" : 36.7,
+    "spread" : 13.3
+  },
+  "Ŕ" : {
+    "axis" : 4,
+    "fonts" : 230,
+    "offset" : 18,
+    "spread" : 14.8
+  },
+  "ŕ" : {
+    "axis" : 0,
+    "fonts" : 231,
+    "offset" : 26.1,
+    "spread" : 20.1
+  },
+  "Ř" : {
+    "axis" : 2,
+    "fonts" : 228,
+    "offset" : -3.3,
+    "spread" : 8.8
+  },
+  "ř" : {
+    "axis" : 0,
+    "fonts" : 227,
+    "offset" : -4,
+    "spread" : 9.5
+  },
+  "Ś" : {
+    "axis" : 4,
+    "fonts" : 231,
+    "offset" : 40.6,
+    "spread" : 18.3
+  },
+  "ś" : {
+    "axis" : 1,
+    "fonts" : 230,
+    "offset" : 35.9,
+    "spread" : 15.4
+  },
+  "Š" : {
+    "axis" : 4,
+    "fonts" : 244,
+    "offset" : 3.1,
+    "spread" : 5.9
+  },
+  "š" : {
+    "axis" : 1,
+    "fonts" : 243,
+    "offset" : 0.9,
+    "spread" : 3.9
+  },
+  "Ť" : {
+    "axis" : 2,
+    "fonts" : 228,
+    "offset" : 0,
+    "spread" : 0.8
+  },
+  "Ũ" : {
+    "axis" : 0,
+    "fonts" : 198,
+    "offset" : 0.6,
+    "spread" : 2.3
+  },
+  "ũ" : {
+    "axis" : 5,
+    "fonts" : 202,
+    "offset" : 0.5,
+    "spread" : 2.2
+  },
+  "Ū" : {
+    "axis" : 0,
+    "fonts" : 233,
+    "offset" : 0.2,
+    "spread" : 1.2
+  },
+  "ū" : {
+    "axis" : 0,
+    "fonts" : 234,
+    "offset" : 0,
+    "spread" : 2
+  },
+  "Ů" : {
+    "axis" : 0,
+    "fonts" : 234,
+    "offset" : 0.2,
+    "spread" : 1.2
+  },
+  "ů" : {
+    "axis" : 0,
+    "fonts" : 236,
+    "offset" : -0.2,
+    "spread" : 2.4
+  },
+  "Ű" : {
+    "axis" : 0,
+    "fonts" : 229,
+    "offset" : 41,
+    "spread" : 14.4
+  },
+  "ű" : {
+    "axis" : 1,
+    "fonts" : 232,
+    "offset" : 32.7,
+    "spread" : 12.5
+  },
+  "Ÿ" : {
+    "axis" : 0,
+    "fonts" : 253,
+    "offset" : 0.8,
+    "spread" : 1.8
+  },
+  "Ź" : {
+    "axis" : 1,
+    "fonts" : 237,
+    "offset" : 40.3,
+    "spread" : 16.3
+  },
+  "ź" : {
+    "axis" : 1,
+    "fonts" : 237,
+    "offset" : 37.1,
+    "spread" : 14
+  },
+  "Ż" : {
+    "axis" : 0,
+    "fonts" : 235,
+    "offset" : 4,
+    "spread" : 6
+  },
+  "ż" : {
+    "axis" : 4,
+    "fonts" : 235,
+    "offset" : 3.1,
+    "spread" : 4.1
+  },
+  "Ž" : {
+    "axis" : 4,
+    "fonts" : 247,
+    "offset" : 2.8,
+    "spread" : 4.8
+  },
+  "ž" : {
+    "axis" : 0,
+    "fonts" : 247,
+    "offset" : 1.5,
+    "spread" : 4.3
+  },
+  "Ș_" : {
+    "axis" : 4,
+    "fonts" : 216,
+    "offset" : -2.3,
+    "spread" : 9
+  },
+  "ș_" : {
+    "axis" : 4,
+    "fonts" : 214,
+    "offset" : -1.6,
+    "spread" : 6.9
+  },
+  "Ț_" : {
+    "axis" : 3,
+    "fonts" : 201,
+    "offset" : 0,
+    "spread" : 5.8
+  },
+  "ț_" : {
+    "axis" : 3,
+    "fonts" : 207,
+    "offset" : -7.7,
+    "spread" : 15
+  },
+  "ȷ̇" : {
+    "axis" : 2,
+    "fonts" : 266,
+    "offset" : 0,
+    "spread" : 0.8
+  },
+  "Ạ_" : {
+    "axis" : 0,
+    "fonts" : 93,
+    "offset" : -0.3,
+    "spread" : 2.2
+  },
+  "ạ_" : {
+    "axis" : 4,
+    "fonts" : 94,
+    "offset" : -7.5,
+    "spread" : 7.7
+  },
+  "Ả" : {
+    "axis" : 4,
+    "fonts" : 67,
+    "offset" : 14.9,
+    "spread" : 7.8
+  },
+  "ả" : {
+    "axis" : 5,
+    "fonts" : 67,
+    "offset" : 6.5,
+    "spread" : 9.3
+  },
+  "Ẩ" : {
+    "axis" : 3,
+    "fonts" : 67,
+    "offset" : 0.4,
+    "spread" : 2.1
+  },
+  "ẩ" : {
+    "axis" : 1,
+    "fonts" : 67,
+    "offset" : -8.4,
+    "spread" : 5
+  },
+  "Ẫ" : {
+    "axis" : 0,
+    "fonts" : 74,
+    "offset" : 0.5,
+    "spread" : 1.5
+  },
+  "ẫ" : {
+    "axis" : 1,
+    "fonts" : 75,
+    "offset" : -9.4,
+    "spread" : 5.4
+  },
+  "Ẳ" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : -0,
+    "spread" : 1.2
+  },
+  "ẳ" : {
+    "axis" : 3,
+    "fonts" : 67,
+    "offset" : 3.5,
+    "spread" : 5.7
+  },
+  "Ẹ_" : {
+    "axis" : 0,
+    "fonts" : 95,
+    "offset" : 0.2,
+    "spread" : 4.9
+  },
+  "ẹ_" : {
+    "axis" : 0,
+    "fonts" : 95,
+    "offset" : 1.7,
+    "spread" : 3.8
+  },
+  "Ẻ" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : 16.9,
+    "spread" : 9.6
+  },
+  "ẻ" : {
+    "axis" : 4,
+    "fonts" : 67,
+    "offset" : 26.1,
+    "spread" : 8.8
+  },
+  "Ẽ" : {
+    "axis" : 0,
+    "fonts" : 105,
+    "offset" : 0.7,
+    "spread" : 3.9
+  },
+  "ẽ" : {
+    "axis" : 0,
+    "fonts" : 105,
+    "offset" : 4.9,
+    "spread" : 5.6
+  },
+  "Ể" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : 0,
+    "spread" : 5.2
+  },
+  "ể" : {
+    "axis" : 3,
+    "fonts" : 67,
+    "offset" : -1.6,
+    "spread" : 4.5
+  },
+  "Ễ" : {
+    "axis" : 0,
+    "fonts" : 74,
+    "offset" : -0.2,
+    "spread" : 4.1
+  },
+  "ễ" : {
+    "axis" : 3,
+    "fonts" : 75,
+    "offset" : -2.3,
+    "spread" : 3.8
+  },
+  "Ỉ" : {
+    "axis" : 4,
+    "fonts" : 67,
+    "offset" : 14.7,
+    "spread" : 7
+  },
+  "ỉ" : {
+    "axis" : 4,
+    "fonts" : 59,
+    "offset" : 13.3,
+    "spread" : 5.4
+  },
+  "Ị_" : {
+    "axis" : 0,
+    "fonts" : 97,
+    "offset" : 0,
+    "spread" : 0.7
+  },
+  "ị_" : {
+    "axis" : 3,
+    "fonts" : 98,
+    "offset" : -0,
+    "spread" : 1.1
+  },
+  "Ọ_" : {
+    "axis" : 4,
+    "fonts" : 98,
+    "offset" : -0,
+    "spread" : 1
+  },
+  "ọ_" : {
+    "axis" : 1,
+    "fonts" : 98,
+    "offset" : -0,
+    "spread" : 1
+  },
+  "Ỏ" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : 15.9,
+    "spread" : 7.9
+  },
+  "ỏ" : {
+    "axis" : 5,
+    "fonts" : 67,
+    "offset" : 13.1,
+    "spread" : 7.1
+  },
+  "Ổ" : {
+    "axis" : 4,
+    "fonts" : 67,
+    "offset" : 0.4,
+    "spread" : 1.5
+  },
+  "ổ" : {
+    "axis" : 2,
+    "fonts" : 67,
+    "offset" : 0.1,
+    "spread" : 1.4
+  },
+  "Ỗ" : {
+    "axis" : 0,
+    "fonts" : 74,
+    "offset" : 0,
+    "spread" : 1
+  },
+  "ỗ" : {
+    "axis" : 4,
+    "fonts" : 75,
+    "offset" : 0,
+    "spread" : 1
+  },
+  "Ớ" : {
+    "axis" : 3,
+    "fonts" : 66,
+    "offset" : 32,
+    "spread" : 11.7
+  },
+  "ớ" : {
+    "axis" : 3,
+    "fonts" : 65,
+    "offset" : 36.3,
+    "spread" : 8.6
+  },
+  "Ờ" : {
+    "axis" : 3,
+    "fonts" : 66,
+    "offset" : -36,
+    "spread" : 15.6
+  },
+  "ờ" : {
+    "axis" : 0,
+    "fonts" : 65,
+    "offset" : -31.1,
+    "spread" : 11.2
+  },
+  "Ở" : {
+    "axis" : 3,
+    "fonts" : 64,
+    "offset" : 16,
+    "spread" : 10.1
+  },
+  "ở" : {
+    "axis" : 4,
+    "fonts" : 65,
+    "offset" : 19.8,
+    "spread" : 9.3
+  },
+  "Ỡ" : {
+    "axis" : 5,
+    "fonts" : 65,
+    "offset" : 0.7,
+    "spread" : 3.7
+  },
+  "ỡ" : {
+    "axis" : 1,
+    "fonts" : 65,
+    "offset" : 0.4,
+    "spread" : 3.4
+  },
+  "Ụ_" : {
+    "axis" : 0,
+    "fonts" : 97,
+    "offset" : -0.2,
+    "spread" : 1.8
+  },
+  "ụ_" : {
+    "axis" : 4,
+    "fonts" : 98,
+    "offset" : -2.9,
+    "spread" : 4
+  },
+  "Ủ" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : 14.7,
+    "spread" : 7.6
+  },
+  "ủ" : {
+    "axis" : 0,
+    "fonts" : 67,
+    "offset" : 13.9,
+    "spread" : 5.1
+  },
+  "Ứ" : {
+    "axis" : 0,
+    "fonts" : 66,
+    "offset" : 47.9,
+    "spread" : 16.3
+  },
+  "ứ" : {
+    "axis" : 2,
+    "fonts" : 66,
+    "offset" : 42.1,
+    "spread" : 13.1
+  },
+  "Ừ" : {
+    "axis" : 5,
+    "fonts" : 66,
+    "offset" : -26,
+    "spread" : 19.4
+  },
+  "ừ" : {
+    "axis" : 0,
+    "fonts" : 66,
+    "offset" : -36.5,
+    "spread" : 13.3
+  },
+  "Ử" : {
+    "axis" : 0,
+    "fonts" : 65,
+    "offset" : 21.4,
+    "spread" : 13.3
+  },
+  "ử" : {
+    "axis" : 2,
+    "fonts" : 65,
+    "offset" : 18.8,
+    "spread" : 9
+  },
+  "Ữ" : {
+    "axis" : 0,
+    "fonts" : 66,
+    "offset" : 4.6,
+    "spread" : 5.3
+  },
+  "ữ" : {
+    "axis" : 2,
+    "fonts" : 66,
+    "offset" : 0.9,
+    "spread" : 5
+  },
+  "Ỳ" : {
+    "axis" : 0,
+    "fonts" : 192,
+    "offset" : -29,
+    "spread" : 18.3
+  },
+  "ỳ" : {
+    "axis" : 2,
+    "fonts" : 192,
+    "offset" : -25.2,
+    "spread" : 15.1
+  },
+  "Ỵ_" : {
+    "axis" : 2,
+    "fonts" : 82,
+    "offset" : -0.4,
+    "spread" : 1
+  },
+  "ỵ_" : {
+    "axis" : 0,
+    "fonts" : 58,
+    "offset" : 0,
+    "spread" : 11.7
+  },
+  "Ỷ" : {
+    "axis" : 4,
+    "fonts" : 67,
+    "offset" : 20.4,
+    "spread" : 8.3
+  },
+  "ỷ" : {
+    "axis" : 5,
+    "fonts" : 66,
+    "offset" : 22.9,
+    "spread" : 8.9
+  },
+  "Ỹ" : {
+    "axis" : 0,
+    "fonts" : 103,
+    "offset" : 1.2,
+    "spread" : 3.1
+  },
+  "ỹ" : {
+    "axis" : 0,
+    "fonts" : 102,
+    "offset" : 4.9,
+    "spread" : 5.4
+  }
+}

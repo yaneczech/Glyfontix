@@ -15,6 +15,7 @@
 		A10000000000000000000007 /* FontPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* FontPreview.swift */; };
 		A10000000000000000000008 /* LibraryFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* LibraryFilters.swift */; };
 		A10000000000000000000009 /* LibraryTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* LibraryTheme.swift */; };
+		A10000000000000000000109 /* DiacriticsNorms.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000109 /* DiacriticsNorms.json */; };
 		A10000000000000000000010 /* LatinLanguages.json in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* LatinLanguages.json */; };
 		A10000000000000000000011 /* Hyperglot-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Hyperglot-LICENSE.txt */; };
 		A10000000000000000000012 /* CLDR-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* CLDR-LICENSE.txt */; };
@@ -30,6 +31,12 @@
 		A10000000000000000000024 /* FontClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* FontClassifier.swift */; };
 		A10000000000000000000025 /* FontPairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* FontPairing.swift */; };
 		A10000000000000000000026 /* PairingStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* PairingStudio.swift */; };
+		A10000000000000000000107 /* DiacriticsTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000107 /* DiacriticsTest.swift */; };
+		A10000000000000000000108 /* DiacriticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000108 /* DiacriticsView.swift */; };
+		A10000000000000000000106 /* LibraryList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000106 /* LibraryList.swift */; };
+		A10000000000000000000105 /* LibraryHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000105 /* LibraryHeader.swift */; };
+		A10000000000000000000104 /* LibrarySidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000104 /* LibrarySidebar.swift */; };
+		A10000000000000000000103 /* ActivationIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000103 /* ActivationIndex.swift */; };
 		A10000000000000000000027 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* SettingsView.swift */; };
 		A10000000000000000000028 /* CardDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* CardDetails.swift */; };
 		A100000000000000000000F2 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F2 /* HelpView.swift */; };
@@ -61,6 +68,7 @@
 		A20000000000000000000007 /* FontPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontPreview.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* LibraryFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFilters.swift; sourceTree = "<group>"; };
 		A20000000000000000000009 /* LibraryTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTheme.swift; sourceTree = "<group>"; };
+		A20000000000000000000109 /* DiacriticsNorms.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DiacriticsNorms.json; sourceTree = "<group>"; };
 		A20000000000000000000010 /* LatinLanguages.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = LatinLanguages.json; sourceTree = "<group>"; };
 		A20000000000000000000011 /* Hyperglot-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Hyperglot-LICENSE.txt"; sourceTree = "<group>"; };
 		A20000000000000000000012 /* CLDR-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "CLDR-LICENSE.txt"; sourceTree = "<group>"; };
@@ -77,6 +85,12 @@
 		A20000000000000000000024 /* FontClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontClassifier.swift; sourceTree = "<group>"; };
 		A20000000000000000000025 /* FontPairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontPairing.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* PairingStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingStudio.swift; sourceTree = "<group>"; };
+		A20000000000000000000107 /* DiacriticsTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiacriticsTest.swift; sourceTree = "<group>"; };
+		A20000000000000000000108 /* DiacriticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiacriticsView.swift; sourceTree = "<group>"; };
+		A20000000000000000000106 /* LibraryList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryList.swift; sourceTree = "<group>"; };
+		A20000000000000000000105 /* LibraryHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryHeader.swift; sourceTree = "<group>"; };
+		A20000000000000000000104 /* LibrarySidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySidebar.swift; sourceTree = "<group>"; };
+		A20000000000000000000103 /* ActivationIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivationIndex.swift; sourceTree = "<group>"; };
 		A20000000000000000000027 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000028 /* CardDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetails.swift; sourceTree = "<group>"; };
 		A200000000000000000000F2 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
@@ -127,6 +141,12 @@
 				A20000000000000000000024 /* FontClassifier.swift */,
 				A20000000000000000000025 /* FontPairing.swift */,
 				A20000000000000000000026 /* PairingStudio.swift */,
+				A20000000000000000000107 /* DiacriticsTest.swift */,
+				A20000000000000000000108 /* DiacriticsView.swift */,
+				A20000000000000000000106 /* LibraryList.swift */,
+				A20000000000000000000105 /* LibraryHeader.swift */,
+				A20000000000000000000104 /* LibrarySidebar.swift */,
+				A20000000000000000000103 /* ActivationIndex.swift */,
 				A20000000000000000000027 /* SettingsView.swift */,
 				A20000000000000000000028 /* CardDetails.swift */,
 				A200000000000000000000F2 /* HelpView.swift */,
@@ -160,6 +180,7 @@
 		A30000000000000000000004 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				A20000000000000000000109 /* DiacriticsNorms.json */,
 				A20000000000000000000010 /* LatinLanguages.json */,
 				A20000000000000000000011 /* Hyperglot-LICENSE.txt */,
 				A20000000000000000000012 /* CLDR-LICENSE.txt */,
@@ -226,6 +247,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000109 /* DiacriticsNorms.json in Resources */,
 				A10000000000000000000010 /* LatinLanguages.json in Resources */,
 				A1000000000000000000009B /* Typography in Resources */,
 				A10000000000000000000011 /* Hyperglot-LICENSE.txt in Resources */,
@@ -261,6 +283,12 @@
 				A10000000000000000000024 /* FontClassifier.swift in Sources */,
 				A10000000000000000000025 /* FontPairing.swift in Sources */,
 				A10000000000000000000026 /* PairingStudio.swift in Sources */,
+				A10000000000000000000107 /* DiacriticsTest.swift in Sources */,
+				A10000000000000000000108 /* DiacriticsView.swift in Sources */,
+				A10000000000000000000106 /* LibraryList.swift in Sources */,
+				A10000000000000000000105 /* LibraryHeader.swift in Sources */,
+				A10000000000000000000104 /* LibrarySidebar.swift in Sources */,
+				A10000000000000000000103 /* ActivationIndex.swift in Sources */,
 				A10000000000000000000027 /* SettingsView.swift in Sources */,
 				A10000000000000000000028 /* CardDetails.swift in Sources */,
 				A100000000000000000000F2 /* HelpView.swift in Sources */,
@@ -382,12 +410,12 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.6.2;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -400,13 +428,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				ENABLE_HARDENED_RUNTIME = YES;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.6.2;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};

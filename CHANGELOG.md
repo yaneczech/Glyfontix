@@ -2,6 +2,20 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.7.0 (build 9), 22 December 2026
+
+### Added
+
+- Accents, a new tab in the family details. It measures the accents of the chosen style in 14 languages: their place over the optical centre, their size and weight, and collisions in real words. For Czech and Slovak it also checks the caron of ď, ť and ľ and the space after it. A click on a finding puts its words into the preview text.
+
+### Changed
+
+- Large libraries respond faster. The activation of every family is worked out once per change instead of while drawing: in a test library of 5,000 files the Inactive filter takes 0.25 ms instead of 32 ms. The list, its counts and the smart sets share one result.
+- Glyfontix no longer pauses when it reads the active fonts from macOS (about 60 ms with 1,130 active files): it reads them in the background, and a burst of changes is read once.
+- Pairing suggestions are worked out in the background and the search stops once the list is full. Counting the fonts of a folder about to be watched no longer blocks the window.
+- The preview fonts of Google Fonts keep to 100 MB on the disk and 32 MB in memory; the ones unused the longest go first. The characters of fonts removed from the library are forgotten.
+- Tooling: `Tools/run-checks.sh` builds the app’s sources once for all checks, with a new check of the results prepared in advance. `LibraryView` is split into the sidebar, the header and the list.
+
 ## 0.6.2 (build 8), 22 December 2026
 
 ### Fixed

@@ -109,7 +109,7 @@ Every family gets a profile. Most values are already computed by the classifier 
 6. **Coverage:** both fonts must cover the sample text. Otherwise the pair is not offered at all, not just ranked lower.
 7. **Learning:** 👍 and 👎 shift the weights of criteria 1–5 for this user (a simple online logistic regression with a small step and a cap). They also remember specific pairs.
 
-Only the library and active fonts are searched, one family against all precomputed profiles. The result is at most 30 suggestions, at most 2 from one design stem. There is no candidate pre-selection for thousands of families yet; once a library is that large, the time needs to be measured.
+Only the library and active fonts are searched, one family against all precomputed profiles. The result is at most 30 suggestions, at most 2 from one design stem. There is no candidate pre-selection: with 1,250 families scoring takes about 7 ms, in the background.
 
 ## The road to version 1.0
 
@@ -129,14 +129,16 @@ Revised 22 Dec 2026 after 0.6.1. The order is: wrong results first, then speed, 
 5. ✅ Restore from a backup adds missing pairs, sample groups, language samples and preferred copies.
 
 ### 0.7: a large library without stalls
-1. One precomputed state of activation, set counts and filter results, refreshed on change and not while drawing. Target: the Inactive filter at p95 under 4 ms with 5,000 files.
-2. Active files are read off the main thread, with bursts of events merged, and once per watched-folder batch.
-3. Pairing suggestions off the main thread, with selection that stops at the limit. Counting a chosen folder too.
-4. `LibraryView` split into sidebar, header and list.
-5. Limits for the coverage and Google preview caches.
+1. ✅ One prepared state of activation; set counts and filter results are worked out once per change and shared. The Inactive filter with 5,000 files: p95 0.25 ms (it was 35 ms, the target 4 ms).
+2. ✅ Active files are read off the main thread, with bursts of events merged. A watched-folder batch reads them once to decide; each switch still checks macOS itself.
+3. ✅ Pairing suggestions off the main thread, with selection that stops at the limit. Counting a chosen folder too.
+4. ✅ `LibraryView` split into sidebar, header and list. They are files of one view; separate views with their own state would come only if a measurement asks for it.
+5. ✅ Google previews: 100 MB on the disk, 32 MB in memory. Coverage keeps only fonts in the library, with no fixed limit: a lower one would read thousands of files again with every search.
+6. Still to measure: scrolling in Instruments (hitches and memory).
+7. ✅ Added out of order: the Accents tab (14 languages, three levels of findings). Later: norms learned from a wider set of fonts, a library filter, Compare and export.
 
 ### 0.8: reliability
-1. Checks run on GitHub for every push; one shared build makes `run-checks.sh` faster.
+1. Checks run on GitHub for every push. (✅ One shared build makes `run-checks.sh` faster.)
 2. A second running copy hands over to the first.
 3. Rollback errors are reported, with a message that fits the operation.
 4. A replaced font gets a new group, shape and pairing profile without a restart.

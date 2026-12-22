@@ -45,7 +45,7 @@ import Foundation
     check(names([]).count == model.families.count && names([.on, .partial, .off]).count == model.families.count, "no states or all states show everything")
     do {
         try FontActivation.setActive(Array(files), active: true, scope: .whileRunning)
-        model.refreshActivation()
+        await model.refreshActivation()
         check(names([.on]).contains(family.name) && !names([.off]).contains(family.name), "an active family is under Active")
         check(names([.on, .off]).contains(family.name), "several states: any one will do")
         check(model.families(matching: "", tag: nil, activation: [.off], system: true).count == model.systemFamilies.count, "the macOS source is not filtered")
@@ -55,7 +55,7 @@ import Foundation
         else { check(false, "activating the test family: \(error)") }
     }
     try? FontActivation.setActive(Array(files), active: false, scope: .whileRunning)
-    model.refreshActivation()
+    await model.refreshActivation()
     check(names([.off]).contains(family.name), "the test family is inactive again")
     try? FileManager.default.removeItem(at: work)
 }

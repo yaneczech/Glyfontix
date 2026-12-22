@@ -8,7 +8,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Design/readme/badges-dark.svg">
-    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.6.2" height="30">
+    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.7.0" height="30">
   </picture>
 </p>
 

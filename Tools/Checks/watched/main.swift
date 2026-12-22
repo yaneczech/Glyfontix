@@ -48,7 +48,7 @@ func testFont(width: UInt16) throws -> Data {
         try? await Task.sleep(for: .seconds(1))
         while model.scanningFolders { try? await Task.sleep(for: .milliseconds(100)) }
         await model.scanWatchedFolders()
-        model.refreshActivation()
+        await model.refreshActivation()
     }
     func entries() -> [LibraryFamily.Entry] { model.families.flatMap(\.entries) }
     func isOn() -> Bool { entries().compactMap(\.file).contains { model.activeFiles.contains(FontActivation.normalized($0)) } }
