@@ -79,6 +79,7 @@
   btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) go(1); });
   btn.addEventListener('blur', () => go(0));
   new ResizeObserver(measure).observe(btn);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', measure);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
   measure(); btn.classList.add('live');
   window.__pill = { go, get p() { return p; } };

@@ -72,11 +72,14 @@ A native macOS font manager (macOS 14 or later, SwiftUI). See the [roadmap](PLAN
   - variable axes;
   - a dot on "Aa" marks a changed card.
 - Negative preview (light on dark) per card.
-- Expanded card (Space or the disclosure button) with three tabs:
+- Expanded card (Space or the disclosure button) with four tabs:
   - **Styles:** every style stacked, ordered by width and weight, italic after its upright. Click a style to show it on the card.
   - **Glyphs:** every encoded character grouped into letters, digits, punctuation, symbols and other.
     - Click a glyph to open its detail: a large outline with horizontal metric lines (ascender, cap height, x-height, baseline, descender) and vertical advance lines, advance width and side bearings, Unicode name and code point, category, glyph name and ID, HTML entity and UTF-8 bytes.
     - Step to the previous or next glyph, copy the character or its code point, or drag the character into another app.
+  - **Accents:** measures the accents of the chosen style in 14 languages (Czech, Slovak, Polish, Hungarian, Romanian, Turkish, German, French, Spanish, Swedish, Latvian, Lithuanian, Croatian and Vietnamese).
+    - Checks the place of each accent against the optical centre, size and weight, collisions in real words, and the caron of ď, ť and ľ with the space after it.
+    - Every finding shows its words and an explanation; a click puts the words into the preview text.
   - **Info:** maker, vendor, designer, version, PostScript name, glyph and character counts, OpenType features, variable axes, description, licence, copyright, links and file.
 
 ## Comparison
