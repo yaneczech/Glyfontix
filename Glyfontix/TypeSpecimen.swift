@@ -173,7 +173,8 @@ struct FontParagraph: View {
 
     /// The font at the size where the widest word of `text` fits into `width`.
     private func fitting(_ text: String, width: CGFloat) -> CTFont {
-        let widest = text.split(whereSeparator: \.isWhitespace).map { word in
+        // A bound pair counts as one word.
+        let widest = text.split(whereSeparator: { $0.isWhitespace && $0 != "\u{00A0}" }).map { word in
             let line = CTLineCreateWithAttributedString(NSAttributedString(string: String(word), attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font
             ]))

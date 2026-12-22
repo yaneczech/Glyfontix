@@ -187,6 +187,8 @@ struct LibraryFamilyRow: View {
     var projectMenu: ((LibraryFamily.Entry) -> ProjectFontMenu)? = nil
     var removeFromLibrary: ((LibraryFamily.Entry) -> Void)? = nil
     var removeSelection: (() -> Void)? = nil
+    /// Set while a project is open: takes this card out of it. The font stays in the library.
+    var removeFromProject: (() -> Void)? = nil
     let openSpecimen: () -> Void
     let dragItem: () -> ComparisonDrag
     let dragTitle: () -> String
@@ -230,6 +232,8 @@ struct LibraryFamilyRow: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture(perform: select)
+                // Cards of one grid row are equally tall, with their names on one line at the bottom.
+                .frame(maxHeight: isGridCard ? .infinity : nil, alignment: .bottom)
                 if !isGridCard && expanded {
                     VStack(alignment: .leading, spacing: 16) {
                         // The same pull right under the row: a long open card closes where it was opened.
@@ -247,7 +251,7 @@ struct LibraryFamilyRow: View {
                 }
             }
             .padding(.horizontal, isGridCard ? 16 : 28)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: isGridCard ? .infinity : nil, alignment: .topLeading)
             // Room below the tag, on every card so the previews in a row line up.
             .padding(.top, 34)
             // A variable font says so on a tag hanging from the top edge; the tag opens its axis tester.
@@ -258,6 +262,14 @@ struct LibraryFamilyRow: View {
                         else { tab = .axes; expanded = true }
                     }
                         .padding(.trailing, 30)
+                }
+            }
+            // In a project the card can be taken out right where it is seen.
+            .overlay(alignment: .topLeading) {
+                if let removeFromProject {
+                    ProjectRemoveButton(family: family.name, ink: ink.opacity(secondaryOpacity), action: removeFromProject)
+                        .padding(.leading, isGridCard ? 6 : 14)
+                        .padding(.top, 4)
                 }
             }
             // Room for the rail (16 pt) and 12 pt of air between it and the row above.
@@ -276,6 +288,8 @@ struct LibraryFamilyRow: View {
             }
             .foregroundStyle(ink)
             .background(paper, in: RoundedRectangle(cornerRadius: LibraryTheme.cardRadius, style: .continuous))
+            .contentShape(Rectangle())
+            .contextMenu { cardMenu(entry) }
             .overlay {
                 if selected || keyboardFocused {
                     // One accent ring in the app's colour: solid for a selected card, dashed for the keyboard's place alone.
@@ -331,17 +345,25 @@ struct LibraryFamilyRow: View {
             metadataRow(entry, compact: false)
             metadataRow(entry, compact: true)
         }
-        .contextMenu {
-            projectMenu?(entry)
-            activateShownItem
-            if entry.file != nil, let removeFromLibrary {
-                Divider()
-                Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
-                    removeFromLibrary(entry)
-                }
-                if let removeSelection {
-                    Button(String(localized: "Odebrat výběr z knihovny"), role: .destructive, action: removeSelection)
-                }
+        .contextMenu { cardMenu(entry) }
+    }
+
+    /// One menu for every part of the card, preview included.
+    @ViewBuilder private func cardMenu(_ entry: LibraryFamily.Entry) -> some View {
+        projectMenu?(entry)
+        Button(String(localized: "Přidat řez do porovnání (P)", comment: "Tooltip of the compare button on a font card. P is its keyboard shortcut"), action: compare)
+        Button(String(localized: "Najít podobná písma (S)", comment: "Tooltip of the button on a font card that lists families looking like it. S is its keyboard shortcut"), action: findSimilar)
+        if entry.systemSource == nil {
+            Button(String(localized: "Tagy", comment: "Button on a font card that opens tag editing"), action: showTags)
+        }
+        activateShownItem
+        if entry.file != nil, let removeFromLibrary {
+            Divider()
+            Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
+                removeFromLibrary(entry)
+            }
+            if let removeSelection {
+                Button(String(localized: "Odebrat výběr z knihovny"), role: .destructive, action: removeSelection)
             }
         }
     }
@@ -482,24 +504,7 @@ struct LibraryFamilyRow: View {
         }
         .padding(.top, 8)
         .overlay(alignment: .top) { Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }
-        .contextMenu {
-            projectMenu?(entry)
-            Button(String(localized: "Přidat řez do porovnání (P)", comment: "Tooltip of the compare button on a font card. P is its keyboard shortcut"), action: compare)
-            Button(String(localized: "Najít podobná písma (S)", comment: "Tooltip of the button on a font card that lists families looking like it. S is its keyboard shortcut"), action: findSimilar)
-            if entry.systemSource == nil {
-                Button(String(localized: "Tagy", comment: "Button on a font card that opens tag editing"), action: showTags)
-            }
-            activateShownItem
-            if entry.file != nil, let removeFromLibrary {
-                Divider()
-                Button(String(localized: "Odebrat z knihovny", comment: "Menu action to deactivate and trash the managed font file"), role: .destructive) {
-                    removeFromLibrary(entry)
-                }
-                if let removeSelection {
-                    Button(String(localized: "Odebrat výběr z knihovny"), role: .destructive, action: removeSelection)
-                }
-            }
-        }
+        .contextMenu { cardMenu(entry) }
     }
 
 }

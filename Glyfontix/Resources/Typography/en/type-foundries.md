@@ -22,7 +22,7 @@ A type foundry is a studio that draws and sells typefaces. A good one shows in c
 - [CarnokyType](https://carnokytype.com/): Samuel Čarnoký, Slovakia.
 - [Setup Type](https://www.setuptype.com/): Ondrej Jób’s Slovak studio for type, branding and lettering.
 - [DizajnDesign](https://dizajndesign.sk/): Ján Filipek’s fonts for European languages, with proper diacritics.
-- [Rosetta](https://rosettatype.com/): based in Brno and co-founded by David Březina, with a focus on multilingual typography.
+- [Rosetta](https://rosettatype.com/): based in Brno and led by David Březina, with a focus on multilingual typography.
 
 ## With Czech or Slovak roots
 

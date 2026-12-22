@@ -22,7 +22,7 @@ Písmolijna je studio, které písma kreslí a prodává. U dobré poznáte peč
 - [CarnokyType](https://carnokytype.com/): Samuel Čarnoký ze Slovenska.
 - [Setup Type](https://www.setuptype.com/): slovenské studio Ondreje Jóba, písma, značky a lettering.
 - [DizajnDesign](https://dizajndesign.sk/): Ján Filipek, písma pro evropské jazyky s pořádnou diakritikou.
-- [Rosetta](https://rosettatype.com/): studio se sídlem v Brně, David Březina je jeho spoluzakladatel. Zaměřuje se na vícejazyčnou sazbu.
+- [Rosetta](https://rosettatype.com/): studio se sídlem v Brně, v jeho čele stojí David Březina. Zaměřuje se na vícejazyčnou sazbu.
 
 ## S českými nebo slovenskými kořeny
 

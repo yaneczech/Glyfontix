@@ -11093,6 +11093,38 @@
           }
         }
       }
+    },
+    "Odebrat celou rodinu z projektu" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat celou rodinu z projektu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Whole Family from Project"
+          }
+        }
+      }
+    },
+    "Odebrat rodinu %@ z projektu" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat rodinu %@ z projektu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from project"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

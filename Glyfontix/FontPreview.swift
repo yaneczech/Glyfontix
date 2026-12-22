@@ -57,8 +57,10 @@ struct FontPreview: View {
                     let sample = settings.transform(text.isEmpty ? fallbackSample : text, language: lineLanguage)
                     let previewFont = settings.apply(to: CTFontCreateCopyWithAttributes(font, size, nil, nil))
                     if wraps {
-                        FontParagraph(text: sample, font: previewFont, height: (size * 3.1).rounded(), color: color,
-                                      language: lineLanguage, alignment: settings.alignment, keepsWordsWhole: true)
+                        // The whole text at every size: the card grows with it. The limit only stops a very long text.
+                        FontParagraph(text: Self.bound(sample, language: lineLanguage, font: previewFont), font: previewFont,
+                                      height: Self.tallest, color: color, language: lineLanguage, alignment: settings.alignment,
+                                      keepsWordsWhole: true, fitsText: true)
                     } else {
                         FontLine(text: sample, language: lineLanguage, font: previewFont, height: height, color: color, alignment: settings.alignment)
                     }
@@ -94,6 +96,14 @@ struct FontPreview: View {
             fallbackLanguage = result?.sample.language
             loadedEntry = entry.id
         }
+    }
+
+    private static let tallest: CGFloat = 1400
+
+    /// A one-letter preposition does not end a line of a specimen either, if the font can draw the binding space.
+    private static func bound(_ text: String, language: String?, font: CTFont) -> String {
+        guard FontSearch.missingCharacters(in: "\u{00A0}", using: font).isEmpty else { return text }
+        return GuideParser.typeset(text, language: String((language ?? "").prefix(2)))
     }
 
     private func example(_ title: String, font: CTFont) -> some View {

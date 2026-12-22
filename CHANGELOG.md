@@ -2,6 +2,18 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.6.1 (build 7), 22 December 2026
+
+### Added
+
+- Cards in an open project have a cross in the corner that takes them out of the project; the fonts stay in the library.
+
+### Fixed
+
+- Cards in the grid show the whole preview text at every size, and a Czech one-letter word no longer ends a line there.
+- A card’s menu opens with a right click anywhere on it, the preview included; in a project it can remove the shown style or the whole family.
+- The article on type foundries no longer calls David Březina a co-founder of Rosetta.
+
 ## 0.6.0 (build 6), 22 December 2026
 
 ### Added

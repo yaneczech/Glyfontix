@@ -82,6 +82,8 @@ struct ProjectFontMenu: View {
     let add: (UUID) -> Void
     let save: () -> Void
     let remove: () -> Void
+    /// Set when the open project holds more styles of this family than the shown one.
+    var removeFamily: (() -> Void)? = nil
 
     var body: some View {
         if entry.file != nil || entry.systemSource != nil {
@@ -95,6 +97,9 @@ struct ProjectFontMenu: View {
             Button(String(localized: "Uložit výběr jako projekt…", comment: "Menu item saving the selected styles as a new project folder"), action: save)
             if currentFolder != nil {
                 Button(String(localized: "Odebrat z projektu", comment: "Card menu: removes the style from the open project folder"), action: remove)
+                if let removeFamily {
+                    Button(String(localized: "Odebrat celou rodinu z projektu", comment: "Card menu: removes every style of the family from the open project folder"), action: removeFamily)
+                }
             }
         }
     }
@@ -205,5 +210,25 @@ final class FontFolderEvents {
         FSEventStreamStop(stream)
         FSEventStreamInvalidate(stream)
         FSEventStreamRelease(stream)
+    }
+}
+
+/// The cross in the corner of a card of the open project. Red only under the pointer: nothing is deleted.
+struct ProjectRemoveButton: View {
+    let family: String
+    let ink: Color
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            LibraryIcon(name: "x", size: 13)
+                .foregroundStyle(hovered ? Color.red : ink)
+                .modifier(MinimumTarget())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .help(String(localized: "Odebrat z projektu", comment: "Card menu: removes the style from the open project folder"))
+        .accessibilityLabel(String(localized: "Odebrat rodinu \(family) z projektu", comment: "VoiceOver label of the cross on a project's card. %@ is the font family"))
     }
 }

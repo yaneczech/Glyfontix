@@ -271,6 +271,102 @@ struct LibraryView: View {
         if let project = activeProject { return model.projectFamilies(project) }
         return showsSystem ? model.systemFamilies : model.families
     }
+    private func projectFontMenu(_ entry: LibraryFamily.Entry, family: LibraryFamily, in families: [LibraryFamily]) -> ProjectFontMenu {
+        let ids = projectSelection(in: families, including: entry)
+        return ProjectFontMenu(folders: projects.all, entry: entry, currentFolder: projectID,
+                               add: { projects.add(projectIDs(ids), to: $0) },
+                               save: { projectNaming = ProjectFontFolder(name: "", entries: projectIDs(ids)) },
+                               remove: { if let projectID { projects.remove(ids, from: projectID) } },
+                               removeFamily: family.entries.count > 1 ? removalFromProject(family) : nil)
+    }
+
+    /// One card or row of the library. A function of its own keeps each expression small enough to type-check.
+    private func familyCard(_ family: LibraryFamily, in families: [LibraryFamily], sample: String, sampleLanguage: String?,
+                            feature: String?, featureText: String, featureLanguage: String?, proxy: ScrollViewProxy) -> some View {
+        let key = selectionKey(for: family.name)
+        return LibraryFamilyRow(family: family, text: sample, language: sampleLanguage,
+                         feature: feature, featureText: featureText,
+                         featureLanguage: featureLanguage,
+                         tags: cardTags(family),
+                         selectedID: faceSelection(for: family),
+                         negative: negativeBinding(key),
+                         active: cardActivation(family),
+                         activating: model.activating.contains(family.name),
+                         setActive: { value in setCardActive(family, value) },
+                         showTags: { panel = .tags(family.name) },
+                         category: model.category(of: family.name),
+                         categorySetByHand: model.isCategorySetByHand(family.name),
+                         categoryLearnedFrom: model.learnedFrom[family.name],
+                         setCategory: { value in Task { await model.setCategory(value, for: family.name) } },
+                         size: size,
+                         selected: selection.contains(family.name) || panel?.familyName == family.name,
+                         keyboardFocused: listFocused && keyboardDriven && selectionAnchor == family.name,
+                         compare: { compare([family]) },
+                         findSimilar: { findSimilar(family.name) },
+                         activateShown: activationOfShown(family),
+                         projectMenu: { projectFontMenu($0, family: family, in: families) },
+                         removeFromLibrary: model.busy ? nil : { entry in requestRemoval([entry]) },
+                         removeSelection: removalOfSelection(family, in: families),
+                         removeFromProject: removalFromProject(family),
+                         openSpecimen: { openSpecimen(for: family) },
+                         dragItem: { dragPayload(for: family, in: families) },
+                         dragTitle: { dragTitle(for: family) },
+                         select: { click(family, in: families) },
+                         toggleInspector: inspectorToggle(family),
+                         inspectorOpen: panel?.familyName == family.name,
+                         revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
+                         expanded: expandedBinding(key),
+                         settings: typeSettingsBinding(for: key))
+            .id(family.name)
+    }
+
+    private func cardTags(_ family: LibraryFamily) -> Set<String> {
+        showsSystem ? [] : model.tagsByFamily[family.name, default: []]
+    }
+
+    private func negativeBinding(_ key: String) -> Binding<Bool> {
+        Binding(get: { allNegative != negativeFamilies.contains(key) },
+                set: { if $0 != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } })
+    }
+
+    private func expandedBinding(_ key: String) -> Binding<Bool> {
+        Binding(get: { expandedFamilies.contains(key) },
+                set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } })
+    }
+
+    private func inspectorToggle(_ family: LibraryFamily) -> (() -> Void)? {
+        familyLayout == .cards ? { toggleFamilyInspector(family.name) } : nil
+    }
+
+    private func cardActivation(_ family: LibraryFamily) -> ActivationState? {
+        if showsSystem { return nil }
+        return activeProject == nil ? model.activation(of: family) : model.activation(of: [family], exact: true)
+    }
+
+    private func setCardActive(_ family: LibraryFamily, _ value: Bool) {
+        Task {
+            if projectID == nil { await model.setActive(family, value) }
+            else { await model.setActive(styles: family.entries, value) }
+        }
+    }
+
+    private func activationOfShown(_ family: LibraryFamily) -> (() -> Void)? {
+        guard !showsSystem, model.showsPart(of: family) else { return nil }
+        return { Task { await model.setActive(styles: family.entries, true) } }
+    }
+
+    private func removalOfSelection(_ family: LibraryFamily, in families: [LibraryFamily]) -> (() -> Void)? {
+        guard !showsSystem, !model.busy, selection.contains(family.name), selection.count > 1 else { return nil }
+        return { requestRemoval(families.filter { selection.contains($0.name) }.compactMap { currentEntry(of: $0) }) }
+    }
+
+    /// The cross on a card of the open project; nil anywhere else.
+    private func removalFromProject(_ family: LibraryFamily) -> (() -> Void)? {
+        guard let projectID else { return nil }
+        let ids = Set(family.entries.map(\.id))
+        return { projects.remove(ids, from: projectID) }
+    }
+
     private var gridColumnCount: Int { Self.columns(in: familyGridWidth) }
 
     private static func columns(in width: CGFloat) -> Int { max(1, Int((width - 48 + 12) / (252 + 12))) }
@@ -1361,55 +1457,8 @@ struct LibraryView: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 let cards = ForEach(families) { family in
-                    let key = selectionKey(for: family.name)
-                    let negative = allNegative != negativeFamilies.contains(key)
-                    LibraryFamilyRow(family: family, text: sample, language: sampleLanguage,
-                                     feature: current.glyphs?.feature, featureText: featureText,
-                                     featureLanguage: featureLanguage,
-                                     tags: showsSystem ? [] : model.tagsByFamily[family.name, default: []],
-                                     selectedID: faceSelection(for: family),
-                                     negative: Binding(get: { negative }, set: { if $0 != allNegative { negativeFamilies.insert(key) } else { negativeFamilies.remove(key) } }),
-                                     active: showsSystem ? nil : (activeProject == nil ? model.activation(of: family) : model.activation(of: [family], exact: true)),
-                                     activating: model.activating.contains(family.name),
-                                     setActive: { value in
-                                         Task {
-                                             if projectID == nil { await model.setActive(family, value) }
-                                             else { await model.setActive(styles: family.entries, value) }
-                                         }
-                                     },
-                                     showTags: { panel = .tags(family.name) },
-                                     category: model.category(of: family.name),
-                                     categorySetByHand: model.isCategorySetByHand(family.name),
-                                     categoryLearnedFrom: model.learnedFrom[family.name],
-                                     setCategory: { value in Task { await model.setCategory(value, for: family.name) } },
-                                     size: size,
-                                     selected: selection.contains(family.name) || panel?.familyName == family.name,
-                                     keyboardFocused: listFocused && keyboardDriven && selectionAnchor == family.name,
-                                     compare: { compare([family]) },
-                                     findSimilar: { findSimilar(family.name) },
-                                     activateShown: !showsSystem && model.showsPart(of: family)
-                                         ? { Task { await model.setActive(styles: family.entries, true) } } : nil,
-                                     projectMenu: { entry in
-                                         let ids = projectSelection(in: families, including: entry)
-                                         return ProjectFontMenu(folders: projects.all, entry: entry, currentFolder: projectID,
-                                                                add: { projects.add(projectIDs(ids), to: $0) },
-                                                                save: { projectNaming = ProjectFontFolder(name: "", entries: projectIDs(ids)) },
-                                                                remove: { if let projectID { projects.remove(ids, from: projectID) } })
-                                     },
-                                     removeFromLibrary: model.busy ? nil : { entry in requestRemoval([entry]) },
-                                     removeSelection: !showsSystem && !model.busy && selection.contains(family.name) && selection.count > 1
-                                         ? { requestRemoval(families.filter { selection.contains($0.name) }.compactMap { currentEntry(of: $0) }) }
-                                         : nil,
-                                     openSpecimen: { openSpecimen(for: family) },
-                                     dragItem: { dragPayload(for: family, in: families) },
-                                     dragTitle: { dragTitle(for: family) },
-                                     select: { click(family, in: families) },
-                                     toggleInspector: familyLayout == .cards ? { toggleFamilyInspector(family.name) } : nil,
-                                     inspectorOpen: panel?.familyName == family.name,
-                                     revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
-                                     expanded: Binding(get: { expandedFamilies.contains(key) },
-                                                       set: { if $0 { expandedFamilies.insert(key) } else { expandedFamilies.remove(key) } }),
-                                     settings: typeSettingsBinding(for: key))
+                    familyCard(family, in: families, sample: sample, sampleLanguage: sampleLanguage,
+                               feature: current.glyphs?.feature, featureText: featureText, featureLanguage: featureLanguage, proxy: proxy)
                         .id(family.name)
                 }
                 Group {
@@ -2094,6 +2143,13 @@ struct FamilyDragSurface: NSViewRepresentable {
         private var escapeMonitor: Any?
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        /// Right click and Control click belong to the card's context menu underneath.
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            if let event = NSApp.currentEvent,
+               event.type == .rightMouseDown || (event.type == .leftMouseDown && event.modifierFlags.contains(.control)) { return nil }
+            return super.hitTest(point)
+        }
 
         override func mouseDown(with event: NSEvent) { start = event.locationInWindow }
 
