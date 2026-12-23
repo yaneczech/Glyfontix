@@ -59,6 +59,11 @@ func testFont(width: UInt16) throws -> Data {
     check(entries().count == 1 && isOn(), "a new file is imported and switched on")
     let first = entries().first?.id
 
+    try FontActivation.setActive(entries().compactMap(\.file), active: false)
+    try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-60)], ofItemAtPath: file.path)
+    await settle()
+    check(entries().count == 1 && !isOn(), "a touched file with the same font leaves it switched off")
+
     try testFont(width: 1800).write(to: file, options: .atomic)
     await settle()
     check(entries().count == 1 && entries().first?.id != first, "an overwritten file takes the place of the old one")

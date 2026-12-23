@@ -2,6 +2,16 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.7.1 (build 10), 23 December 2026
+
+### Fixed
+
+- A font from a watched folder that you switched off stays off when only the attributes of its file change, as happens when a cloud service syncs it. Glyfontix took such a file for a new version and switched the font on again.
+
+### Changed
+
+- The manual describes how a team shares fonts through a synced folder.
+
 ## 0.7.0 (build 9), 22 December 2026
 
 ### Added

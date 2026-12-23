@@ -82,5 +82,6 @@ spctl --assess --type execute --verbose=2 "$app"
 final="$dist/$name.zip"
 rm -f "$final" "$upload"
 ditto -c -k --keepParent "$app" "$final"
-shasum -a 256 "$final" | tee "$final.sha256"
+# Only the file name, so the checksum can be checked anywhere.
+(cd "$dist" && shasum -a 256 "$name.zip" | tee "$name.zip.sha256")
 echo "✓ $final"

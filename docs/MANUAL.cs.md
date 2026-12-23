@@ -66,6 +66,18 @@ Lze ji také sestavit ze zdrojů; viz „Build from source“ v [README](../READ
 
   Kreslíte-li vlastní písmo, exportujte ho do sledované složky. Programy, které ho už načetly, mohou novou verzi ukázat až po restartu. Smazání souboru ze sledované složky nechá jeho kopii v knihovně.
 
+### Sdílení písem v týmu
+
+Písma můžete sdílet přes složku, kterou všem synchronizuje cloudová služba (například iCloud Drive, Google Drive nebo Dropbox) nebo firemní server.
+
+1. Uložte písma do sdílené složky a zpřístupněte ji kolegům. Komu stačí písma používat, tomu dejte jen právo ke čtení.
+2. Nastavte v cloudové službě, aby byla složka **dostupná offline**. Soubory uložené jen v cloudu se při importu teprve stahují a knihovna na ně čeká.
+3. Každý si složku přidá v Nastavení → Knihovna → **Sledované složky**. U velké složky zvolte **Jen sledovat**, jinak se zapnou všechna písma.
+
+Nová písma a nové verze pak dorazí všem, kdo mají Glyfontix spuštěný. Když někdo písmo ze sdílené složky smaže, vypne se všem, kdo mají zapnutou automatickou aktivaci. Kopie v jejich knihovnách zůstanou.
+
+Sdílejí se jen soubory písem. Tagy, projekty a chytré sady má každý své; jednorázově je předáte [zálohou](#záloha-a-obnovení). Ověřte si, že licence písem dovoluje použití všem v týmu.
+
 Podporované jsou jen soubory OTF a TTF. Kolekce TrueType a OpenType (`.ttc`, `.otc`) se zatím neimportují.
 
 ## 4. Aktivace písem

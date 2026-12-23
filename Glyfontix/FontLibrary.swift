@@ -341,6 +341,8 @@ actor FontLibrary {
     private struct WatchEntry: Codable {
         let stamp: WatchStamp
         let issue: String?
+        /// The library object the file was stored as. Missing in indexes written by 0.7.0 and earlier.
+        var object: String?
     }
 
     /// The persisted scan index avoids hashing unchanged files and keeps an intentionally trashed
@@ -406,10 +408,13 @@ actor FontLibrary {
                     do {
                         let stored = try store(url, workspace: workspace, watchedRoot: (folder.url, root))
                         result.libraryChanged = result.libraryChanged || stored.changed
-                        if let record = readRecord(at: objects.appending(path: stored.id, directoryHint: .isDirectory)) {
+                        // Cloud services touch the attributes of a file they sync. The same font is no change,
+                        // so one switched off by hand stays off.
+                        let same = !stored.new && current[path]?.object == stored.id
+                        if !same, let record = readRecord(at: objects.appending(path: stored.id, directoryHint: .isDirectory)) {
                             result.changes.append(WatchChange(folder: folder.id, path: FontActivation.normalized(url).path, record: record))
                         }
-                        current[path] = WatchEntry(stamp: stamp, issue: nil)
+                        current[path] = WatchEntry(stamp: stamp, issue: nil, object: stored.id)
                         indexChanged = true
                     } catch ImportError.invalidFont {
                         let issue = ImportError.invalidFont.localizedDescription

@@ -66,6 +66,18 @@ You can also build it from source; see "Build from source" in the [README](../RE
 
   To test a font you are drawing, export into a watched folder. Apps that have already loaded the font may need a restart to show the new version. Removing a file from a watched folder leaves its copy in the library.
 
+### Sharing fonts in a team
+
+You can share fonts through a folder that a cloud service (such as iCloud Drive, Google Drive or Dropbox) or a company server keeps in sync for everyone.
+
+1. Put the fonts in a shared folder and give your colleagues access. Those who only use the fonts need no more than read access.
+2. Set the folder to be **available offline** in the cloud service. Files kept only in the cloud have to download during the import, and the library waits for them.
+3. Everyone adds the folder in Settings → Library → **Watched folders**. For a large folder choose **Watch Only**, otherwise all its fonts are switched on.
+
+New fonts and new versions then reach everyone who has Glyfontix running. When someone deletes a font from the shared folder, it is switched off for everyone who uses automatic activation. The copies in their libraries stay.
+
+Only the font files are shared. Tags, projects and smart sets stay personal; a [backup](#backup-and-restore) hands them over once. Check that the font licences cover everyone in the team.
+
 Only OTF and TTF files are supported. TrueType and OpenType collections (`.ttc`, `.otc`) are not imported yet.
 
 ## 4. Activating fonts
