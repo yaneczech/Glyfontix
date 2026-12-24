@@ -156,7 +156,11 @@ Klikněte na glyf pro jeho detail: velký obrys s metrickými čarami (horní d�
 
 ![Glyf zblízka](img/glyph-detail.png)
 
-**Diakritika** změří akcenty ve vybraném řezu pro jeden ze 14 jazyků, od češtiny po vietnamštinu. Zkoumá, zda akcent sedí na optickém středu písmene, jak je velký a silný a zda v běžných slovech do něčeho nenaráží. U češtiny a slovenštiny hlídá i háček u ď, ť a ľ: jeho výšku proti dotahu, velikost, mezeru za ním a místo před dalším dotahem („Vlaďka s taťkou“). Nálezy jsou rozdělené na vady, místa ke kontrole a poznámky. Nález není verdikt, neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu.
+**Kontrola** změří akcenty ve vybraném řezu pro jeden ze 14 jazyků, od češtiny po vietnamštinu. Zkoumá, zda akcent sedí na optickém středu písmene, jak je velký a silný a zda v běžných slovech do něčeho nenaráží. U češtiny a slovenštiny hlídá i háček u ď, ť a ľ: jeho výšku proti dotahu, velikost, mezeru za ním a místo před dalším dotahem („Vlaďka s taťkou“). Verzálky Ď a Ť mají mít obyčejný háček nad písmenem. Nálezy jsou rozdělené na vady, místa ke kontrole a poznámky. Poznámky upozorní i na akcenty nezvykle nízké, nalepené na písmeno nebo daleko od něj a na ocásek, který přesahuje písmeno nebo je krátký. Tyto meze vycházejí z odborné literatury (J. V. Gaultney, David Březina, Adam Twardoch, Diacritics Project časopisu TYPO, Microsoft) a z měření asi 40 rodin z Google Fonts. Neobvyklý akcent může být záměr, proto se před úsudkem podívejte na slova. Kliknutím na nález je vložíte do textu náhledu.
+
+Značka nahoře shrnuje nálezy pro zvolený jazyk. Kroužek se plní podle závažnosti: prázdný zelený je připravený k sazbě, napůl plný oranžový si říká o kontrolu před použitím a plný červený znamená vadu, která bude vidět. Rozhoduje nejhorší nález, poznámky barvu nemění. Písaná, lomená, ozdobná a symbolová písma se nehodnotí, protože mívají odchylky schválně, a mají jen čárku. Písmo, které zvolený jazyk neumí, má přeškrtnutý kroužek. Pod nálezy jsou údaje bez vlivu na značku: kerning, síla dříků, zlomy v křivkách a výška řádku na Macu a ve Windows.
+
+Značku u názvu každého písma zapnete v **Nastavení → Obecné → Ukazovat na kartách kvalitu zpracování**, kde vyberete i jazyk. Platí pro řez zobrazený na kartě a klik na ni otevře záložku Kontrola.
 
 **Info** uvádí výrobce, autora, verzi, PostScript název, počty glyfů a znaků, funkce OpenType, osy, licenci, copyright a soubor, který lze zobrazit ve Finderu.
 

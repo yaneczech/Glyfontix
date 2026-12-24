@@ -135,7 +135,7 @@ Revised 22 Dec 2026 after 0.6.1. The order is: wrong results first, then speed, 
 4. ✅ `LibraryView` split into sidebar, header and list. They are files of one view; separate views with their own state would come only if a measurement asks for it.
 5. ✅ Google previews: 100 MB on the disk, 32 MB in memory. Coverage keeps only fonts in the library, with no fixed limit: a lower one would read thousands of files again with every search.
 6. Still to measure: scrolling in Instruments (hitches and memory).
-7. ✅ Added out of order: the Accents tab (14 languages, three levels of findings). Later: norms learned from a wider set of fonts, a library filter, Compare and export.
+7. ✅ Added out of order: the Check tab (14 languages, three levels of findings) and an optional quality mark on cards. Later: more reference fonts and samples judged by eye, a library filter, Compare and export.
 
 ### 0.8: reliability
 1. Checks run on GitHub for every push. (✅ One shared build makes `run-checks.sh` faster.)

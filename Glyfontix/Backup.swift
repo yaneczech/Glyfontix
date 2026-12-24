@@ -38,6 +38,7 @@ enum LibraryBackup {
         "PairingSampleCaption", "PairingInk", "PairingPaper", "PairingColumnWidth", "PairingEngine",
         "DiscoverPreviewText", "DiscoverSort", "DiscoverLatinExtended", "DiscoverVariable",
         "SampleGroups", SampleText.overridesKey, "PreferredFontCopies",
+        QualityLanguage.key, QualityLanguage.marksKey,
     ]
     /// Collections merged by their own id instead of filled in as a whole.
     static let projectsKey = "ProjectFontFolders"

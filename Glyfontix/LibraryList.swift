@@ -192,6 +192,7 @@ extension LibraryView {
                          select: { click(family, in: families) },
                          toggleInspector: inspectorToggle(family),
                          inspectorOpen: panel?.familyName == family.name,
+                         openCheck: { panel = .family(family.name); familyInspectorTab = .check },
                          revealTop: { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo(family.name, anchor: .top) } },
                          expanded: expandedBinding(key),
                          settings: typeSettingsBinding(for: key))

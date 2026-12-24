@@ -2,6 +2,28 @@
 
 Glyfontix follows [semantic versioning](https://semver.org). Before 1.0, a minor version (0.x.0) marks new features or changed behaviour, a patch version (0.x.y) only fixes. The build number (`CURRENT_PROJECT_VERSION`) goes up by one with every version.
 
+## 0.8.0 (build 11), 24 December 2026
+
+### Added
+
+- Quality mark on font cards, a small circle that fills up as trouble grows: an empty green ring is ready for setting text, a half-filled orange one asks for a check, a full red one means a fault. The worst finding decides. It is off by default; turn it on in Settings → General, where you also choose the language. Script, blackletter, decorative and symbol fonts are not rated, and a font without the chosen language has a mark of its own.
+- The Check tab opens with that verdict and adds facts that do not affect it: kerning, how even the stems are, breaks in curves, and how much the line height differs between Mac and Windows.
+- Check notes accents that are unusually low, close to the letter or far from it, an ogonek that reaches past its letter or stays short, and the dots of ä, ö and ü at another height than the dot of i. The limits come from the literature on diacritics and from measuring some 40 Google Fonts families, 11 of them by designers whose languages use these accents. They are notes and do not change the mark.
+
+### Fixed
+
+- Accents no longer reports an ogonek as loose when it meets its letter edge to edge, as in Google Sans Italic.
+- Accents no longer objects to a caron of ť that stands higher than the caron of ď. Many well-drawn fonts do that, above all in heavy styles.
+
+### Changed
+
+- Missing kerning is reported only where the accent leaves room for it, and the Polish kreska may stand further right than an ordinary acute.
+- Accents looks at more pairs that tend to collide: the Polish ł before t and w, and the Slovak capital Ľ before T and V.
+- Accents reports an upright caron on the capitals Ď and Ť, which need the ordinary caron on top.
+- The Accents tab is now called Check.
+- Collisions are judged by how much ink the letters share, so a light touch is only a note.
+- The language chosen for the check is part of the backup.
+
 ## 0.7.1 (build 10), 23 December 2026
 
 ### Fixed

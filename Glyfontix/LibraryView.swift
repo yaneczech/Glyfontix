@@ -923,7 +923,7 @@ struct LibraryView: View {
             FamilyCardDetails(family: family, entry: entry, text: sample,
                               language: previewLanguage.isEmpty ? TextLanguage.detect(sample) : previewLanguage,
                               color: LibraryTheme.inkColor(colorScheme), size: max(24, min(44, (size * 0.6).rounded())),
-                              secondaryOpacity: LibraryTheme.secondaryOpacity(colorScheme), inInspector: true,
+                              secondaryOpacity: LibraryTheme.secondaryOpacity(colorScheme), category: model.category(of: name), inInspector: true,
                               selectedID: faceSelection(for: family), tab: $familyInspectorTab,
                               settings: typeSettingsBinding(for: selectionKey(for: name)))
         }

@@ -14,8 +14,8 @@ struct DiacriticsTest: Sendable {
 
     static let languages = [
         Language(code: "cs", iso: "ces", sample: "Příliš žluťoučký kůň", words: "fiala Vlaďka taťkou zveď Vlaďkou Ďábel ďolíku míře loďka baťka šťáva ťal žeď! choť! leť? zeď“ síť) hoďme Tři Věž Těšín Ďábel Řím díl", kerning: ["Tá", "Tě", "Tř", "Vá", "Vě", "Pá", "Tý"]),
-        Language(code: "sk", iso: "slk", sample: "Kŕdeľ šťastných ďatľov", words: "fialka fľašky ľahký soľ! chuť! ďalší veľký vŕba stĺp kôň Ľudmila päť? buď“ voľba mäkčeň", kerning: ["Tá", "Tŕ", "Vä", "Vá", "Pá", "Tý"]),
-        Language(code: "pl", iso: "pol", sample: "Zażółć gęślą jaźń", words: "firma fjord łódź część mógł żółć będą ją! sięgnął ąę źdźbło Łódź Tę", kerning: ["Tę", "Tą", "Wą", "Tó", "Pó"]),
+        Language(code: "sk", iso: "slk", sample: "Kŕdeľ šťastných ďatľov", words: "fialka fľašky ľahký soľ! chuť! ďalší veľký vŕba stĺp kôň Ľudmila päť? buď“ voľba mäkčeň CHVÁĽTE ĽVOV", kerning: ["Tá", "Tŕ", "Vä", "Vá", "Pá", "Tý"]),
+        Language(code: "pl", iso: "pol", sample: "Zażółć gęślą jaźń", words: "firma fjord łódź część mógł żółć będą ją! sięgnął ąę źdźbło Łódź Tę żółty żółw pełny Płock", kerning: ["Tę", "Tą", "Wą", "Tó", "Pó"]),
         Language(code: "hu", iso: "hun", sample: "Árvíztűrő tükörfúrógép", words: "fiú fűtő őrült hívő tűlő ídő kőfű Tőke Vő", kerning: ["Tő", "Té", "Vé", "Vá", "Vö"]),
         Language(code: "ro", iso: "ron", sample: "Știință și țărână", words: "știință îți sfînt țări încă Țară Vîlcea fânț", kerning: ["Tă", "Tâ", "Vă", "Vâ", "Pă"]),
         Language(code: "tr", iso: "tur", sample: "Pijamalı hasta yağız şoföre", words: "fikir fırın dağ İğne ışık çiğ şifa Tür Vö", kerning: ["Tü", "Tö", "Vö", "Yü", "Yö"]),
@@ -199,6 +199,12 @@ struct DiacriticsTest: Sendable {
             let high = marks.filter { marksAbove[$0] != nil }
             return high.count == 2 && upper.count == 2 ? high[1] : nil
         }
+        /// An ogonek apart from its letter. One that only meets it edge to edge is joined, so a hair of space does not count.
+        var looseOgonek: Bool {
+            guard found > 0 else { return false }
+            var raised = CGAffineTransform(translationX: 0, y: 3)
+            return !lower.contains { $0.copy(using: &raised)?.intersects(shape, using: .winding) ?? false }
+        }
         var upperBox: CGRect { upper.reduce(CGRect.null) { $0.union($1.boundingBoxOfPath) } }
     }
 
@@ -236,15 +242,19 @@ struct DiacriticsTest: Sendable {
 
     /// Everything the test can say, in the order it is shown within a level.
     enum Kind: String, CaseIterable, Sendable {
-        case joined, plainCaron, cedilla, looseOgonek, ligature, overlap
+        case joined, plainCaron, capitalCaron, cedilla, looseOgonek, ligature, overlap
         case caronHole, caronTight, caronLevel, caronSmall, caronLarge, caronWeight, caronUneven, caronAsApostrophe
         case collision, offCentre, offCentreBelow, unevenHeight, wanderingTone, unevenHorns, stackedJoined, barOff, blurred, lightAccent, heavyAccent, lostKerning
         case touch, apostropheShape, lightDot, longHorn, largeDotBelow, nearDotBelow, unevenAcute, overhang, tallCapitals
+        case smallAccents, nearAccents, farAccents, ogonekOut, ogonekShort, dotLevel
 
+        /// How much it matters in a running text. Collisions are judged by their depth instead, see `Finding.level`.
         var level: Level {
             switch self {
-            case .joined, .plainCaron, .cedilla, .looseOgonek, .ligature, .overlap: .fault
-            case .touch, .apostropheShape, .lightDot, .longHorn, .largeDotBelow, .nearDotBelow, .unevenAcute, .overhang, .tallCapitals: .note
+            case .joined, .plainCaron, .capitalCaron, .cedilla, .looseOgonek, .ligature, .overlap: .fault
+            case .caronTight, .caronLevel, .caronSmall, .caronLarge, .caronWeight, .caronUneven, .lostKerning,
+                 .touch, .apostropheShape, .lightDot, .longHorn, .largeDotBelow, .nearDotBelow, .unevenAcute, .overhang, .tallCapitals,
+                 .smallAccents, .nearAccents, .farAccents, .ogonekOut, .ogonekShort, .dotLevel: .note
             default: .check
             }
         }
@@ -253,6 +263,7 @@ struct DiacriticsTest: Sendable {
             switch self {
             case .joined: String(localized: "Akcent splývá s písmenem", comment: "Diacritics test finding: an accent grows into its letter")
             case .plainCaron: String(localized: "Obyčejný háček u ď, ť, ľ", comment: "Diacritics test finding: ď, ť, ľ carry the caron on top instead of beside the stem")
+            case .capitalCaron: String(localized: "Svislý háček u Ď, Ť", comment: "Diacritics test finding: the capitals Ď, Ť carry the upright caron of ď, ť beside the letter instead of the ordinary caron on top")
             case .cedilla: String(localized: "Cedilla místo čárky", comment: "Diacritics test finding: Romanian ș ț drawn with a cedilla")
             case .looseOgonek: String(localized: "Odtržený ocásek", comment: "Diacritics test finding: the ogonek of ą ę is not joined to the letter")
             case .ligature: String(localized: "Slitek bere tečku", comment: "Diacritics test finding: the fi ligature drops the dot of i in Turkish")
@@ -286,6 +297,12 @@ struct DiacriticsTest: Sendable {
             case .unevenAcute: String(localized: "Nesouměrné čárky", comment: "Diacritics test finding: acute and grave are not mirror images")
             case .overhang: String(localized: "Akcent přečnívá", comment: "Diacritics test finding: an accent reaches past the side of its letter")
             case .tallCapitals: String(localized: "Verzálky přesahují řádek", comment: "Diacritics test finding: accented capitals are taller than the line height the font reports")
+            case .smallAccents: String(localized: "Nízké akcenty", comment: "Diacritics test finding: all accents are small against the letters")
+            case .nearAccents: String(localized: "Akcenty těsně nad písmenem", comment: "Diacritics test finding: accents stand very close to the letters")
+            case .farAccents: String(localized: "Akcenty daleko od písmene", comment: "Diacritics test finding: accents stand far above the letters")
+            case .ogonekOut: String(localized: "Ocásek přesahuje písmeno", comment: "Diacritics test finding: the ogonek reaches past the right edge of its letter")
+            case .ogonekShort: String(localized: "Krátký ocásek", comment: "Diacritics test finding: the ogonek ends well above the descender line")
+            case .dotLevel: String(localized: "Přehláska jinde než tečka", comment: "Diacritics test finding: the two dots of ä ö ü stand at another height than the dot of i")
             }
         }
     }
@@ -299,6 +316,8 @@ struct DiacriticsTest: Sendable {
         var marked: [String]
         /// Real words with the same letters, for the sample text.
         var preview: String
+        /// The kind's own level, or for collisions one by how much ink they share.
+        var level: Level
         var id: Kind { kind }
     }
 
@@ -364,7 +383,7 @@ struct DiacriticsTest: Sendable {
                 report.findings[known].marked += marked
                 let more = preview ?? words(marked)
                 if !report.findings[known].preview.contains(more) { report.findings[known].preview += " " + more }
-            } else { report.findings.append(Finding(kind: kind, note: note, specimen: specimen, marked: marked, preview: preview ?? words(marked.isEmpty ? specimen.map(String.init) : marked))) }
+            } else { report.findings.append(Finding(kind: kind, note: note, specimen: specimen, marked: marked, preview: preview ?? words(marked.isEmpty ? specimen.map(String.init) : marked), level: kind.level)) }
         }
 
         /// Capitals in place of small letters: ď is then drawn as Ď, with its caron on top.
@@ -393,16 +412,27 @@ struct DiacriticsTest: Sendable {
             return (caron.width - slant * caron.height) / caron.height > 1.1 && caron.midX < $0.body.maxX
         }.map(\.character)
         if !ordinary.isEmpty { add(.plainCaron, String(localized: "Háček leží nad písmenem místo vedle dříku. Týká se: \(Self.listed(ordinary)).", comment: "Diacritics test note. %@ is a list of letters"), String(ordinary)) }
+        // The other way round: capitals have room for the ordinary caron and need it.
+        // A slanted face carries it to the right too, so its shape is judged against the caron of Č.
+        let usual = letters.first { $0.character == "Č" && $0.upper.count == 1 }.map { $0.upper[0].boundingBoxOfPath }
+        let upright = letters.filter {
+            guard "ĎŤ".contains($0.character), $0.upper.count == 1, let usual, usual.height > 0 else { return false }
+            let caron = $0.upper[0].boundingBoxOfPath
+            return caron.midX > $0.body.midX + $0.body.width * 0.3 && caron.width / caron.height < usual.width / usual.height * 0.7
+        }.map(\.character)
+        if !upright.isEmpty { add(.capitalCaron, String(localized: "Verzálky mají mít obyčejný háček nad písmenem. Týká se: \(Self.listed(upright)).", comment: "Diacritics test note. %@ is a list of letters"), String(upright)) }
         if ["cs", "sk"].contains(code), !onlyCapitals { carons(letters, font, code, slant, set, { add($0, $1, $2, marked: $3, preview: $4) }) }
 
         // 3. Marks over (or under) the optical middle of the letter, as other fonts place this very mark on this letter.
         var stray: [(character: Character, off: CGFloat, below: Bool)] = []
-        for letter in letters where letter.found == letter.expected && !Self.besideStem.contains(letter.character) {
+        for letter in letters where letter.found == letter.expected && !Self.besideStem.contains(letter.character) && !upright.contains(letter.character) {
             for side in letter.sides(slant: slant) where !(side.below && "yY".contains(letter.base)) && letter.base != "L" {
                 guard let norm = norms[side.key.precomposedStringWithCanonicalMapping], side.offsets.indices.contains(norm.axis) else { continue }
                 let off = side.offsets[norm.axis] - norm.offset
                 // The norms come from upright styles; an italic gets twice the room.
-                if abs(off) > max(35, 5 * norm.spread) * (abs(slant) < 0.02 ? 1 : 2) { stray.append((letter.character, off, side.below)) }
+                // The Polish kreska is steeper than an acute and stands further right (Twardoch, Gaultney).
+                let kreska = code == "pl" && letter.marks == ["\u{301}"] && off > 0
+                if abs(off) > max(35, 5 * norm.spread) * (abs(slant) < 0.02 ? 1 : 2) * (kreska ? 2 : 1) { stray.append((letter.character, off, side.below)) }
             }
         }
         for (below, kind) in [(false, Kind.offCentre), (true, .offCentreBelow)] {
@@ -465,7 +495,7 @@ struct DiacriticsTest: Sendable {
             let fake = letters.filter { $0.marks.contains("\u{326}") && $0.found < 1 }.map(\.character)
             if !fake.isEmpty { add(.cedilla, String(localized: "Rumunština potřebuje čárku pod písmenem, ne přirostlou cedillu.", comment: "Diacritics test note"), String(fake)) }
         }
-        let loose = letters.filter { $0.marks == ["\u{328}"] && $0.found > 0 }.map(\.character)
+        let loose = letters.filter { $0.marks == ["\u{328}"] && $0.looseOgonek }.map(\.character)
         if !loose.isEmpty { add(.looseOgonek, String(localized: "Ocásek není spojený s písmenem u: \(Self.listed(loose)).", comment: "Diacritics test note. %@ is a list of letters"), String(loose.prefix(8))) }
 
         // 8. Weight of the accents against the strokes of the letters.
@@ -483,12 +513,19 @@ struct DiacriticsTest: Sendable {
             }
         }
 
-        collisions(vocabulary, font, code, set, { add($0, $1, $2, marked: $3, preview: $4) })
+        if small > 0, !onlyCapitals { proportions(letters, font, code, small, slant, box, { add($0, $1, $2, marked: $3, preview: $4) }) }
+
+        for (kind, level) in collisions(vocabulary, font, code, set, { add($0, $1, $2, marked: $3, preview: $4) }) {
+            if let index = report.findings.firstIndex(where: { $0.kind == kind }) { report.findings[index].level = level }
+        }
 
         // 10. Kerning carried over to the accented letters.
         var kerned = 0, lost: [String] = []
         for pair in language.kerning {
             guard let a = set(Self.plain(pair)), let b = set(pair), a.count == 2, b.count == 2, a[1].x - a[0].advance < -20 else { continue }
+            // An accent that would run into the first letter is a good reason not to kern (Březina on Tě).
+            var closer = CGAffineTransform(translationX: a[1].x - a[0].advance - (b[1].x - b[0].advance) - Self.kerningRoom, y: 0)
+            if let moved = b[1].path.copy(using: &closer), moved.intersects(b[0].path, using: .winding) { continue }
             kerned += 1
             if abs(b[1].x - b[0].advance) < 1 { lost.append(pair) }
         }
@@ -504,8 +541,68 @@ struct DiacriticsTest: Sendable {
             add(.tallCapitals, String(localized: "Akcent u \(String(top.0)) sahá \(Int(top.1 - ascent)) ‰ nad výšku řádku, kterou písmo hlásí. Může se uříznout nebo narazit do řádku nad ním.", comment: "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size"), String(tall.map(\.0).prefix(6)))
         }
         let order = Kind.allCases
-        report.findings.sort { ($0.kind.level.rawValue, order.firstIndex(of: $0.kind)!) < ($1.kind.level.rawValue, order.firstIndex(of: $1.kind)!) }
+        report.findings.sort { ($0.level.rawValue, order.firstIndex(of: $0.kind)!) < ($1.level.rawValue, order.firstIndex(of: $1.kind)!) }
         return report
+    }
+
+    /// The room an accent needs beside the letter before it.
+    private static let kerningRoom: CGFloat = 20
+
+    /// Size and place of the accents against the letters. Every limit lies outside what fonts by Czech, Slovak and Polish designers
+    /// and the reference fonts of the literature do, so these are notes: a flat accent or a short ogonek may be the style of the face.
+    /// Sources: J. V. Gaultney, Problems of diacritic design (2002); D. Březina, On Diacritics (2009); A. Twardoch, Polish diacritics: how to?;
+    /// the Diacritics Project of TYPO; Microsoft, Character design standards.
+    /// Smaller accents on capitals are not reported: Gaultney calls them a sound choice, and equal ones are common too.
+    private func proportions(_ letters: [Letter], _ font: CTFont, _ code: String, _ small: CGFloat, _ slant: CGFloat, _ box: (String) -> CGRect?,
+                             _ add: (Kind, String, String, [String], String?) -> Void) {
+        func percent(_ share: CGFloat) -> Int { Int((share * 100).rounded()) }
+        let plain = letters.filter { $0.marks.count == 1 && $0.found == $0.expected && $0.upper.count == 1 && !Self.besideStem.contains($0.character) && !"lthdkfbij".contains($0.base) }
+        let tall = plain.filter { ["\u{300}", "\u{301}", "\u{302}", "\u{30C}"].contains($0.marks[0]) }
+
+        // The tallest of the marks: a face may draw one of them flat.
+        let lower = tall.filter { $0.character.isLowercase }
+        if let top = lower.max(by: { $0.upperBox.height < $1.upperBox.height }), top.upperBox.height / small < 0.25 {
+            add(.smallAccents, String(localized: "I nejvyšší akcent má jen \(percent(top.upperBox.height / small)) % výšky písmene x, běžně to bývá 28 až 45 %. V malém textu se může ztrácet.", comment: "Diacritics test note"), String(lower.map(\.character).prefix(4)), [], nil)
+        }
+        for capital in [false, true] {
+            let group = tall.filter { $0.character.isUppercase == capital }
+            let gaps = group.map { ($0.upperBox.minY - $0.body.maxY) / small }.sorted()
+            guard gaps.count >= 3 else { continue }
+            let gap = gaps[gaps.count / 2], specimen = String(group.map(\.character).prefix(4))
+            if gap < (capital ? 0.03 : 0.07) {
+                add(.nearAccents, capital
+                    ? String(localized: "Nad verzálkami je mezera jen \(percent(gap)) % výšky písmene x, běžně 5 až 12 %.", comment: "Diacritics test note: space between capitals and their accents")
+                    : String(localized: "Nad malými písmeny je mezera jen \(percent(gap)) % výšky písmene x, běžně 10 až 17 %.", comment: "Diacritics test note: space between small letters and their accents"), specimen, [], nil)
+            } else if gap > (capital ? 0.18 : 0.21) {
+                add(.farAccents, capital
+                    ? String(localized: "Nad verzálkami je mezera \(percent(gap)) % výšky písmene x, běžně 5 až 12 %.", comment: "Diacritics test note: space between capitals and their accents")
+                    : String(localized: "Nad malými písmeny je mezera \(percent(gap)) % výšky písmene x, běžně 10 až 17 %.", comment: "Diacritics test note: space between small letters and their accents"), specimen, [], nil)
+            }
+        }
+
+        // The ogonek keeps within its letter and reaches the descender line.
+        if abs(slant) < 0.02, let descender = box("p")?.minY, descender < -50 {
+            let hooks = letters.filter { $0.marks == ["\u{328}"] && "ae".contains($0.base) }
+                .compactMap { letter in box(String(letter.character)).map { (letter.character, out: $0.maxX - letter.body.maxX, depth: $0.minY / descender) } }
+            if let worst = hooks.max(by: { $0.out < $1.out }), worst.out > 25 {
+                add(.ogonekOut, String(localized: "Ocásek u \(String(worst.0)) sahá \(Int(worst.out)) ‰ za pravý okraj písmene. Doporučuje se, aby ho nepřesahoval.", comment: "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size"), String(hooks.map(\.0)), [String(worst.0)], nil)
+            }
+            if let worst = hooks.min(by: { $0.depth < $1.depth }), worst.depth < 0.8 {
+                add(.ogonekShort, String(localized: "Ocásek u \(String(worst.0)) sahá do \(percent(worst.depth)) % dolní délky. Většinou na ni má dosáhnout.", comment: "Diacritics test note. %1$@ is a letter; the descender is the depth of p"), String(hooks.map(\.0)), [String(worst.0)], nil)
+            }
+        }
+
+        // The two dots stand level with the dot of i.
+        if let dot = letters.first(where: { $0.character == "i" })?.upper.first?.boundingBoxOfPath,
+           let pair = letters.first(where: { $0.marks == ["\u{308}"] && $0.character.isLowercase && $0.upper.count == 2 }) {
+            let off = pair.upperBox.midY - dot.midY
+            if abs(off) / small > 0.12 {
+                add(.dotLevel, off > 0
+                    ? String(localized: "Dvě tečky u \(String(pair.character)) jsou o \(Int(off)) ‰ výš než tečka na i.", comment: "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size")
+                    : String(localized: "Dvě tečky u \(String(pair.character)) jsou o \(Int(-off)) ‰ níž než tečka na i.", comment: "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size"),
+                    "i" + String(pair.character), [String(pair.character)], nil)
+            }
+        }
     }
 
     /// The same shape drawn for several letters means the font only claims to have them.
@@ -600,7 +697,8 @@ struct DiacriticsTest: Sendable {
                 : String(localized: "V „\(worst.pair)“ zbývá mezi háčkem a dotahem jen \(Int(worst.gap)) ‰.", comment: "Diacritics test note. %1$@ is a letter pair, %2$lld thousandths of the type size"),
                 tight.map { ["ď": "Vlaďka", "ť": "taťka", "ľ": "veľký"][$0.pair.first!]! }.joined(separator: " "), tight.map(\.pair), code == "cs" ? "Vlaďka s taťkou" : nil)
         }
-        if let low = tops.min(by: { $0.value < $1.value }), let high = tops.max(by: { $0.value < $1.value }), high.value - low.value > 80 {
+        // The caron of ť may stand higher than that of ď, above all in heavy styles.
+        if let low = tops.min(by: { $0.value < $1.value }), let high = tops.filter({ $0.letter != "ť" }).max(by: { $0.value < $1.value }), high.value - low.value > 80 {
             add(.caronUneven, String(localized: "Háček u \(String(high.letter)) končí o \(Int(high.value - low.value)) ‰ výš než u \(String(low.letter)).", comment: "Diacritics test note. %1$@ and %3$@ are letters, %2$lld thousandths of the type size"), String([high.letter, low.letter]), [], [low, high].map { words[$0.letter]! }.joined(separator: " "))
         }
         if let least = sizes.min(by: { $0.value < $1.value }), let most = sizes.max(by: { $0.value < $1.value }), most.value > least.value * 1.3 {
@@ -661,8 +759,9 @@ struct DiacriticsTest: Sendable {
     }
 
     /// 9. Collisions inside real words that the same words without accents do not have, by how deep they go.
-    private func collisions(_ vocabulary: [String], _ font: CTFont, _ code: String, _ set: (String) -> [Placed]?, _ add: Add) {
-        var found: [Kind: [(pair: String, word: String)]] = [:], seen: Set<String> = []
+    private func collisions(_ vocabulary: [String], _ font: CTFont, _ code: String, _ set: (String) -> [Placed]?, _ add: Add) -> [Kind: Level] {
+        var found: [Kind: [(pair: String, word: String)]] = [:], seen: Set<String> = [], levels: [Kind: Level] = [:]
+        let stem = max(1, set("l")?.first.map { Self.stroke($0.path) } ?? 1)
         for word in vocabulary {
             guard let line = set(word) else { continue }
             let text = Array(word)
@@ -673,14 +772,20 @@ struct DiacriticsTest: Sendable {
                 continue
             }
             let bare = set(Self.undotted(Self.plain(word), font))
-            for i in 0..<(line.count - 1) where [text[i], text[i + 1]].contains(where: { Self.marks($0) != nil || $0 == "i" || $0 == "j" }) {
+            for i in 0..<(line.count - 1) where [text[i], text[i + 1]].contains(where: { Self.marks($0) != nil || "ijłŁđĐ".contains($0) }) {
                 let pair = String(text[i...(i + 1)])
                 guard !seen.contains(pair), line[i].path.intersects(line[i + 1].path, using: .winding) else { continue }
                 if let bare, bare.count == line.count, bare[i].path.intersects(bare[i + 1].path, using: .winding) { continue }
                 seen.insert(pair)
                 let common = line[i].path.intersection(line[i + 1].path, using: .winding).boundingBoxOfPath
-                let depth = min(common.width, common.height)
-                found[depth < 15 ? .touch : depth < 45 ? .collision : .overlap, default: []].append((pair, word))
+                let depth = min(common.width, common.height), kind: Kind = depth < 15 ? .touch : depth < 45 ? .collision : .overlap
+                found[kind, default: []].append((pair, word))
+                // The shared ink against a square of the stem. A capital over an accent (Tř) is kerned close on purpose,
+                // and of punctuation only ! and ? follow a word often enough to matter.
+                let ink = Self.area(line[i].path.intersection(line[i + 1].path, using: .winding)) / (stem * stem)
+                let letters = text[i].isLetter && text[i + 1].isLetter
+                let level: Level = ink < 0.05 || !(letters || "!?".contains(text[i + 1])) ? .note : letters && text[i].isLowercase && ink >= 0.25 ? .fault : .check
+                if level.rawValue < levels[kind]?.rawValue ?? .max { levels[kind] = level }
             }
         }
         for (kind, hits) in found {
@@ -695,6 +800,7 @@ struct DiacriticsTest: Sendable {
             let shown = words.prefix(3).joined(separator: " ")
             add(kind, note, shown, hits.map(\.pair).filter(shown.contains), words.prefix(6).joined(separator: " "))
         }
+        return levels
     }
 
     private static func name(_ mark: Unicode.Scalar) -> String {

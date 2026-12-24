@@ -8,7 +8,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="Design/readme/badges-dark.svg">
-    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.7.1" height="30">
+    <img src="Design/readme/badges-light.svg" alt="macOS 14+ · Swift 6 · SwiftUI · GPL v3 · Version 0.8.0" height="30">
   </picture>
 </p>
 
@@ -67,7 +67,7 @@ Open a card to see every style, every encoded glyph with metrics, side bearings 
 <p align="center"><img src="Design/readme/screenshots/glyphs.png" alt="Family details: every glyph with Unicode information" width="880"></p>
 
 ### <img src="Design/readme/icons/scan-search.svg" alt="" height="24"> Accents that sit right
-A font can have every accented letter and still get them wrong. The **Accents** tab measures them from the outlines in **14 languages**, from Czech and Polish to Vietnamese: whether they sit on the optical centre, match in size and weight, collide in common words, and whether the caron of ď, ť and ľ leaves the right space for the next letter. Every finding comes with real words and is a place to check, not a verdict.
+A font can have every accented letter and still get them wrong. The **Check** tab measures them from the outlines in **14 languages**, from Czech and Polish to Vietnamese: whether they sit on the optical centre, match in size and weight, collide in common words, and whether the caron of ď, ť and ľ leaves the right space for the next letter. Every finding comes with real words and an explanation. If you like, a mark on each card sums it up: ready for setting text, worth a check, or faulty.
 
 ### <img src="Design/readme/icons/globe.svg" alt="" height="24"> Discover free fonts
 Browse the Google Fonts catalogue (nearly 2,000 families) as live cards in your own text, then add or activate with one click. It stays off until you turn it on, and for your own preview text Google only ever sees its sorted characters.

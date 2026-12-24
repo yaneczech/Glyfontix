@@ -300,6 +300,7 @@ struct AboutView: View {
 private struct GeneralSettings: View {
     @AppStorage("LibraryAppearance") private var appearance: LibraryAppearance = .light
     @AppStorage(GoogleFontsCatalog.enabledKey) private var discover = false
+    @AppStorage(QualityLanguage.marksKey) private var showsQuality = false
     @State private var language = AppLanguage.current
     private let startLanguage = AppLanguage.current
 
@@ -325,6 +326,13 @@ private struct GeneralSettings: View {
                 }
             }
             .onChange(of: language) { _, value in value.apply() }
+            Section {
+                Toggle(String(localized: "Ukazovat na kartách kvalitu zpracování", comment: "Settings toggle: show the quality mark on font cards"), isOn: $showsQuality)
+                if showsQuality { QualityLanguagePicker(title: String(localized: "Hodnotit pro jazyk", comment: "Settings: language the quality mark is worked out for")) }
+            } footer: {
+                Text(String(localized: "Značka u názvu písma říká, zda jsou jeho akcenty ve zvoleném jazyce připravené k sazbě. Důvody najdete na kartě v záložce Kontrola. Písaná a ozdobná písma se nehodnotí.", comment: "Settings footer under the quality mark toggle"))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             Section {
                 Toggle(String(localized: "Načítat písma z Google Fonts", comment: "Settings toggle: let the Discover tab load the Google Fonts catalogue and previews"), isOn: $discover)
             } footer: {

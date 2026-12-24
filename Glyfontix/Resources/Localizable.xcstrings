@@ -722,6 +722,17 @@
         }
       }
     },
+    "Akcenty daleko od písmene" : {
+      "comment" : "Diacritics test finding: accents stand far above the letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accents far from the letter"
+          }
+        }
+      }
+    },
     "Akcenty sedí, kde mají, a v běžných slovech do ničeho nenarážejí." : {
       "comment" : "Diacritics tab: explanation when the test found nothing",
       "localizations" : {
@@ -729,6 +740,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The accents sit where they should and hit nothing in common words."
+          }
+        }
+      }
+    },
+    "Akcenty těsně nad písmenem" : {
+      "comment" : "Diacritics test finding: accents stand very close to the letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accents close to the letter"
           }
         }
       }
@@ -1546,6 +1568,17 @@
         }
       }
     },
+    "Další údaje, bez vlivu na hodnocení" : {
+      "comment" : "Check tab: heading of facts that do not decide the verdict",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More facts, without effect on the rating"
+          }
+        }
+      }
+    },
     "Další znak" : {
       "comment" : "Glyph detail: show the next character",
       "localizations" : {
@@ -1685,6 +1718,40 @@
         }
       }
     },
+    "Dvě tečky u %@ jsou o %lld ‰ níž než tečka na i." : {
+      "comment" : "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dvě tečky u %1$@ jsou o %2$lld ‰ níž než tečka na i."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two dots of %1$@ stand %2$lld‰ lower than the dot of i."
+          }
+        }
+      }
+    },
+    "Dvě tečky u %@ jsou o %lld ‰ výš než tečka na i." : {
+      "comment" : "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dvě tečky u %1$@ jsou o %2$lld ‰ výš než tečka na i."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two dots of %1$@ stand %2$lld‰ higher than the dot of i."
+          }
+        }
+      }
+    },
     "Délka platí pro nově aktivovaná písma." : {
       "localizations" : {
         "en" : {
@@ -1763,7 +1830,7 @@
       }
     },
     "Diakritika" : {
-      "comment" : "Card tab: test of accented letters\nHelp section heading\nSamples menu: accented letters of Central European languages",
+      "comment" : "Samples menu: accented letters of Central European languages",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2744,6 +2811,17 @@
         }
       }
     },
+    "Hodnotit pro jazyk" : {
+      "comment" : "Settings: language the quality mark is worked out for",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate for language"
+          }
+        }
+      }
+    },
     "Horní dotah" : {
       "comment" : "Glyph detail metric: ascender line",
       "localizations" : {
@@ -2784,6 +2862,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        }
+      }
+    },
+    "I nejvyšší akcent má jen %lld %% výšky písmene x, běžně to bývá 28 až 45 %%. V malém textu se může ztrácet." : {
+      "comment" : "Diacritics test note",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Even the tallest accent has only %lld%% of the height of x; 28 to 45%% is common. It may get lost in small text."
           }
         }
       }
@@ -3393,6 +3482,17 @@
         }
       }
     },
+    "Kerning" : {
+      "comment" : "Check tab: fact label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kerning"
+          }
+        }
+      }
+    },
     "Klávesa N přepne světlý text na tmavém pro kartu, ⇧⌘N pro všechny. Klik na název rodiny nebo Return otevře vzorník s nadpisem, plynulým textem, číslicemi a osami." : {
       "comment" : "Help section text",
       "localizations" : {
@@ -3513,6 +3613,17 @@
         }
       }
     },
+    "Krátký ocásek" : {
+      "comment" : "Diacritics test finding: the ogonek ends well above the descender line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short ogonek"
+          }
+        }
+      }
+    },
     "Kód nebo název funkce" : {
       "comment" : "Placeholder of the OpenType feature field, which accepts a tag such as ss01 or a feature name",
       "localizations" : {
@@ -3603,6 +3714,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contrast: %1$@ × %2$@"
+          }
+        }
+      }
+    },
+    "Kontrola" : {
+      "comment" : "Card tab: quality check of the font, above all its accented letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
           }
         }
       }
@@ -3816,6 +3938,28 @@
         }
       }
     },
+    "liší se o %lld %%" : {
+      "comment" : "Check tab: the stems of the font differ by this many percent",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "differs by %lld%%"
+          }
+        }
+      }
+    },
+    "liší se o %lld %% velikosti písma" : {
+      "comment" : "Check tab: the line height differs by this many percent of the type size",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "differs by %lld%% of the type size"
+          }
+        }
+      }
+    },
     "Lišta porovnání" : {
       "comment" : "Help section heading",
       "localizations" : {
@@ -3834,6 +3978,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blackletter"
+          }
+        }
+      }
+    },
+    "má" : {
+      "comment" : "Check tab: the font has kerning",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yes"
+          }
+        }
+      }
+    },
+    "Má vadu" : {
+      "comment" : "Quality mark: the font has a fault that will be seen",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a fault"
           }
         }
       }
@@ -3943,13 +4109,13 @@
         }
       }
     },
-    "Měří se vybraný řez. Nález je místo ke kontrole, ne verdikt: neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu. Značka ‰ znamená tisíciny velikosti písma." : {
+    "Měří se vybraný řez. Neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu. Značka ‰ znamená tisíciny velikosti písma." : {
       "comment" : "Diacritics tab: explanation under the findings",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The test measures the chosen style. A finding is a place to look at, not a verdict: an unusual accent may be intended. Click one to put its words into the preview text. The sign ‰ stands for thousandths of the type size."
+            "value" : "Measures the chosen style. An unusual accent may be intended. Click a finding to put its words into the preview text. The ‰ sign means thousandths of the type size."
           }
         }
       }
@@ -4155,6 +4321,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Aa menu"
+          }
+        }
+      }
+    },
+    "Nad malými písmeny je mezera %lld %% výšky písmene x, běžně 10 až 17 %%." : {
+      "comment" : "Diacritics test note: space between small letters and their accents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space above small letters is %lld%% of the height of x; 10 to 17%% is common."
+          }
+        }
+      }
+    },
+    "Nad malými písmeny je mezera jen %lld %% výšky písmene x, běžně 10 až 17 %%." : {
+      "comment" : "Diacritics test note: space between small letters and their accents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space above small letters is only %lld%% of the height of x; 10 to 17%% is common."
+          }
+        }
+      }
+    },
+    "Nad verzálkami je mezera %lld %% výšky písmene x, běžně 5 až 12 %%." : {
+      "comment" : "Diacritics test note: space between capitals and their accents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space above capitals is %lld%% of the height of x; 5 to 12%% is common."
+          }
+        }
+      }
+    },
+    "Nad verzálkami je mezera jen %lld %% výšky písmene x, běžně 5 až 12 %%." : {
+      "comment" : "Diacritics test note: space between capitals and their accents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space above capitals is only %lld%% of the height of x; 5 to 12%% is common."
           }
         }
       }
@@ -4564,6 +4774,28 @@
         }
       }
     },
+    "Nízké akcenty" : {
+      "comment" : "Diacritics test finding: all accents are small against the letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low accents"
+          }
+        }
+      }
+    },
+    "Něco může v textu rušit. Podívejte se na nálezy níže." : {
+      "comment" : "Check tab: explanation of the orange mark",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something may disturb a text. See the findings below."
+          }
+        }
+      }
+    },
     "Negativ" : {
       "comment" : "Preview mode toggle: light text on dark background",
       "localizations" : {
@@ -4588,6 +4820,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Negative and specimen"
+          }
+        }
+      }
+    },
+    "Nehodnotí se" : {
+      "comment" : "Quality mark: script, decorative and symbol fonts are not rated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not rated"
           }
         }
       }
@@ -4686,6 +4929,28 @@
         }
       }
     },
+    "nemá" : {
+      "comment" : "Check tab: the font has no kerning",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no"
+          }
+        }
+      }
+    },
+    "Není to vada, písmo jen nepočítá se zvoleným jazykem." : {
+      "comment" : "Check tab: explanation of the mark for a missing language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not a fault: the font was not made for the chosen language."
+          }
+        }
+      }
+    },
     "Neproporcionální" : {
       "comment" : "Typeface group: monospaced, every character has the same width",
       "localizations" : {
@@ -4726,6 +4991,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uneven horns"
+          }
+        }
+      }
+    },
+    "Neumí tento jazyk" : {
+      "comment" : "Quality mark: the font lacks letters of the chosen language",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does not support this language"
           }
         }
       }
@@ -5063,6 +5339,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The ogonek is not joined to the letter in: %@."
+          }
+        }
+      }
+    },
+    "Ocásek přesahuje písmeno" : {
+      "comment" : "Diacritics test finding: the ogonek reaches past the right edge of its letter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogonek past its letter"
+          }
+        }
+      }
+    },
+    "Ocásek u %@ sahá %lld ‰ za pravý okraj písmene. Doporučuje se, aby ho nepřesahoval." : {
+      "comment" : "Diacritics test note. %1$@ is a letter, %2$lld thousandths of the type size",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ocásek u %1$@ sahá %2$lld ‰ za pravý okraj písmene. Doporučuje se, aby ho nepřesahoval."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ogonek of %1$@ reaches %2$lld‰ past the right edge of the letter. It is advised to stay within it."
+          }
+        }
+      }
+    },
+    "Ocásek u %@ sahá do %lld %% dolní délky. Většinou na ni má dosáhnout." : {
+      "comment" : "Diacritics test note. %1$@ is a letter; the descender is the depth of p",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ocásek u %1$@ sahá do %2$lld %% dolní délky. Většinou na ni má dosáhnout."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ogonek of %1$@ reaches %2$lld%% of the way to the descender line. It should usually reach it."
           }
         }
       }
@@ -5476,6 +5797,17 @@
         }
       }
     },
+    "Otevře záložku Kontrola." : {
+      "comment" : "VoiceOver hint of the quality mark on a card",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Check tab."
+          }
+        }
+      }
+    },
     "Otevření detailu" : {
       "comment" : "Help section heading",
       "localizations" : {
@@ -5859,6 +6191,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lead"
+          }
+        }
+      }
+    },
+    "Písaná, lomená, ozdobná a symbolová písma mívají odchylky schválně. Nálezy berte jako upozornění." : {
+      "comment" : "Check tab: explanation of the mark for fonts that are not rated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script, blackletter, decorative and symbol fonts often differ on purpose. Take the findings as hints."
           }
         }
       }
@@ -6802,6 +7145,17 @@
         }
       }
     },
+    "Přehláska jinde než tečka" : {
+      "comment" : "Diacritics test finding: the two dots of ä ö ü stand at another height than the dot of i",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umlaut not level with the dot"
+          }
+        }
+      }
+    },
     "Přejít do hledání písem" : {
       "localizations" : {
         "en" : {
@@ -7475,6 +7829,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pin to comparison"
+          }
+        }
+      }
+    },
+    "Připravené k sazbě" : {
+      "comment" : "Quality mark: the font has no serious finding",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for setting text"
           }
         }
       }
@@ -8262,6 +8627,17 @@
         }
       }
     },
+    "Síla dříků" : {
+      "comment" : "Check tab: fact label, thickness of vertical strokes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stem thickness"
+          }
+        }
+      }
+    },
     "Šířka" : {
       "comment" : "Shape filter axis: how wide the letters are\nVariation axis: width. Same word as the width shape filter",
       "localizations" : {
@@ -8937,6 +9313,17 @@
         }
       }
     },
+    "stejná" : {
+      "comment" : "Check tab: the stems of the font are equally thick",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the same"
+          }
+        }
+      }
+    },
     "Stejná písmolijna %@" : {
       "comment" : "Pairing reason. %@ is the foundry or vendor code",
       "localizations" : {
@@ -9099,6 +9486,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        }
+      }
+    },
+    "Svislý háček u Ď, Ť" : {
+      "comment" : "Diacritics test finding: the capitals Ď, Ť carry the upright caron of ď, ť beside the letter instead of the ordinary caron on top",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upright caron on Ď, Ť"
           }
         }
       }
@@ -9578,6 +9976,17 @@
         }
       }
     },
+    "u %lld z 62 znaků" : {
+      "comment" : "Check tab: how many of 62 letters and figures have a break in a curve",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in %lld of 62 characters"
+          }
+        }
+      }
+    },
     "Účaří" : {
       "comment" : "Glyph detail metric: baseline",
       "localizations" : {
@@ -9674,6 +10083,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glyfontix Samples.json"
+          }
+        }
+      }
+    },
+    "Ukazovat na kartách kvalitu zpracování" : {
+      "comment" : "Settings toggle: show the quality mark on font cards",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show quality on font cards"
           }
         }
       }
@@ -10038,6 +10458,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In “%1$@” only %2$lld‰ are left between the caron and the ascender."
+          }
+        }
+      }
+    },
+    "V akcentech není nic, co by v textu rušilo. Drobnosti najdete v poznámkách." : {
+      "comment" : "Check tab: explanation of the green mark",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the accents disturbs a text. Small things are listed under notes."
+          }
+        }
+      }
+    },
+    "V běžném textu bude vidět chyba." : {
+      "comment" : "Check tab: explanation of the red mark",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mistake will show in ordinary text."
           }
         }
       }
@@ -10509,6 +10951,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All caps"
+          }
+        }
+      }
+    },
+    "Verzálky mají mít obyčejný háček nad písmenem. Týká se: %@." : {
+      "comment" : "Diacritics test note. %@ is a list of letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitals need the ordinary caron on top of the letter. Concerns: %@."
           }
         }
       }
@@ -11202,6 +11655,17 @@
         }
       }
     },
+    "Výška řádku na Macu a ve Windows" : {
+      "comment" : "Check tab: fact label",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line height on Mac and Windows"
+          }
+        }
+      }
+    },
     "Výška verzálek" : {
       "comment" : "Glyph detail metric: cap height",
       "localizations" : {
@@ -11400,6 +11864,17 @@
         }
       }
     },
+    "žádné" : {
+      "comment" : "Check tab: no breaks in the curves",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        }
+      }
+    },
     "Žádné" : {
       "comment" : "Settings: there are no damaged items",
       "localizations" : {
@@ -11450,6 +11925,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No article"
+          }
+        }
+      }
+    },
+    "Změří usazení, velikost a sílu akcentů ve vybraném řezu a najde slova, kde do něčeho narážejí. U češtiny a slovenštiny hlídá i háček u ď, ť a ľ a mezeru za ním. Výsledek shrne kroužek: prázdný zelený je připravený k sazbě, napůl plný oranžový si říká o kontrolu a plný červený znamená vadu. Rozhoduje nejhorší nález. Klik na nález vloží jeho slova do textu náhledu. Jazyk vyberete nahoře ze 14 jazyků. Značku u názvu písma zapnete v Nastavení → Obecné." : {
+      "comment" : "Help section text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measures the place, size and weight of the accents in the chosen style and finds words where they hit something. For Czech and Slovak it also watches the caron of ď, ť and ľ and the space after it. A small circle sums it up: an empty green one is ready for setting text, a half-filled orange one asks for a check and a full red one means a fault. The worst finding decides. Click a finding to put its words into the preview text. Choose from 14 languages at the top. Turn on the mark next to font names in Settings → General."
           }
         }
       }
@@ -11788,6 +12274,17 @@
         }
       }
     },
+    "Zkontrolujte před použitím" : {
+      "comment" : "Quality mark: something in the font may disturb a text",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check before use"
+          }
+        }
+      }
+    },
     "Zkontrolujte, že je aktivní (žlutý blesk) a že vám vyhovuje rozsah aktivace. Některé aplikace potřebují restart, aby nová písma zaznamenaly." : {
       "comment" : "Help section text",
       "localizations" : {
@@ -11870,6 +12367,17 @@
         }
       }
     },
+    "Zlomy v křivkách" : {
+      "comment" : "Check tab: fact label, slight breaks in curves that should be smooth",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breaks in curves"
+          }
+        }
+      }
+    },
     "Změněno" : {
       "comment" : "Google Fonts detail: date the family was last updated",
       "localizations" : {
@@ -11946,17 +12454,6 @@
         }
       }
     },
-    "Změří usazení, velikost a sílu akcentů ve vybraném řezu a najde slova, kde do něčeho narážejí. U češtiny a slovenštiny hlídá i háček u ď, ť a ľ a mezeru za ním. Nálezy se dělí na vady, místa ke kontrole a poznámky. Klik na nález vloží jeho slova do textu náhledu. Jazyk vyberete nahoře ze 14 jazyků." : {
-      "comment" : "Help section text",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measures the position, size and weight of the accents in the chosen style and finds words where they hit something. For Czech and Slovak it also watches the caron of ď, ť and ľ and the space after it. Findings are sorted into faults, places to check and notes. Click a finding to put its words into the preview text. Choose one of 14 languages at the top."
-          }
-        }
-      }
-    },
     "Značka pochází od Googlu. Některým takovým písmům přesto chybějí česká písmena, ukázka je pak vypíše." : {
       "comment" : "Google Fonts filter: note under the Central European Latin option, whose mark comes from Google",
       "localizations" : {
@@ -11964,6 +12461,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The mark comes from Google. Some such fonts still lack Czech letters; their preview lists them."
+          }
+        }
+      }
+    },
+    "Značka u názvu písma říká, zda jsou jeho akcenty ve zvoleném jazyce připravené k sazbě. Důvody najdete na kartě v záložce Kontrola. Písaná a ozdobná písma se nehodnotí." : {
+      "comment" : "Settings footer under the quality mark toggle",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mark next to a font’s name says whether its accents are ready for setting text in the chosen language. The reasons are in the Check tab of the card. Script and decorative fonts are not rated."
           }
         }
       }

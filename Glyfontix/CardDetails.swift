@@ -3,7 +3,7 @@ import CoreText
 import SwiftUI
 
 /// The tabs of an expanded font card.
-enum CardTab: Hashable { case styles, axes, glyphs, diacritics, info }
+enum CardTab: Hashable { case styles, axes, glyphs, check, info }
 
 /// Small text tabs inside a card: the current one is ink with a coral rule underneath.
 struct CardTabs: View {
@@ -21,7 +21,7 @@ struct CardTabs: View {
             if showsAxes { tab(.axes, String(localized: "Osy", comment: "Card tab: sliders for the axes of a variable font")) }
             if showsGlyphs { tab(.glyphs, String(localized: "Glyfy", comment: "Card tab: grid of every character in the font")) }
             // The catalogue shows neither: the font is not on this Mac yet.
-            if showsGlyphs { tab(.diacritics, String(localized: "Diakritika", comment: "Card tab: test of accented letters")) }
+            if showsGlyphs { tab(.check, String(localized: "Kontrola", comment: "Card tab: quality check of the font, above all its accented letters")) }
             tab(.info, String(localized: "Info", comment: "Card tab: font details such as designer, version and licence"))
         }
         .accessibilityElement(children: .contain)
@@ -51,6 +51,7 @@ struct FamilyCardDetails: View {
     let size: CGFloat
     let secondaryOpacity: Double
     var axes: [FontAxis] = []
+    var category: FontCategory? = nil
     var inInspector = false
     private static let inspectorInset: CGFloat = 22
     @Binding var selectedID: String
@@ -93,8 +94,8 @@ struct FamilyCardDetails: View {
                          inspectorInset: inInspector ? Self.inspectorInset : nil, selectedID: $selectedID)
         case .glyphs:
             GlyphGrid(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: inInspector)
-        case .diacritics:
-            DiacriticsView(entry: entry, color: color, secondaryOpacity: secondaryOpacity)
+        case .check:
+            DiacriticsView(entry: entry, color: color, secondaryOpacity: secondaryOpacity, category: category)
         case .info:
             FontInfoView(entry: entry, color: color, secondaryOpacity: secondaryOpacity, compact: inInspector)
         case .axes:

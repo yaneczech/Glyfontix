@@ -195,10 +195,13 @@ struct LibraryFamilyRow: View {
     let select: () -> Void
     var toggleInspector: (() -> Void)? = nil
     var inspectorOpen = false
+    /// Opens the Check tab in the inspector of the grid.
+    var openCheck: () -> Void = {}
     /// Scrolls the card's top back into view, after it closed from far below.
     var revealTop: () -> Void = {}
     @Binding var expanded: Bool
     @Binding var settings: TypeSettings
+    @AppStorage(QualityLanguage.marksKey) private var showsQuality = false
     @State private var showsTypography = false
     @State private var tab = CardTab.styles
     /// One shape travels between the closed card's rail and the open card's pill under the row.
@@ -243,7 +246,7 @@ struct LibraryFamilyRow: View {
                             .padding(.bottom, -10)
                         FamilyCardDetails(family: family, entry: entry, text: text, language: language, color: inkColor,
                                           size: max(24, (size * 0.6).rounded()), secondaryOpacity: secondaryOpacity,
-                                          axes: axes, selectedID: $selectedID, tab: $tab, settings: $settings)
+                                          axes: axes, category: category, selectedID: $selectedID, tab: $tab, settings: $settings)
                     }
                     .padding(.bottom, 8)
                     // The blind unrolls: the content settles down from the row while the card's edge moves down.
@@ -378,7 +381,7 @@ struct LibraryFamilyRow: View {
     private func metadataRow(_ entry: LibraryFamily.Entry, compact: Bool) -> some View {
         let secondary = ink.opacity(secondaryOpacity)
         return HStack(spacing: compact ? 8 : 14) {
-            familyName.layoutPriority(1)
+            familyName(entry).layoutPriority(1)
             styleMenu(entry, compact: compact, secondary: secondary)
             categoryMenu(secondary)
             if compact {
@@ -420,7 +423,7 @@ struct LibraryFamilyRow: View {
         .overlay(alignment: .top) { Rectangle().fill(ink.opacity(0.12)).frame(height: 1) }
     }
 
-    private var familyName: some View {
+    private func familyName(_ entry: LibraryFamily.Entry) -> some View {
         // The bolt's 28 pt target overhangs its 18 pt mark by 5 pt.
         HStack(spacing: 1) {
             if let active { activationBolt(active).padding(.leading, -5) }
@@ -432,6 +435,12 @@ struct LibraryFamilyRow: View {
             .buttonStyle(.plain)
             .help(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
             .accessibilityHint(String(localized: "Otevřít vzorník rodiny", comment: "Tooltip: the family name opens its full type specimen"))
+            if showsQuality {
+                QualityMark(entry: entry, category: category, ink: inkColor, secondaryOpacity: secondaryOpacity) {
+                    if isGridCard { openCheck() } else { tab = .check; expanded = true }
+                }
+                .padding(.leading, 2)
+            }
         }
     }
 
@@ -483,7 +492,7 @@ struct LibraryFamilyRow: View {
     private func gridMetadata(_ entry: LibraryFamily.Entry, toggleInspector: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                familyName.layoutPriority(1)
+                familyName(entry).layoutPriority(1)
                 Spacer(minLength: 0)
                 typographyButton(entry)
             }

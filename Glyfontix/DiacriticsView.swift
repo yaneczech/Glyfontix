@@ -1,60 +1,34 @@
 import CoreText
 import SwiftUI
 
-/// The Diacritics tab of a family: what the test found in the shown style, for one language at a time.
+/// The Check tab of a family: the verdict on the shown style in one language, what decided it, and facts about the drawing.
 struct DiacriticsView: View {
     let entry: LibraryFamily.Entry
     let color: NSColor
     let secondaryOpacity: Double
-    /// The language the user picked in this tab; empty follows macOS. Never the sample text: a click on a finding
+    /// The typeface group decides whether the style is rated at all. Nil while the family is being sorted.
+    var category: FontCategory? = nil
+    /// The language the user picked; empty follows macOS. Never the sample text: a click on a finding
     /// changes that text, and the test must not jump to another language.
-    @AppStorage("DiacriticsLanguage") private var picked = ""
+    @AppStorage(QualityLanguage.key) private var picked = ""
     @AppStorage("PreviewText") private var previewText = ""
-    @State private var loaded: Loaded?
-
-    /// Core Text fonts are immutable and safe to hand between threads.
-    private struct Loaded: @unchecked Sendable {
-        let key: String
-        let font: CTFont?
-        let report: DiacriticsTest.Report?
-    }
+    @State private var loaded: QualityStore.Measured?
 
     private struct Request: Equatable { let entry: String, language: String }
 
-    /// Reports of files measured in this run; a changed file has another key.
-    @MainActor private enum Memory {
-        static var reports: [String: DiacriticsTest.Report] = [:]
-        static func keep(_ report: DiacriticsTest.Report, for key: String) {
-            if reports.count >= 500 { reports.removeAll() }
-            reports[key] = report
-        }
-    }
-
-    private var code: String {
-        let known = Set(DiacriticsTest.languages.map(\.code))
-        if known.contains(picked) { return picked }
-        return Locale.preferredLanguages.compactMap { Locale(identifier: $0).language.languageCode?.identifier }.first(where: known.contains) ?? "cs"
-    }
-
-    private static func name(_ code: String) -> String {
-        Locale.current.localizedString(forLanguageCode: code)?.localizedCapitalized ?? code
-    }
-
     var body: some View {
         let secondary = Color(color).opacity(secondaryOpacity)
-        let code = code
+        let code = QualityLanguage.code(picked)
         VStack(alignment: .leading, spacing: 16) {
-            Picker(String(localized: "Jazyk", comment: "Diacritics tab: label of the language picker"), selection: Binding(get: { code }, set: { picked = $0 })) {
-                ForEach(DiacriticsTest.languages.sorted { Self.name($0.code).localizedStandardCompare(Self.name($1.code)) == .orderedAscending }) { language in
-                    Text(verbatim: Self.name(language.code)).tag(language.code)
-                }
-            }
+            QualityLanguagePicker(title: String(localized: "Jazyk", comment: "Diacritics tab: label of the language picker"))
             .pickerStyle(.menu)
             .controlSize(.small)
             .fixedSize()
             if let loaded {
                 if let report = loaded.report, let font = loaded.font {
+                    if let category { verdict(QualityVerdict(report, category: category), secondary: secondary) }
                     result(report, font: font, code: code, secondary: secondary)
+                    if let facts = loaded.facts { self.facts(facts, secondary: secondary) }
                 } else {
                     Text("Písmo se nepodařilo přečíst.", comment: "Diacritics tab: the font file could not be opened").font(.system(size: 12.5)).foregroundStyle(secondary)
                 }
@@ -64,6 +38,65 @@ struct DiacriticsView: View {
         }
         .foregroundStyle(Color(color))
         .task(id: Request(entry: entry.id, language: code)) { await measure(code) }
+    }
+
+    private func verdict(_ verdict: QualityVerdict, secondary: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            QualityShape(verdict: verdict).fill(verdict.color(ink: color) ?? secondary).frame(width: 11, height: 11)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: verdict.title).font(.system(size: 15, weight: .semibold))
+                Text(verbatim: Self.explanation(verdict)).font(.system(size: 12)).foregroundStyle(secondary)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 560, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func explanation(_ verdict: QualityVerdict) -> String {
+        switch verdict {
+        case .good: String(localized: "V akcentech není nic, co by v textu rušilo. Drobnosti najdete v poznámkách.", comment: "Check tab: explanation of the green mark")
+        case .check: String(localized: "Něco může v textu rušit. Podívejte se na nálezy níže.", comment: "Check tab: explanation of the orange mark")
+        case .fault: String(localized: "V běžném textu bude vidět chyba.", comment: "Check tab: explanation of the red mark")
+        case .unsupported: String(localized: "Není to vada, písmo jen nepočítá se zvoleným jazykem.", comment: "Check tab: explanation of the mark for a missing language")
+        case .unrated: String(localized: "Písaná, lomená, ozdobná a symbolová písma mívají odchylky schválně. Nálezy berte jako upozornění.", comment: "Check tab: explanation of the mark for fonts that are not rated")
+        }
+    }
+
+    /// Numbers without a colour: they inform and do not decide the verdict.
+    private func facts(_ facts: QualityFacts, secondary: Color) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            SectionLabel(String(localized: "Další údaje, bez vlivu na hodnocení", comment: "Check tab: heading of facts that do not decide the verdict"), color: secondary)
+            if let kerned = facts.kerned {
+                fact(String(localized: "Kerning", comment: "Check tab: fact label"), kerned
+                     ? String(localized: "má", comment: "Check tab: the font has kerning") : String(localized: "nemá", comment: "Check tab: the font has no kerning"), secondary)
+            }
+            if let spread = facts.stemSpread {
+                fact(String(localized: "Síla dříků", comment: "Check tab: fact label, thickness of vertical strokes"), spread < 2
+                     ? String(localized: "stejná", comment: "Check tab: the stems of the font are equally thick")
+                     : String(localized: "liší se o \(spread) %", comment: "Check tab: the stems of the font differ by this many percent"), secondary)
+            }
+            fact(String(localized: "Zlomy v křivkách", comment: "Check tab: fact label, slight breaks in curves that should be smooth"), facts.broken.isEmpty
+                 ? String(localized: "žádné", comment: "Check tab: no breaks in the curves")
+                 : facts.broken.count > 12 ? String(localized: "u \(facts.broken.count) z 62 znaků", comment: "Check tab: how many of 62 letters and figures have a break in a curve")
+                 : facts.broken.map(String.init).joined(separator: " "), secondary)
+            if let line = facts.lineDifference {
+                fact(String(localized: "Výška řádku na Macu a ve Windows", comment: "Check tab: fact label"), line < 2
+                     ? String(localized: "stejná", comment: "Check tab: the stems of the font are equally thick")
+                     : String(localized: "liší se o \(line) % velikosti písma", comment: "Check tab: the line height differs by this many percent of the type size"), secondary)
+            }
+        }
+        .frame(maxWidth: 420, alignment: .leading)
+    }
+
+    private func fact(_ label: String, _ value: String, _ secondary: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: label).foregroundStyle(secondary)
+            Spacer(minLength: 0)
+            Text(verbatim: value).multilineTextAlignment(.trailing)
+        }
+        .font(.system(size: 12))
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func result(_ report: DiacriticsTest.Report, font: CTFont, code: String, secondary: Color) -> some View {
@@ -80,7 +113,7 @@ struct DiacriticsView: View {
                 .accessibilityElement(children: .combine)
             }
             ForEach(DiacriticsTest.Level.allCases, id: \.self) { level in
-                let findings = report.findings.filter { $0.kind.level == level }
+                let findings = report.findings.filter { $0.level == level }
                 if !findings.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         SectionLabel("\(Self.title(level)) · \(findings.count)", color: secondary)
@@ -95,7 +128,7 @@ struct DiacriticsView: View {
             if let stacking = report.stacking {
                 Text(verbatim: stacking).font(.system(size: 12)).foregroundStyle(secondary)
             }
-            Text("Měří se vybraný řez. Nález je místo ke kontrole, ne verdikt: neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu. Značka ‰ znamená tisíciny velikosti písma.", comment: "Diacritics tab: explanation under the findings")
+            Text("Měří se vybraný řez. Neobvyklý akcent může být záměr. Kliknutím vložíte slova z nálezu do textu náhledu. Značka ‰ znamená tisíciny velikosti písma.", comment: "Diacritics tab: explanation under the findings")
                 .font(.system(size: 11)).foregroundStyle(secondary).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 620, alignment: .leading)
         }
@@ -110,17 +143,9 @@ struct DiacriticsView: View {
     }
 
     private func measure(_ code: String) async {
-        let source = entry.searchEntry, file = entry.file ?? entry.systemSource?.file, id = entry.id
-        let known = Memory.reports
         // The detached work outlives a cancelled task: a quick switch must not let an older style's findings land.
-        let result = await Task.detached(priority: .userInitiated) { () -> Loaded in
-            let changed = file.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date }?.timeIntervalSince1970 ?? 0
-            let key = "\(id)|\(changed)|\(code)"
-            guard let font = FontSearch.font(for: source, size: 40) else { return Loaded(key: key, font: nil, report: nil) }
-            return Loaded(key: key, font: font, report: known[key] ?? DiacriticsTest.shared?.measure(font, language: code))
-        }.value
+        let result = await QualityStore.measure(entry, language: code, facts: true, priority: .userInitiated)
         guard !Task.isCancelled else { return }
-        if let report = result.report { Memory.keep(report, for: result.key) }
         loaded = result
     }
 }

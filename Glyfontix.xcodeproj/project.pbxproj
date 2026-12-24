@@ -55,6 +55,7 @@
 		A10000000000000000000035 /* OutlineShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* OutlineShape.swift */; };
 		A10000000000000000000036 /* TestStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* TestStrings.swift */; };
 		A10000000000000000000037 /* FontConflicts.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* FontConflicts.swift */; };
+		A10000000000000000000110 /* Quality.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000110 /* Quality.swift */; };
 		A10000000000000000000038 /* FontFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* FontFolders.swift */; };
 /* End PBXBuildFile section */
 
@@ -109,6 +110,7 @@
 		A20000000000000000000035 /* OutlineShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineShape.swift; sourceTree = "<group>"; };
 		A20000000000000000000036 /* TestStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestStrings.swift; sourceTree = "<group>"; };
 		A20000000000000000000037 /* FontConflicts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontConflicts.swift; sourceTree = "<group>"; };
+		A20000000000000000000110 /* Quality.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quality.swift; sourceTree = "<group>"; };
 		A20000000000000000000038 /* FontFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontFolders.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -162,6 +164,7 @@
 				A20000000000000000000034 /* ShapeFilter.swift */,
 				A20000000000000000000035 /* OutlineShape.swift */,
 				A20000000000000000000037 /* FontConflicts.swift */,
+				A20000000000000000000110 /* Quality.swift */,
 				A20000000000000000000038 /* FontFolders.swift */,
 				A20000000000000000000036 /* TestStrings.swift */,
 				A30000000000000000000004 /* Resources */,
@@ -304,6 +307,7 @@
 				A10000000000000000000034 /* ShapeFilter.swift in Sources */,
 				A10000000000000000000035 /* OutlineShape.swift in Sources */,
 				A10000000000000000000037 /* FontConflicts.swift in Sources */,
+				A10000000000000000000110 /* Quality.swift in Sources */,
 				A10000000000000000000038 /* FontFolders.swift in Sources */,
 				A10000000000000000000036 /* TestStrings.swift in Sources */,
 			);
@@ -410,12 +414,12 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -428,13 +432,13 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				ENABLE_HARDENED_RUNTIME = YES;
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Glyfontix/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				MARKETING_VERSION = 0.7.1;
+				MARKETING_VERSION = 0.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.glyfontix.Glyfontix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
