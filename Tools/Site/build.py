@@ -62,9 +62,10 @@ TEXT = {
         ('Optický střed', 'Poloha akcentu vůči optickému středu písmene, ne jen geometrickému.'),
         ('Velikost a síla', 'Poměr háčků, čárek i tečky nad i k písmenům a k sobě navzájem.'),
         ('Srážky a kerning', 'Kontakt s okolními písmeny a dvojice, kterým s akcentem chybí kerning.'),
-        ('Háček u ď, ť a ľ', 'Výška proti dotahu, velikost a mezera za ním, například ve slovech Vlaďka a taťka.')],
-         'Times New Roman v češtině. Nález je místo ke kontrole, ne verdikt: neobvyklý akcent může být záměr.'),
-    acc_alt='Záložka Diakritika u písma Times New Roman: díra za háčkem ve slovech Naďa hoďme labuťa, těsno ve Vlaďka taťka a chybějící kerning Tá, Tě',
+        ('Háček u ď, ť a ľ', 'Výška proti dotahu, velikost a mezera za ním, například ve slovech Vlaďka a taťka.'),
+        ('Značka na kartě', 'Kroužek u názvu písma řekne, zda je připravené k sazbě, chce kontrolu, nebo má vadu. Zapíná se v Nastavení.')],
+         'Times New Roman v češtině. Nález je místo, na které se vyplatí podívat: neobvyklý akcent může být záměr.'),
+    acc_alt='Záložka Kontrola u písma Times New Roman: výsledek Zkontrolujte před použitím, díra za háčkem ve slovech Naďa hoďme labuťa a těsno ve Vlaďka taťka',
     pair=('Návrhy dvojic i s odůvodněním', 'Zvolte písmo na nadpis a Glyfontix seřadí vhodná písma pro text, nebo naopak. Výsledek hned vidíte v celé sazbě: nadpis, perex, odstavec i popisek.', [
         ('Proč zrovna tohle', 'U návrhu vidíte důvod: shodnou střední výšku, stejného autora nebo kontrast patkového a bezpatkového písma.'),
         ('Podle vašeho vkusu', 'Dvojice hodnotíte a další návrhy se podle toho řadí.'),
@@ -131,9 +132,10 @@ TEXT = {
         ('Optical centre', 'Where the accent sits against the optical centre of the letter, not just the geometric one.'),
         ('Size and weight', 'How carons, acutes and the dot of the i relate to the letters and to one another.'),
         ('Collisions and kerning', 'Contact with neighbouring letters, and pairs that lose their kerning once accented.'),
-        ('Caron of ď, ť, ľ', 'Its height against the ascender, its size and the space after it, as in the Czech words Vlaďka and taťka.')],
-         'Times New Roman in Czech. A finding is a place to check, not a verdict: an unusual accent may be intended.'),
-    acc_alt='The Accents tab for Times New Roman: a gap after the caron in Naďa hoďme labuťa, a tight fit in Vlaďka taťka and missing kerning in Tá, Tě',
+        ('Caron of ď, ť, ľ', 'Its height against the ascender, its size and the space after it, as in the Czech words Vlaďka and taťka.'),
+        ('Mark on the card', 'A circle by the font name says whether it is ready for setting text, needs a check or has a fault. You turn it on in Settings.')],
+         'Times New Roman in Czech. A finding is a place worth a look: an unusual accent may be intended.'),
+    acc_alt='The Check tab for Times New Roman: the verdict Check before use, a gap after the caron in Naďa hoďme labuťa and a tight fit in Vlaďka taťka',
     pair=('Pairing suggestions with reasons', 'Pick a heading font and Glyfontix ranks fonts for the text, or the other way round. You see the result in a full setting: heading, lead, paragraph and caption.', [
         ('Why this one', 'Each suggestion gives its reason: a matching x-height, the same designer or a contrast of serif and sans serif.'),
         ('Tuned to your taste', 'Rate the pairs, and later suggestions are ranked accordingly.'),
@@ -234,7 +236,7 @@ def page(lang):
 <section id="activate" class="act"><div class="wrap"><div class="intro"><h2>{e(ah)}</h2><p>{e(al)}</p></div>
 <div class="two"><div><h3 class="lab">{e(a4)}</h3><dl>{rows(ways)}</dl></div><div><h3 class="lab">{e(ad)}</h3><dl>{rows(control)}</dl></div></div></div></section>
 <section id="accents" class="accents"><div class="wrap split"><div><h2>{e(dh)}</h2><p class="sub">{e(dl)}</p><dl>{rows(checks)}</dl></div>
-<figure><img class="pane" src="{img}/accents.jpg" width="690" height="{1020 if lang == 'cs' else 990}" loading="lazy" alt="{e(c['acc_alt'])}"><figcaption>{e(shot)}</figcaption></figure></div></section>
+<figure><img class="pane" src="{img}/accents.jpg" width="690" height="990" loading="lazy" alt="{e(c['acc_alt'])}"><figcaption>{e(shot)}</figcaption></figure></div></section>
 <section class="closer"><div class="wrap"><h2>{e(oh)}</h2><div class="two">{''.join(f'<article class="{k}"><div class="crop"><img src="{img}/{k}.jpg" width="{size[k][0]}" height="{size[k][1]}" loading="lazy" alt="{e(alt)}"></div><h3>{e(t)}</h3><p>{e(p)}</p></article>' for k, t, p, alt in closer)}</div></div></section>
 <section id="library" class="keep"><div class="wrap"><h2>{e(kh)}</h2><div class="six">{''.join(f'<div>{icon(i)}<h3>{e(t)}</h3><p>{e(p)}</p></div>' for i, t, p in kitems)}</div>
 <details id="all"><summary><b>{e(all_h)}</b> <span>{total}</span></summary><p>{e(all_p)}</p><div class="cols">{every}</div></details></div></section>
